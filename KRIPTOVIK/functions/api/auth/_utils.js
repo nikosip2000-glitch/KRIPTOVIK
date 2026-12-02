@@ -61,12 +61,19 @@ export async function currentUser(request, env) {
   const token = getCookie(request, COOKIE_NAME);
   if (!token) return null;
   const tokenHash = await sha256(token);
-  const row = await env.DB.prepare(
-    `SELECT u.id, u.login, u.display_name, u.full_name, u.phone, u.role
+  const sql = `SELECT u.id, u.login, u.display_name, u.full_name, u.phone, u.role
        FROM kv_sessions s JOIN kv_users u ON u.id = s.user_id
-      WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
-  ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
-  return row || null;
+      WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`;
+  try {
+    return await env.DB.prepare(sql).bind(tokenHash, Math.floor(Date.now() / 1000)).first() || null;
+  } catch (error) {
+    if (!/no such column/i.test(String(error?.message || error))) throw error;
+    return await env.DB.prepare(
+      `SELECT u.id, u.login, u.display_name, u.role
+         FROM kv_sessions s JOIN kv_users u ON u.id = s.user_id
+        WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
+    ).bind(tokenHash, Math.floor(Date.now() / 1000)).first() || null;
+  }
 }
 
 export function publicUser(row) {
