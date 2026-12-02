@@ -7,11 +7,13 @@ export async function onRequestPost({ request, env }) {
     if (!sessionUser) return json({ ok: false, error: 'Сессия истекла. Войдите снова.' }, 401);
     const body = await readJson(request);
     const current = await env.DB.prepare(
-      'SELECT id, login, display_name, full_name, phone, password_hash, password_salt FROM kv_users WHERE id = ? LIMIT 1'
+      'SELECT id, login, display_name, full_name, phone, avatar_data, password_hash, password_salt FROM kv_users WHERE id = ? LIMIT 1'
     ).bind(sessionUser.id).first();
     if (!current) return json({ ok: false, error: 'Пользователь не найден.' }, 404);
 
     const login = normalizeLogin(body.login ?? current.login);
+    const avatarData = body.avatarData === undefined ? (current.avatar_data || '') : String(body.avatarData || '');
+    if (avatarData && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(avatarData) || avatarData.length > 90000)) return json({ ok: false, error: 'Фото слишком большое или имеет неподдерживаемый формат.' }, 400);
     const fullName = String(body.fullName ?? current.full_name ?? current.display_name ?? '').trim().slice(0, 120);
     const phone = String(body.phone ?? current.phone ?? '').trim().slice(0, 30);
     const newPassword = String(body.newPassword || '');
@@ -39,10 +41,10 @@ export async function onRequestPost({ request, env }) {
     }
 
     await env.DB.prepare(
-      'UPDATE kv_users SET login = ?, display_name = ?, full_name = ?, phone = ?, password_hash = ?, password_salt = ? WHERE id = ?'
-    ).bind(login, fullName || login, fullName, phone, passwordHashValue, passwordSalt, current.id).run();
+      'UPDATE kv_users SET login = ?, display_name = ?, full_name = ?, phone = ?, avatar_data = ?, password_hash = ?, password_salt = ? WHERE id = ?'
+    ).bind(login, fullName || login, fullName, phone, avatarData, passwordHashValue, passwordSalt, current.id).run();
 
-    return json({ ok: true, user: { id: current.id, login, name: fullName || login, fullName, phone, role: sessionUser.role || 'user' } });
+    return json({ ok: true, user: { id: current.id, login, name: fullName || login, fullName, phone, avatarData, role: sessionUser.role || 'user' } });
   } catch (error) {
     const message = String(error?.message || 'Внутренняя ошибка сервера.');
     if (/no such column/i.test(message)) return json({ ok: false, error: 'Сначала выполните миграцию 0002_profile_fields.sql в базе D1.' }, 503);
