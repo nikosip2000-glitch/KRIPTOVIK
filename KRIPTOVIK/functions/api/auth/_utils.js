@@ -61,7 +61,7 @@ export async function currentUser(request, env) {
   const token = getCookie(request, COOKIE_NAME);
   if (!token) return null;
   const tokenHash = await sha256(token);
-  const sql = `SELECT u.id, u.login, u.display_name, u.full_name, u.phone, u.role
+  const sql = `SELECT u.id, u.login, u.display_name, u.full_name, u.phone, u.avatar_data, u.role
        FROM kv_sessions s JOIN kv_users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`;
   try {
@@ -77,7 +77,7 @@ export async function currentUser(request, env) {
 }
 
 export function publicUser(row) {
-  return { id: row.id, login: row.login, name: row.full_name || row.display_name || row.login, fullName: row.full_name || row.display_name || '', phone: row.phone || '', role: row.role || 'user' };
+  return { id: row.id, login: row.login, name: row.full_name || row.display_name || row.login, fullName: row.full_name || row.display_name || '', phone: row.phone || '', avatarData: row.avatar_data || '', role: row.role || 'user' };
 }
 
 export function bytesToHex(bytes) { return [...bytes].map(b => b.toString(16).padStart(2, '0')).join(''); }
