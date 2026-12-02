@@ -55,7 +55,71 @@ body.collapsed .side{width:82px;padding-inline:12px}body.collapsed .brand b,body
 /* Make the fallback initial fill the account avatar circle. */
 #avatar{font-size:38px!important;line-height:1!important;}
 @media(max-width:520px){#avatar{font-size:28px!important;}}
-</style></head>
+</style><style id="kr-mobile-optimization">
+@media(max-width:850px){
+  .side{width:100%;height:auto;min-height:0;padding:12px 14px 8px;border-right:0;border-bottom:1px solid var(--line);gap:8px}
+  .brand{padding:0 4px 6px}
+  .brand b{display:block}
+  .navlabel{display:none}
+  .nav{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 0 7px;overscroll-behavior-x:contain}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:72px;padding:8px 9px;text-align:center;font-size:11px;white-space:nowrap}
+  .nav button span:not(.ico){display:inline!important}
+  .ico{width:auto;font-size:18px}
+  .sidebottom{margin:0;padding:2px 0 0}
+  .main{width:100%;max-width:none;padding:18px 18px 45px}
+  .shell{display:block}
+  body.collapsed .side{width:100%;padding:12px 14px 8px}
+  body.collapsed .brand b,body.collapsed .brand small,body.collapsed .nav button span:not(.ico){display:inline!important}
+  body.collapsed .nav button{justify-content:center;padding:8px 9px}
+}
+@media(max-width:520px){
+  .side{padding:10px 10px 7px}
+  .brand{padding:0 3px 5px}
+  .brand img{width:36px;height:36px}
+  .brand b{font-size:16px}
+  .nav{gap:5px}
+  .nav button{min-width:66px;padding:7px 7px;font-size:10px;border-radius:10px}
+  .ico{font-size:17px}
+  .side-toggle{width:34px;height:34px;font-size:21px}
+  .main{padding:15px 12px 38px}
+  .top{height:auto;min-height:0;margin:0 0 12px;overflow:visible}
+  .headingrow{align-items:center;gap:8px;flex-wrap:wrap}
+  .headingrow h1{font-size:24px}
+  .headingrow>.topright{max-width:100%;gap:7px!important;padding:5px 8px!important}
+  .headingrow>.topright .user-name{font-size:12px;max-width:112px}
+  .headingrow>.topright .user-status{font-size:10px}
+  .headingrow>.topright .avatar{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+  .sub{font-size:13px;line-height:1.45;margin-bottom:18px}
+  .welcome{padding:19px 16px;margin-bottom:16px;border-radius:16px}
+  .welcome h2{font-size:20px;line-height:1.25}
+  .welcome p{font-size:13px;line-height:1.5;max-width:95%}
+  .welcome:after{right:8px!important;top:50%!important;width:95px!important;height:95px!important;transform:translateY(-50%)!important}
+  .grid{grid-template-columns:1fr;gap:10px;margin:14px 0}
+  .card{padding:16px;border-radius:14px}
+  .card .symbol{margin-bottom:8px}
+  .card strong{font-size:18px}
+  .card p{font-size:13px;line-height:1.5;margin-top:7px}
+  .card .ghost,.card .goldbtn,.panel .goldbtn,.panel .ghost{min-height:42px}
+  .panel{padding:15px;border-radius:14px}
+  .empty{padding:30px 12px}
+  .empty p{font-size:13px}
+  .rowline{align-items:flex-start;flex-wrap:wrap;gap:8px}
+  .field input{font-size:16px;min-height:44px}
+  .field{margin:12px 0}
+  #profileForm .goldbtn{width:100%;min-height:46px}
+  .sectiontitle{font-size:17px;margin:22px 0 12px}
+  .bot-slot{right:12px!important;bottom:12px!important;transform:scale(.88);transform-origin:bottom right}
+  .chat{right:10px!important;bottom:70px!important;width:calc(100vw - 20px)!important;max-width:360px}
+  .chat-f input{font-size:16px}
+}
+@media(max-width:360px){
+  .nav button{min-width:60px;padding:7px 5px;font-size:9px}
+  .headingrow h1{font-size:22px}
+  .headingrow>.topright .user-name{max-width:88px}
+}
+</style>
+</head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
 <div class="headingrow"><h1 id="title">Профиль</h1></div><p class="sub" id="subtitle">Добро пожаловать в KRIPTOVIK</p>
