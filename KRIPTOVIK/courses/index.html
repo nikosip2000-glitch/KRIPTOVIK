@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRIPTOVIK — Курсы</title><link rel="icon" href="logo.png">
+<style>
+:root{--bg:#060608;--g1:#ffe066;--g2:#f5b027;--g3:#9e6600;--bdr:#f5b02740}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 520px at 50% 220px,#f5b0271e,transparent 75%),var(--bg);color:#fff;font-family:system-ui,sans-serif;overflow-x:hidden}
+.gold{background:linear-gradient(180deg,var(--g1),var(--g2) 60%,var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;text-transform:uppercase}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,2.5vw,32px);width:100%;position:relative;z-index:2}
+header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
+.hdr-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hdr-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#f5b0271a,transparent 70%);animation:p 3s ease-in-out infinite alternate}
+.hdr-bg::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:linear-gradient(90deg,transparent,#ffe0661e,transparent);transform:skewX(-25deg);animation:s 3s ease-in-out infinite alternate}
+@keyframes p{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes s{0%{left:-35%}100%{left:100%}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:clamp(74px,6.5vw,96px);padding:0 clamp(14px,2.5vw,32px);gap:12px}
+.brand-box{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}.logo:hover{transform:scale(1.04)}
+.logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px #f5b02744)}
+.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:relative}
+.bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
+.bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}.bot::before{left:-5px}.bot::after{right:-5px}
+.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%/20% 20% 80% 80%;filter:blur(1px);box-shadow:0 4px 12px #f5b027;opacity:0;transition:.2s;pointer-events:none}
+.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:fl .12s infinite alternate}@keyframes fl{0%{height:10px;opacity:.8}100%{height:16px;opacity:1}}
+.eyes{display:flex;gap:5px}.eye{width:clamp(12px,1.25vw,17px);height:clamp(12px,1.25vw,17px);background:#fff;border:1.5px solid var(--g2);border-radius:50%;position:relative;overflow:hidden}
+.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--g2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}
+.pupil::after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}
+.eye.wink{animation:w .38s}@keyframes w{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--g2);border-radius:2px;transition:.2s}.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.menu{display:flex;flex:1;justify-content:space-evenly;align-items:center;list-style:none}.menu li{position:relative}
+.menu>li>a{color:#e5e7eb;text-decoration:none;font-size:clamp(14px,1.4vw,19px);font-weight:700;padding:12px clamp(12px,1.6vw,24px);border-radius:10px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.25s}
+.menu li:hover>a,.menu>li>a.act{color:var(--g1);background:#f5b02718;transform:scale(1.06)}
+.menu>li>a span{transition:.3s;font-size:12px;color:var(--g2)}.menu li:hover>a span{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 6px);left:0;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:12px;min-width:220px;padding:7px;box-shadow:0 16px 35px #000;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(.92);transform-origin:top;transition:.25s}
+.menu li:hover .drop{opacity:1;visibility:visible;transform:none}
+.drop a{display:block;padding:10px 14px;font-size:15px;color:#e5e7eb;text-decoration:none;border-radius:8px;border-left:2px solid transparent;transition:.25s}.drop a:hover{background:#f5b0271a;border-left-color:var(--g1);color:var(--g1);padding-left:20px}
+.btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:900;font-size:14.5px;padding:11px 22px;border-radius:11px;text-decoration:none;white-space:nowrap;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.25s}.btn-g:hover{transform:scale(1.04);box-shadow:0 0 22px #f5b02788}
+.btn-o{background:#12121a;border:1px solid var(--bdr);color:var(--g1);font-weight:800;font-size:14px;padding:11px 18px;border-radius:11px;text-decoration:none;cursor:pointer;transition:.25s}.btn-o:hover{border-color:var(--g1);background:#f5b02718}
+.stage{position:relative;flex:1;padding:32px 0 40px;overflow:hidden}
+.float-bg{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.fl-it{position:absolute;bottom:-70px;opacity:0;animation:flUp 9s ease-in-out infinite;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 14px #000c)}
+@keyframes flUp{0%{transform:translateY(0) rotate(-14deg) scale(.75);opacity:0}15%{opacity:.75}50%{transform:translateY(-45vh) rotate(12deg) scale(1)}85%{opacity:.65}100%{transform:translateY(-92vh) rotate(-10deg) scale(1.05);opacity:0}}
+.c-tabs{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.c-tab{background:linear-gradient(180deg,#15151e,#0c0c11);border:1px solid var(--bdr);color:#d1d5db;font-weight:800;font-size:15px;padding:12px 22px;border-radius:13px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.c-tab:hover{border-color:var(--g1);color:var(--g1);transform:translateY(-3px)}
+.c-tab.act{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;border-color:var(--g1);box-shadow:0 0 24px #f5b02766;transform:scale(1.04)}
+.shelf{display:flex;flex-direction:column;gap:18px;animation:fIn .35s ease}
+@keyframes fIn{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
+.box{position:relative;overflow:hidden;background:linear-gradient(180deg,#14141af2,#0b0b0ff5);border:1px solid var(--bdr);border-radius:20px;padding:26px 28px;display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:center;backdrop-filter:blur(6px);transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}
+.box::before{content:'';position:absolute;inset:0;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),#ffe06622,transparent 65%);opacity:0;transition:opacity .35s;pointer-events:none}
+.box:hover::before{opacity:1}
+.box:hover{border-color:var(--g1);transform:translateY(-4px) scale(1.008);box-shadow:0 20px 42px #000,0 0 32px #f5b0272c}
+.box.hit{border-color:var(--g2);box-shadow:0 0 28px #f5b02722}
+.b-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.9px;padding:4px 10px;border-radius:7px;background:#1a1a24;color:var(--g1);border:1px solid #f5b02744}
+.tag.grn{background:#0e5431;color:#7ef5b5;border-color:#26a17b}
+.tag.best{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;border:none;box-shadow:0 0 14px #f5b02766}
+.box h2{font-size:clamp(21px,2.3vw,26px);font-weight:900;margin-bottom:8px}
+.box p{font-size:14.5px;color:#d1d5db;line-height:1.55;margin-bottom:12px;max-width:780px}
+.gift{display:inline-block;font-size:12.5px;font-weight:800;color:var(--g1);background:#f5b02714;border:1px solid #f5b02738;padding:7px 12px;border-radius:9px}
+.b-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:12px;border-left:1px solid #f5b02724;padding-left:24px;text-align:right}
+.price{font-size:28px;font-weight:900;color:#fff;line-height:1.1}
+.price span{display:block;font-size:11.5px;font-weight:600;color:#9ca3af;margin-top:3px}
+.b-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+.mod{position:fixed;inset:0;background:#000000d4;backdrop-filter:blur(8px);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:.25s}
+.mod.open{opacity:1;visibility:visible}
+.m-card{width:100%;max-width:860px;max-height:90vh;overflow-y:auto;background:linear-gradient(180deg,#16161f,#0a0a0e);border:1.5px solid var(--g2);border-radius:22px;padding:30px;box-shadow:0 28px 70px #000,0 0 40px #f5b02738;transform:translateY(16px) scale(.96);transition:.28s cubic-bezier(.22,1,.36,1)}
+.mod.open .m-card{transform:none}
+.m-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.m-h h2{font-size:clamp(22px,2.8vw,30px);font-weight:900}
+.m-x{background:#1c1c26;border:1px solid var(--bdr);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;flex-shrink:0}
+.m-x:hover{border-color:var(--g1);color:var(--g1)}
+.m-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin:16px 0}
+.m-sec{background:#0d0d13;border:1px solid #f5b02728;border-radius:14px;padding:18px}
+.m-sec h4{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:var(--g1);margin-bottom:12px}
+.m-ol{list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:s}
+.m-ol li{counter-increment:s;font-size:14px;color:#e5e7eb;display:flex;gap:10px;line-height:1.45}
+.m-ol li::before{content:counter(s);min-width:22px;height:22px;border-radius:6px;background:#1a1a24;border:1px solid var(--g2);color:var(--g1);font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.m-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #f5b02728;padding-top:16px;margin-top:6px}
+.bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}
+.chat{position:fixed;bottom:92px;right:26px;width:320px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s}
+.chat.open{opacity:1;visibility:visible;transform:none}
+.chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}
+.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}
+.chat-b{padding:14px;height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4}
+.msg.ai{background:#191922;border:1px solid var(--bdr);color:#e5e7eb;align-self:flex-start}
+.msg.u{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:700;align-self:flex-end}
+.chat-f{display:flex;border-top:1px solid var(--bdr);padding:8px;gap:6px;background:#0a0a0e}
+.chat-f input{flex:1;background:#14141a;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;outline:none}
+.chat-f button{background:linear-gradient(180deg,var(--g1),var(--g2));border:none;border-radius:8px;padding:0 12px;font-weight:900;color:#1a1100;cursor:pointer}
+footer{position:relative;z-index:2;margin-top:auto;padding:24px 0;color:#6b7280;font-size:12.5px}
+.ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;border-top:1px solid #f5b02722;padding-top:18px}
+@media(max-width:820px){.box,.m-grid{grid-template-columns:1fr}.b-side{border-left:none;border-top:1px solid #f5b02724;padding-left:0;padding-top:14px;align-items:flex-start;text-align:left}.b-btns{flex-direction:row}}
+</style>
+<style>
+/* Shared master header — identical across all pages */
+header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
+.hdr-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hdr-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#f5b0271a,transparent 70%);animation:hdrPulse 3s ease-in-out infinite alternate}
+.hdr-bg::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:linear-gradient(90deg,transparent,#ffe0661e,transparent);transform:skewX(-25deg);animation:hdrSweep 3s ease-in-out infinite alternate}
+@keyframes hdrPulse{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes hdrSweep{0%{left:-35%}100%{left:100%}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:clamp(74px,6.5vw,96px);padding:0 clamp(14px,2.5vw,32px);gap:12px}
+.brand-box{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}.logo:hover{transform:scale(1.04)}
+.logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:contain;filter:drop-shadow(0 0 8px #f5b02744)}
+.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:relative}
+.bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
+.bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}.bot::before{left:-5px}.bot::after{right:-5px}
+.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%/20% 20% 80% 80%;filter:blur(1px);box-shadow:0 4px 12px #f5b027;opacity:0;transition:.2s;pointer-events:none}
+.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:flame .12s infinite alternate}@keyframes flame{0%{height:10px;opacity:.8}100%{height:16px;opacity:1}}
+.eyes{display:flex;gap:5px}.eye{width:clamp(12px,1.25vw,17px);height:clamp(12px,1.25vw,17px);background:#fff;border:1.5px solid var(--g2);border-radius:50%;position:relative;overflow:hidden}.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--g2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}.pupil::after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}.eye.wink{animation:wink .38s}@keyframes wink{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--g2);border-radius:2px;transition:.2s}.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.menu{display:flex;flex:1;justify-content:space-evenly;align-items:center;list-style:none}.menu li{position:relative}.menu>li>a{color:#e5e7eb;text-decoration:none;font-size:clamp(14px,1.4vw,19px);font-weight:700;padding:12px clamp(12px,1.6vw,24px);border-radius:10px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.25s cubic-bezier(.34,1.56,.64,1)}.menu li:hover>a,.menu>li>a.act{color:var(--g1);background:#f5b02718;transform:scale(1.06)}.menu>li>a span{transition:.3s;font-size:12px;color:var(--g2)}.menu li:hover>a span{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 6px);left:0;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:12px;min-width:220px;padding:7px;box-shadow:0 16px 35px #000;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(.92);transform-origin:top;transition:.25s}.menu li:hover .drop{opacity:1;visibility:visible;transform:none}.drop a{display:block;padding:10px 14px;font-size:15px;color:#e5e7eb;text-decoration:none;border-radius:8px;border-left:2px solid transparent;transition:.25s}.drop a:hover{background:#f5b0271a;border-left-color:var(--g1);color:var(--g1);padding-left:20px}
+.btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:800;font-size:clamp(14px,1.35vw,18px);padding:12px clamp(20px,2.4vw,36px);border-radius:11px;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:.25s cubic-bezier(.34,1.56,.64,1);display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn-g:hover{transform:scale(1.08);box-shadow:0 0 20px #f5b02788}
+@media(max-width:900px){.nav{height:auto;min-height:74px;flex-wrap:wrap;padding:12px 14px}.menu{order:3;width:100%;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px}.menu>li>a{padding:9px 12px}.logo{font-size:17px}}
+</style>
+<style>.bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}.chat{position:fixed;bottom:92px;right:26px;width:min(340px,calc(100vw - 28px));background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}.chat.open{opacity:1;visibility:visible;transform:none}.chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}.chat-b{padding:14px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.msg.ai{background:#191922;border:1px solid var(--bdr);color:#e5e7eb;align-self:flex-start}.msg.u{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:700;align-self:flex-end}.chat-f{display:flex;border-top:1px solid var(--bdr);padding:8px;gap:6px;background:#0a0a0e}.chat-f input{flex:1;min-width:0;background:#14141a;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;outline:none}.chat-f button{background:linear-gradient(180deg,var(--g1),var(--g2));border:none;border-radius:8px;padding:0 12px;font-weight:900;color:#1a1100;cursor:pointer}.chat-f button:disabled{opacity:.6;cursor:wait}</style></head>
+<body>
+<header><div class="hdr-bg"></div><div class="nav">
+<div class="brand-box"><a href="../index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
+<ul class="menu"><li><a href="../courses/index.html" class="act">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#all">Все курсы</a><a href="../courses/index.html#intro">Вводное обучение</a><a href="../courses/index.html#tuda">ТУДА-СЮДА</a></div></li>
+<li><a href="../shop/index.html">Магазин <span>▾</span></a><div class="drop"><a href="../shop/index.html#bots">Торговые боты</a><a href="../shop/index.html#ind">Индикаторы</a><a href="../shop/index.html#tariffs">Тарифы</a></div></li>
+<li><a href="../mentors/index.html">Наставники <span>▾</span></a><div class="drop"><a href="../mentors/index.html?mentor=kr">KRIPTOVIK</a><a href="../mentors/index.html?mentor=baz">Александр Базылев</a><a href="../mentors/index.html?mentor=gaz">Марат Газизов</a></div></li>
+<li><a href="../index.html#onfin">OnFin <span>▾</span></a><div class="drop"><a href="https://secure.onfin.group/auth/signin" target="_blank" rel="noopener noreferrer">Вход</a><a href="https://secure.onfin.group/trading?referral=KRIPTOVIK&amp;lang=ru" target="_blank" rel="noopener noreferrer">Регистрация</a></div></li></ul>
+<a href="../login/index.html" class="btn-g">Вход</a></div></header>
+
+<div class="float-bg" id="floatBg"></div>
+
+<section class="stage">
+  <div class="wrap">
+    <div class="c-tabs">
+      <button class="c-tab act" id="tab-crypto" onclick="setCat('crypto')"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7931A"/><text x="12" y="16.5" text-anchor="middle" fill="#FFF" font-weight="900" font-size="13">₿</text></svg> Криптовалюты</button>
+      <button class="c-tab" id="tab-forex" onclick="setCat('forex')">💱 Форекс и Золото</button>
+      <button class="c-tab" id="tab-algo" onclick="setCat('algo')">🤖 Алготрейдинг MT5</button>
+      <button class="c-tab" id="tab-psy" onclick="setCat('psy')">📚 Психология трейдинга</button>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+</section>
+
+<div class="mod" id="mod" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="m-card" id="mBody"></div>
+</div>
+
+<div class="chat" id="chat">
+  <div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><button onclick="closeChat()">✕</button></div>
+  <div class="chat-b" id="cb"><div class="msg ai">ЁУ! Подсказать по курсам Крипты, Форекса, Алготрейдингу или Психологии?</div></div>
+  <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
+</div>
+
+<footer><div class="wrap"><div class="ft"><span>© 2026 KRIPTOVIK. Все права защищены.</span><span>Экосистема трейдинга и софта MetaTrader 5</span></div></div></footer>
+<script>
+const INTRO={tag:'Старт с нуля',cls:'grn',p:'Бесплатно',ps:'Доступ после регистрации',t:'ВВОДНОЕ ОБУЧЕНИЕ',s:'Знакомство с основными аспектами, изучение основ криптовалютного и валютного рынков. Настройка торговой платформы и наставничество до первых самостоятельных результатов.',g:'🎓 Подарок: индикатор Momentum Master',l:['Знакомство с торговой платформой MetaTrader 5','Изучение движения рынка (почему цена растет / падает)','Изучение анализов графика (технический, свечной, фундаментальный)','Знакомство с паттернами','Подбор собственной стратегии с помощью вспомогательных индикаторов','Сопровождение до первых самостоятельных результатов']};
+const DB={
+  crypto:[
+    INTRO,
+    {tag:'Хит • BTC / ETH / TON',cls:'',p:'290 $',ps:'Полный курс + практика',t:'КРИПТО-ИМПУЛЬС MT5',s:'Специализированная система для торговли волатильными криптоактивами через терминал MT5. Ловим сильные трендовые прострелы с учетом индекса доллара DXY.',g:'🎓 Бонус: доступ в закрытый крипто-канал',l:['Особенности ликвидности и волатильности крипторынка в разные сессии','Влияние индекса доллара (DXY) и фондовых индексов на движение Bitcoin','Поиск точек зарождения импульса и работа по структуре тренда','Расчет безопасного объема сделки с учетом амплитуды крипты','Практическая отработка сценариев на реальном графике с наставником']},
+    {tag:'Ликвидность • Smart Money',cls:'',p:'350 $',ps:'Полный курс + разборы',t:'ОХОТА ЗА ЛИКВИДНОСТЬЮ',s:'Разбираем механику крупных игроков на крипторынке: как распознавать сбор стопов перед разворотом, зоны дисбаланса и манипуляции маркетмейкеров.',g:'🎓 Бонус: индикатор Smart Zones Pro',l:['Карта ликвидности: где скапливаются стоп-ордера толпы','Ложные пробои и снятие пулов ликвидности на BTC и альтах','Зоны дисбаланса и точки возврата цены в диапазон','Фильтрация фейковых движений в период высокой волатильности','Живые разборы сделок по структуре крупного капитала']},
+    {tag:'Портфель • Среднесрок',cls:'',p:'240 $',ps:'Полный курс + таблицы',t:'КРИПТО-ПОРТФЕЛЬ И ФЬЮЧЕРСЫ',s:'Грамотное распределение капитала между спотом и маржинальной торговлей. Учимся забирать глобальные волны роста и хеджировать риски на падении.',g:'🎓 Бонус: таблица риск-менеджмента и ребалансировки',l:['Отбор сильных монет по фундаменталу и ончейн-метрикам','Построение защищенного портфеля без перекоса в один актив','Хеджирование спотовых позиций через фьючерсы в MT5','Точки набора позиции лесенкой и поэтапной фиксации профита','Контроль плеча и защита депозита от резких проливов рынка']},
+    {tag:'Скальпинг • Внутри дня',cls:'',p:'310 $',ps:'Полный курс + шаблоны',t:'КРИПТО-СКАЛЬПИНГ НА ВОЛАТИЛЬНОСТИ',s:'Быстрые внутридневные сделки на пробоях уровней и всплесках объема по Bitcoin, Ethereum и топовым альтам с коротким стопом.',g:'🎓 Бонус: панель быстрого расчета риска Risk Panel',l:['Отбор монет в игре с повышенным объемом перед открытием сессии','Чтение стакана, ленты и кластеров объема на резких движениях','Точки входа на ретесте уровня с минимальным стоп-лоссом','Быстрая фиксация прибыли частями и перевод позиции в безубыток','Жесткий контроль дневного лимита риска при серии быстрых сделок']}
+  ],
+  forex:[
+    INTRO,
+    {tag:'Золото XAUUSD',cls:'',best:true,p:'450 $',ps:'Флагман команды KRIPTOVIK',t:'ТУДА-СЮДА',s:'Золото без компромиссов: авторская стратегия KRIPTOVIK для агрессивного скальпинга на XAUUSD. Мы не просто торгуем — мы забираем ликвидность там, где другие видят хаос.',g:'🎓 Бонус: шаблон XAUUSD + закрытый скальп-чат',l:['Механика агрессивного скальпинга на золоте (XAUUSD) в пик волатильности','Поиск зон скопления ликвидности и ложных выносов перед импульсом','Алгоритм двойной отработки движения: импульс «ТУДА» и разворот «СЮДА»','Жесткий риск-менеджмент с коротким стопом и быстрой фиксацией','Настройка рабочего шаблона графика MT5 и вспомогательных фильтров','Живая совместная торговля на золоте с разбором каждой точки входа']},
+    {tag:'12 лет опыта • Forex',cls:'',p:'550 $',ps:'Наставник: Александр Базылев',t:'BTRADE',s:'12 лет опыта в одном инструменте. Авторская стратегия Александра — это симбиоз фундаментального, объемного анализов и индикатора нового поколения BTrade.',g:'🎓 Бонус: приглашение в закрытое сообщество BazClub',l:['Изучение психологии Трейдера','Риск-менеджмент','Знакомство с индикатором BTrade','Настройка макросов для удобной торговли по стратегии BTrade','Практика торговли по объемному анализу через профили и свинги']},
+    {tag:'Корреляция • Валюты',cls:'',p:'320 $',ps:'Полный курс + шаблоны',t:'МАЖОРЫ И ИНДЕКС DXY',s:'Глубокий межрыночный анализ валютных пар EURUSD, GBPUSD и USDJPY через поводырь рынка — индекс доллара США. Учимся предвидеть импульсы до пробоя уровней.',g:'🎓 Бонус: шаблон корреляции DXY для MT5',l:['Как индекс доллара DXY задает направление всем основным валютным парам','Поиск раскорреляции между EURUSD и GBPUSD для точного входа','Учет процентных ставок и макроэкономического календаря без паники','Торговля в европейскую и американскую сессии по четкому расписанию','Составление ежедневного торгового плана перед открытием рынка']},
+    {tag:'Внутри дня • Price Action',cls:'',p:'270 $',ps:'Полный курс + чек-листы',t:'ЧИСТЫЙ ГРАФИК И УРОВНИ',s:'Классика прайс-экшн без перегруза индикаторами. Читаем структуру свингов, зеркальные уровни и силу свечных импульсов на валютном рынке.',g:'🎓 Бонус: чек-лист отбора сильных уровней',l:['Построение ключевых дневных и недельных уровней поддержки и сопротивления','Слом рыночной структуры и подтверждение смены тренда','Работа от зеркальных зон на откатах с соотношением риск/прибыль от 1:3','Фильтрация ложных сигналов в боковике и перед новостями','Практика сопровождения сделки с переводом в безубыток']},
+    {tag:'Сессионный трейдинг • Лондон/США',cls:'',p:'295 $',ps:'Полный курс + разборы',t:'ОХОТА НА ОТКРЫТИИ СЕССИЙ',s:'Торгуем самые ликвидные часы валютного рынка — открытие Лондона и Нью-Йорка. Забираем утренний импульс и откат азиатского диапазона.',g:'🎓 Бонус: индикатор торговых сессий и уровней дня',l:['Разметка азиатского диапазона и поиск точек выхода ликвидности','Паттерны ложного утреннего выноса перед истинным движением дня','Выбор лучших валютных пар под конкретную торговую сессию','Фиксация профита перед закрытием европейской площадки','Разбор реальной статистики сделок по часам дня']}
+  ],
+  algo:[
+    INTRO,
+    {tag:'Код с нуля • MQL5',cls:'',p:'490 $',ps:'Пишем своего робота MT5',t:'ЛОГИКА В КОД: РОБОТ С НУЛЯ',s:'Пошагово переводим твою торговую идею в рабочий алгоритм MQL5 для MetaTrader 5. Научишься сам создавать советников под свои правила входа и трала.',g:'🎓 Бонус: шаблон каркаса советника MQL5',l:['Устройство языка MQL5 и структура торгового робота в MetaEditor','Программирование условий входа по свечам, уровням и индикаторам','Встроенный расчет динамического лота в процентах от депозита','Алгоритм трейлинг-стопа, безубытка и закрытия по времени','Компиляция, проверка на ошибки и запуск в тестере стратегий MT5']},
+    {tag:'Свои индикаторы • MQL5',cls:'',p:'340 $',ps:'Полный курс + шаблоны',t:'СОЗДАНИЕ ИНДИКАТОРОВ MT5',s:'Пишем собственные стрелочные индикаторы без перерисовки, панели расчета риска и настраиваем мгновенную отправку сигналов прямо в твой Telegram.',g:'🎓 Бонус: модуль отправки алертов в Telegram',l:['Работа с буферами индикаторов и отрисовка стрелок на графике MT5','Жесткая фиксация сигнала по закрытию бара (0% перерисовки)','Подключение звуковых пуш-уведомлений и интеграция с ботом Telegram','Создание информационной панели со спредом, волатильностью и таймером','Оптимизация кода, чтобы индикатор не грузил терминал']},
+    {tag:'Портфель ботов • VPS',cls:'',p:'390 $',ps:'Настройка 24/7',t:'АЛГО-МАСТЕР И ОПТИМИЗАЦИЯ',s:'Профессиональная настройка, тестирование и запуск готовых роботов MULTIBOT, DXY и Gold Breakout на удаленном VPS-сервере 24/7.',g:'🎓 Бонус: набор сетов + Risk Panel MT5',l:['Выбор и настройка удаленного VPS-сервера для работы 24/7','Глубокий разбор параметров: лотность, сетка, трал и фильтры спреда','Тестирование на реальных тиках и защита от подгонки под историю','Балансировка портфеля из нескольких ботов на одном депозите','Регламент остановки и перезапуска алгоритмов перед важными новостями']}
+  ],
+  psy:[
+    INTRO,
+    {tag:'Фундамент • Анти-тильт',cls:'',p:'220 $',ps:'Полный курс + книга',t:'ЖЕЛЕЗНАЯ ДИСЦИПЛИНА',s:'Убираем главную причину слива депозитов — эмоции, страх упущенной выгоды (FOMO) и желание мгновенно отыграться после серии стоп-лоссов.',g:'🎓 Бонус: книга-гайд «Психология системного трейдера»',l:['Нейробиология тильта: почему мозг заставляет нарушать правила в стрессе','Жесткие предохранители: дневные лимиты потерь и правило паузы','Как перестать закрывать прибыльные сделки раньше времени из-за страха','Формирование спокойного отношения к стоп-лоссу как к рабочей издержке','Внедрение предторгового ритуала и чек-листа перед нажатием кнопки']},
+    {tag:'Мышление • Вероятности',cls:'',p:'250 $',ps:'Полный курс + шаблоны',t:'МАТЕМАТИКА И ВЕРОЯТНОСТИ',s:'Перестраиваем мышление с «угадать следующую свечу» на работу с серией из 100 сделок. Учимся мыслить как казино, а не как азартный игрок.',g:'🎓 Бонус: шаблон журнала статистики и анализа ошибок',l:['Почему даже система с 70% винрейта может дать серию из 5 стопов подряд','Расчет математического ожидания и реальной кривой доходности','Ведение дневника сделок: как находить и вычищать повторяющиеся ошибки','Работа с завышенными ожиданиями и давлением от желания быстро заработать','Разбор твоей реальной истории торговли вместе с наставником']},
+    {tag:'Масштаб • Крупный счет',cls:'',p:'290 $',ps:'Полный курс + план роста',t:'ПСИХОЛОГИЯ БОЛЬШОГО КАПИТАЛА',s:'Как убрать ступор и дрожь в руках при переходе с мелких объемов на серьезные депозиты и проп-счета, сохраняя хладнокровие.',g:'🎓 Бонус: план плавного масштабирования лотности',l:['Психологический барьер нулей: почему лот 1.0 давит сильнее, чем 0.01','Пошаговая лестница увеличения рабочего объема без стресса для психики','Перевод фокуса с денежного PnL в терминале на пункты и проценты','Подготовка к прохождению отборов в проп-трейдинговые компании','Восстановление энергии и профилактика эмоционального выгорания']},
+    {tag:'Фокус • Режим дня',cls:'grn',p:'190 $',ps:'Полный курс + трекер',t:'ФОКУС И РЕЖИМ ТРЕЙДЕРА',s:'Выстраиваем рабочий график без выгорания и круглосуточного залипания в телефон. Как совмещать трейдинг с бизнесом, работой и личной жизнью.',g:'🎓 Бонус: трекер привычек и режима торговых сессий',l:['Выбор 1–2 часов пиковой ликвидности вместо 12 часов бессмысленного экрана','Цифровая гигиена: отключаем информационный шум и чужие сигналы','Баланс сна, физической нагрузки и концентрации перед открытием сессии','Алгоритм выхода из затяжной полосы неудач с холодной головой','Закрепление устойчивых привычек системного практика за 5 дней']}
+  ]
+};
+const BG={
+  crypto:[
+    `<svg width="42" height="42" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#F7931A"/><text x="32" y="42" text-anchor="middle" fill="#FFF" font-weight="900" font-size="30">₿</text></svg>`,
+    `<svg width="44" height="44" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f5b027"/><circle cx="32" cy="32" r="24" fill="#0e5431"/><text x="32" y="40" text-anchor="middle" fill="#ffe066" font-family="Georgia,serif" font-weight="900" font-size="22">KR</text></svg>`,
+    `<svg width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#26A17B"/><text x="32" y="42" text-anchor="middle" fill="#FFF" font-weight="900" font-size="30">₮</text></svg>`,
+    `<svg width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#0098EA"/><polygon points="32,48 18,22 46,22" fill="none" stroke="#FFF" stroke-width="5"/></svg>`,
+    `<span style="font-size:28px">📘</span>`
+  ],
+  forex:[
+    `<span style="font-size:32px;font-weight:900;color:#ffe066;text-shadow:0 0 12px #f5b02788">$</span>`,
+    `<span style="font-size:32px;font-weight:900;color:#f5b027;text-shadow:0 0 12px #f5b02788">€</span>`,
+    `<span style="font-size:32px;font-weight:900;color:#ffe066;text-shadow:0 0 12px #f5b02788">£</span>`,
+    `<span style="font-size:32px;font-weight:900;color:#f5b027;text-shadow:0 0 12px #f5b02788">¥</span>`,
+    `<span style="font-size:15px;font-weight:900;background:linear-gradient(180deg,#ffe066,#f5b027);color:#1a1100;padding:5px 10px;border-radius:8px">XAU</span>`,
+    `<span style="font-size:28px">📕</span>`
+  ],
+  algo:[
+    `<span style="font-size:28px">🤖</span>`,
+    `<span style="font-size:15px;font-family:monospace;font-weight:900;color:#ffe066;background:#14141c;border:1px solid #f5b02766;padding:5px 9px;border-radius:8px">{MQL5}</span>`,
+    `<span style="font-size:26px;color:#f5b027">⚙️</span>`,
+    `<span style="font-size:14px;font-family:monospace;font-weight:900;color:#7ef5b5;background:#0e2a1e;border:1px solid #26a17b;padding:5px 9px;border-radius:8px">OnTick()</span>`,
+    `<span style="font-size:28px">📗</span>`
+  ],
+  psy:[
+    `<span style="font-size:30px">📚</span>`,
+    `<span style="font-size:28px">🧠</span>`,
+    `<span style="font-size:30px">📖</span>`,
+    `<span style="font-size:28px">⚖️</span>`,
+    `<span style="font-size:28px">🎯</span>`
+  ]
+};
+function setCat(cat){
+  document.querySelectorAll('.c-tab').forEach(b=>b.classList.remove('act'));
+  document.getElementById('tab-'+cat).classList.add('act');
+  document.getElementById('shelf').innerHTML=DB[cat].map((x,i)=>`
+    <div class="box ${x.best?'hit':''}" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-r.left)+'px');this.style.setProperty('--my',(event.clientY-r.top)+'px')">
+      <div>
+        <div class="b-top"><span class="tag ${x.cls}">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div>
+        <h2>${x.t}</h2>
+        <p>${x.s}</p>
+        <div class="gift">${x.g}</div>
+      </div>
+      <div class="b-side">
+        <div class="price">${x.p}<span>${x.ps}</span></div>
+        <div class="b-btns">
+          <button class="btn-o" onclick="openC('${cat}',${i})">Подробнее</button>
+          <a href="../login/index.html" class="btn-g">Записаться</a>
+        </div>
+      </div>
+    </div>`).join('');
+  const items=BG[cat];
+  document.getElementById('floatBg').innerHTML=Array.from({length:12},(_,k)=>{
+    const left=4+k*8,delay=(k*0.75)%7,dur=8+(k%4);
+    return `<div class="fl-it" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${items[k%items.length]}</div>`;
+  }).join('');
+  wink();
+}
+function openC(cat,i){
+  const x=DB[cat][i];
+  document.getElementById('mBody').innerHTML=`
+    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag ${x.cls}">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
+    <p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
+    <div class="m-grid">
+      <div class="m-sec"><h4>Что входит в курс обучения</h4><ol class="m-ol">${x.l.map(li=>`<li>${li}</li>`).join('')}</ol></div>
+      <div class="m-sec" style="display:flex;flex-direction:column;justify-content:space-between"><div><h4>Как проходит обучение</h4><ol class="m-ol"><li>Связь с преподавателем по аудио/видео звонку через Яндекс-Телемост или мессенджеры Вк/Телеграм</li><li>Длительность обучения: от 1 до 5 рабочих дней</li></ol></div><div class="gift" style="margin-top:14px">${x.g}</div></div>
+    </div>
+    <div class="m-foot">
+      <div class="price">${x.p}<span>${x.ps}</span></div>
+      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button><a href="../login/index.html" class="btn-g" style="padding:12px 26px">Записаться →</a></div>
+    </div>`;
+  document.getElementById('mod').classList.add('open');
+  wink();
+}
+
+const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
+let look=false,tOut,pinned=false,flying=bot.classList.contains('fly'),anim=null;
+function moveBot(toFly){
+  if(!bot||!slot||flying===toFly)return;
+  const from=bot.getBoundingClientRect();
+  flying=toFly;
+  if(toFly){document.body.appendChild(bot);bot.classList.add('fly');}
+  else{bot.classList.remove('fly');slot.appendChild(bot);}
+  const to=bot.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
+  if(anim)anim.cancel();
+  bot.classList.add('moving','smile');
+  anim=bot.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.65}px,${dy*.65-70}px) rotate(${toFly?10:-10}deg) scale(1.1)`},{transform:'translate(0,0) rotate(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'});
+  anim.onfinish=()=>bot.classList.remove('moving','smile');
+}
+function closeChat(){chat.classList.remove('open');pinned=false;moveBot(window.scrollY>60);}
+function openChat(){pinned=true;if(!flying)moveBot(true);chat.classList.add('open');}
+window.addEventListener('scroll',()=>{if(chat.classList.contains('open'))return;moveBot(window.scrollY>60);},{passive:true});
+window.addEventListener('resize',()=>{if(!chat.classList.contains('open'))moveBot(window.scrollY>60);});
+document.addEventListener('mousemove',e=>{if(look)return;pupils.forEach(p=>{const r=p.parentElement.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.5,Math.hypot(dx,dy)/15);p.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`;});});
+document.addEventListener('mouseover',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t)bot.classList.add('smile');});
+document.addEventListener('mouseout',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t&&!t.contains(e.relatedTarget)&&!chat.classList.contains('open'))bot.classList.remove('smile');});
+document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');}clearTimeout(tOut);tOut=setTimeout(()=>look=false,850);});
+bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chat.classList.contains('open')?closeChat():openChat();}});
+async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
+
+// Deep links из выпадающего меню: якорь выбирает корректную вкладку каталога.
+function categoryFromHash(){
+  const hash=(location.hash||'').replace(/^#/,'').toLowerCase();
+  if(hash==='tuda') return 'forex';
+  // Вводное обучение находится первым в списке криптовалютных курсов.
+  if(hash==='intro'||hash==='all'||!hash) return 'crypto';
+  return ['crypto','forex','algo','psy'].includes(hash) ? hash : 'crypto';
+}
+function openHash(){
+  const category=categoryFromHash();
+  setCat(category);
+}
+openHash();
+window.addEventListener('hashchange',openHash);win
+</script>
+</body>
+</html>

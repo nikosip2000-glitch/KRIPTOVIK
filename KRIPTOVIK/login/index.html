@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRIPTOVIK — Вход в личный кабинет</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#060608;--g1:#ffe066;--g2:#f5b027;--g3:#9e6600;--bdr:#f5b02740}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse 85% 520px at 50% 45%,#f5b0271e,transparent 75%),var(--bg);color:#fff;font-family:system-ui,sans-serif;overflow-x:hidden}
+.gold{background:linear-gradient(180deg,var(--g1),var(--g2) 60%,var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;text-transform:uppercase}
+header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
+.hdr-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hdr-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#f5b0271a,transparent 70%);animation:pulse 3s ease-in-out infinite alternate}
+.hdr-bg::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:linear-gradient(90deg,transparent,#ffe0661e,transparent);transform:skewX(-25deg);animation:sweep 3s ease-in-out infinite alternate}
+@keyframes pulse{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}
+@keyframes sweep{0%{left:-35%}100%{left:100%}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:clamp(74px,6.5vw,96px);padding:0 clamp(14px,2.5vw,32px);gap:12px}
+.brand-box{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}
+.logo:hover{transform:scale(1.04)}
+.logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px #f5b02744)}
+.bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none}
+.bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}
+.bot::before{left:-5px}.bot::after{right:-5px}
+.eyes{display:flex;gap:5px}
+.eye{width:clamp(12px,1.25vw,17px);height:clamp(12px,1.25vw,17px);background:#fff;border:1.5px solid var(--g2);border-radius:50%;position:relative;overflow:hidden}
+.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--g2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}
+.pupil::after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}
+.eye.wink{animation:wink .38s}
+@keyframes wink{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--g2);border-radius:2px;transition:.2s}
+.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.menu{display:flex;flex:1;justify-content:space-evenly;align-items:center;list-style:none}
+.menu li{position:relative}
+.menu>li>a{color:#e5e7eb;text-decoration:none;font-size:clamp(14px,1.4vw,19px);font-weight:700;padding:12px clamp(12px,1.6vw,24px);border-radius:10px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.menu li:hover>a{color:var(--g1);background:#f5b02718;transform:scale(1.08)}
+.menu>li>a span{transition:.3s;font-size:12px;color:var(--g2)}
+.menu li:hover>a span{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 6px);left:0;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:12px;min-width:220px;padding:7px;box-shadow:0 16px 35px #000;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(.92);transform-origin:top;transition:.25s}
+.menu li:hover .drop{opacity:1;visibility:visible;transform:none}
+.drop a{display:block;padding:10px 14px;font-size:15px;color:#e5e7eb;text-decoration:none;border-radius:8px;border-left:2px solid transparent;opacity:0;transform:translateY(-8px);transition:.3s}
+.menu li:hover .drop a{opacity:1;transform:none}
+.menu li:hover .drop a:nth-child(1){transition-delay:.06s}
+.menu li:hover .drop a:nth-child(2){transition-delay:.14s}
+.menu li:hover .drop a:nth-child(3){transition-delay:.22s}
+.drop a:hover{background:#f5b0271a;border-left-color:var(--g1);color:var(--g1);padding-left:20px;transition-delay:0s!important}
+.btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:800;font-size:clamp(14px,1.35vw,18px);padding:12px clamp(20px,2.4vw,36px);border-radius:11px;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.btn-g:hover{transform:scale(1.08);box-shadow:0 0 20px #f5b02788}
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:36px 16px}
+.auth-card{width:100%;max-width:440px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:20px;padding:34px 30px;box-shadow:0 24px 55px #000,0 0 30px #f5b0271a;animation:pop .55s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#09090d;padding:5px;border-radius:12px;border:1px solid #f5b02724;margin-bottom:24px}
+.tab{background:none;border:none;color:#9ca3af;font-weight:800;font-size:14px;padding:10px;border-radius:9px;cursor:pointer;transition:.25s}
+.tab.act{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;box-shadow:0 0 15px #f5b02755}
+.auth-card h1{font-size:26px;font-weight:900;text-align:center;margin-bottom:22px}
+.fld{margin-bottom:15px;position:relative}
+.fld label{display:block;font-size:12px;font-weight:800;color:var(--g1);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.fld input{width:100%;background:#0d0d13;border:1px solid var(--bdr);border-radius:11px;padding:13px 15px;color:#fff;font-size:15px;outline:none;transition:.2s}
+.fld input:focus{border-color:var(--g1);box-shadow:0 0 14px #f5b0272a}
+.eye-t{position:absolute;right:14px;top:35px;background:none;border:none;color:#9ca3af;cursor:pointer;font-size:15px}
+.row-opt{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9ca3af;margin-bottom:20px}
+.row-opt a{color:var(--g1);text-decoration:none;font-weight:700}
+.sub-btn{width:100%;background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:900;font-size:16px;padding:14px;border:none;border-radius:12px;cursor:pointer;transition:.25s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 22px #f5b02755}
+.sub-btn:hover{transform:scale(1.03);box-shadow:0 0 30px #ffe06688}
+.tg-btn{margin-top:12px;width:100%;background:#12121a;border:1px solid var(--bdr);color:#e5e7eb;font-weight:800;font-size:14px;padding:12px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.25s}
+.tg-btn:hover{border-color:var(--g1);color:var(--g1)}
+.msg-box{margin-top:14px;padding:11px 14px;border-radius:10px;background:#f5b02718;border:1px solid var(--g2);color:var(--g1);font-size:13.5px;font-weight:700;text-align:center;display:none}
+</style>
+<style>
+/* Shared master header — identical across all pages */
+header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
+.hdr-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hdr-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#f5b0271a,transparent 70%);animation:hdrPulse 3s ease-in-out infinite alternate}
+.hdr-bg::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:linear-gradient(90deg,transparent,#ffe0661e,transparent);transform:skewX(-25deg);animation:hdrSweep 3s ease-in-out infinite alternate}
+@keyframes hdrPulse{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes hdrSweep{0%{left:-35%}100%{left:100%}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:clamp(74px,6.5vw,96px);padding:0 clamp(14px,2.5vw,32px);gap:12px}
+.brand-box{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}.logo:hover{transform:scale(1.04)}
+.logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:contain;filter:drop-shadow(0 0 8px #f5b02744)}
+.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:relative}
+.bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
+.bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}.bot::before{left:-5px}.bot::after{right:-5px}
+.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%/20% 20% 80% 80%;filter:blur(1px);box-shadow:0 4px 12px #f5b027;opacity:0;transition:.2s;pointer-events:none}
+.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:flame .12s infinite alternate}@keyframes flame{0%{height:10px;opacity:.8}100%{height:16px;opacity:1}}
+.eyes{display:flex;gap:5px}.eye{width:clamp(12px,1.25vw,17px);height:clamp(12px,1.25vw,17px);background:#fff;border:1.5px solid var(--g2);border-radius:50%;position:relative;overflow:hidden}.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--g2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}.pupil::after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}.eye.wink{animation:wink .38s}@keyframes wink{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--g2);border-radius:2px;transition:.2s}.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.menu{display:flex;flex:1;justify-content:space-evenly;align-items:center;list-style:none}.menu li{position:relative}.menu>li>a{color:#e5e7eb;text-decoration:none;font-size:clamp(14px,1.4vw,19px);font-weight:700;padding:12px clamp(12px,1.6vw,24px);border-radius:10px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.25s cubic-bezier(.34,1.56,.64,1)}.menu li:hover>a,.menu>li>a.act{color:var(--g1);background:#f5b02718;transform:scale(1.06)}.menu>li>a span{transition:.3s;font-size:12px;color:var(--g2)}.menu li:hover>a span{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 6px);left:0;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:12px;min-width:220px;padding:7px;box-shadow:0 16px 35px #000;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(.92);transform-origin:top;transition:.25s}.menu li:hover .drop{opacity:1;visibility:visible;transform:none}.drop a{display:block;padding:10px 14px;font-size:15px;color:#e5e7eb;text-decoration:none;border-radius:8px;border-left:2px solid transparent;transition:.25s}.drop a:hover{background:#f5b0271a;border-left-color:var(--g1);color:var(--g1);padding-left:20px}
+.btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:800;font-size:clamp(14px,1.35vw,18px);padding:12px clamp(20px,2.4vw,36px);border-radius:11px;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:.25s cubic-bezier(.34,1.56,.64,1);display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn-g:hover{transform:scale(1.08);box-shadow:0 0 20px #f5b02788}
+@media(max-width:900px){.nav{height:auto;min-height:74px;flex-wrap:wrap;padding:12px 14px}.menu{order:3;width:100%;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px}.menu>li>a{padding:9px 12px}.logo{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="hdr-bg"></div><div class="nav">
+<div class="brand-box"><a href="../index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
+<ul class="menu"><li><a href="../courses/index.html">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#all">Все курсы</a><a href="../courses/index.html#intro">Вводное обучение</a><a href="../courses/index.html#tuda">ТУДА-СЮДА</a></div></li>
+<li><a href="../shop/index.html">Магазин <span>▾</span></a><div class="drop"><a href="../shop/index.html#bots">Торговые боты</a><a href="../shop/index.html#ind">Индикаторы</a><a href="../shop/index.html#tariffs">Тарифы</a></div></li>
+<li><a href="../mentors/index.html">Наставники <span>▾</span></a><div class="drop"><a href="../mentors/index.html?mentor=kr">KRIPTOVIK</a><a href="../mentors/index.html?mentor=baz">Александр Базылев</a><a href="../mentors/index.html?mentor=gaz">Марат Газизов</a></div></li>
+<li><a href="../index.html#onfin">OnFin <span>▾</span></a><div class="drop"><a href="https://secure.onfin.group/auth/signin" target="_blank" rel="noopener noreferrer">Вход</a><a href="https://secure.onfin.group/trading?referral=KRIPTOVIK&amp;lang=ru" target="_blank" rel="noopener noreferrer">Регистрация</a></div></li></ul>
+<a href="index.html" class="btn-g">Вход</a></div></header>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="tabs">
+      <button class="tab act" id="tIn" type="button" onclick="swMode('in')">Вход в кабинет</button>
+      <button class="tab" id="tReg" type="button" onclick="swMode('reg')">Регистрация</button>
+    </div>
+    <h1 id="aTitle">С ВОЗВРАЩЕНИЕМ В <span class="gold">KRIPTOVIK</span></h1>
+    <form id="authForm">
+      <div class="fld" id="nameFld" style="display:none">
+        <label for="uName">Имя (необязательно)</label>
+        <input type="text" id="uName" maxlength="40" placeholder="Например: AlexTrader" autocomplete="nickname">
+      </div>
+      <div class="fld">
+        <label for="uMail">Логин</label>
+        <input type="text" id="uMail" required minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" placeholder="Твой логин" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <small style="display:block;color:#9ca3af;font-size:12px;margin-top:6px">3–24 символа: латинские буквы, цифры, точка, дефис или подчёркивание</small>
+      </div>
+      <div class="fld">
+        <label for="uPass">Пароль</label>
+        <input type="password" id="uPass" required minlength="8" maxlength="128" placeholder="Не менее 8 символов" autocomplete="current-password">
+        <button type="button" class="eye-t" onclick="const p=document.getElementById('uPass');p.type=p.type==='password'?'text':'password'">👁</button>
+      </div>
+      <div class="row-opt" id="optRow">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input id="rememberMe" type="checkbox" checked style="accent-color:#f5b027"> Запомнить меня</label>
+      </div>
+      <button type="submit" class="sub-btn" id="subBtn">Зайти в кабинет</button>
+    </form>
+    <div class="msg-box" id="mBox" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+const bot=document.getElementById('bot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),mBox=document.getElementById('mBox');
+let mode='in',look=false,tOut;
+function swMode(m){
+  mode=m;mBox.style.display='none';
+  document.getElementById('tIn').classList.toggle('act',m==='in');
+  document.getElementById('tReg').classList.toggle('act',m==='reg');
+  document.getElementById('nameFld').style.display=m==='reg'?'block':'none';
+  document.getElementById('optRow').style.display=m==='in'?'flex':'none';
+  document.getElementById('aTitle').innerHTML=m==='in'?'С ВОЗВРАЩЕНИЕМ В <span class="gold">KRIPTOVIK</span>':'СОЗДАТЬ АККАУНТ <span class="gold">KRIPTOVIK</span>';
+  document.getElementById('subBtn').textContent=m==='in'?'Зайти в кабинет':'Зарегистрироваться';
+  document.getElementById('uPass').autocomplete=m==='in'?'current-password':'new-password';
+  winkBot();
+}
+function showMsg(txt,kind='error'){mBox.textContent=txt;mBox.style.display='block';mBox.style.borderColor=kind==='ok'?'#38b46b':'var(--g2)';mBox.style.color=kind==='ok'?'#8be0a8':'var(--g1)';winkBot();}
+function winkBot(){
+  if(!bot||!re)return;
+  look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');
+  re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');
+  clearTimeout(tOut);tOut=setTimeout(()=>{look=false;bot.classList.remove('smile');},900);
+}
+async function authRequest(path,payload){
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});
+  const type=response.headers.get('content-type')||'';
+  if(!type.includes('application/json')){
+    const raw=(await response.text()).slice(0,180);
+    throw new Error('Сервер вернул не JSON. Проверь публикацию Pages Functions и адрес API. Ответ: '+raw.replace(/<[^>]*>/g,' ').trim());
+  }
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось выполнить запрос.');
+  return data;
+}
+document.getElementById('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('subBtn'),login=document.getElementById('uMail').value.trim(),password=document.getElementById('uPass').value;
+  if(!/^[A-Za-z0-9._-]{3,24}$/.test(login)){showMsg('Логин: 3–24 символа, только латинские буквы, цифры, точка, дефис и подчёркивание.');return;}
+  if(password.length<8||password.length>128){showMsg('Пароль должен содержать от 8 до 128 символов.');return;}
+  btn.disabled=true;btn.textContent=mode==='reg'?'Создаём аккаунт…':'Входим…';mBox.style.display='none';
+  try{
+    if(mode==='reg'){
+      await authRequest('/api/auth/register',{login,password,name:document.getElementById('uName').value.trim()});
+    }else{
+      await authRequest('/api/auth/login',{login,password});
+    }
+    location.href='/cabinet/';
+  }catch(err){showMsg(err.message||'Ошибка соединения с сервером.');}
+  finally{btn.disabled=false;btn.textContent=mode==='reg'?'Зарегистрироваться':'Зайти в кабинет';}
+});
+(async()=>{try{const r=await fetch('/api/auth/me',{headers:{'Accept':'application/json'},credentials:'same-origin'});if((r.headers.get('content-type')||'').includes('application/json')){const d=await r.json();if(d.ok&&d.user)location.replace('/cabinet/');}}catch(e){}})();
+document.addEventListener('mousemove',e=>{
+  if(look)return;
+  pupils.forEach(p=>{const r=p.parentElement.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.5,Math.hypot(dx,dy)/15);p.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`;});
+});
+document.querySelectorAll('a,button,input,[role=button],#bot').forEach(b=>{b.addEventListener('mouseenter',()=>bot&&bot.classList.add('smile'));b.addEventListener('mouseleave',()=>bot&&bot.classList.remove('smile'));b.addEventListener('click',winkBot);});
+document.querySelectorAll('input').forEach(el=>{el.addEventListener('focus',()=>bot&&bot.classList.add('smile'));el.addEventListener('blur',()=>bot&&bot.classList.remove('smile'));});
+</script>
+<div class="chat" id="chat"><div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><button onclick="closeChat()" aria-label="Закрыть чат">✕</button></div><div class="chat-b" id="cb"><div class="msg ai">Привет! Я AI-менеджер KRIPTOVIK. Помогу с курсами, наставниками, роботами и навигацией по сайту.</div></div><div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()" aria-label="Отправить">➤</button></div></div><style>.bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}.chat{position:fixed;bottom:92px;right:26px;width:min(340px,calc(100vw - 28px));background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}.chat.open{opacity:1;visibility:visible;transform:none}.chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}.chat-b{padding:14px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.msg.ai{background:#191922;border:1px solid var(--bdr);color:#e5e7eb;align-self:flex-start}.msg.u{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:700;align-self:flex-end}.chat-f{display:flex;border-top:1px solid var(--bdr);padding:8px;gap:6px;background:#0a0a0e}.chat-f input{flex:1;min-width:0;background:#14141a;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;outline:none}.chat-f button{background:linear-gradient(180deg,var(--g1),var(--g2));border:none;border-radius:8px;padding:0 12px;font-weight:900;color:#1a1100;cursor:pointer}.chat-f button:disabled{opacity:.6;cursor:wait}</style><script>
+const loginBot=document.getElementById('bot'),loginSlot=document.querySelector('.bot-slot'),loginChat=document.getElementById('chat');let loginFlying=false,loginPinned=false,loginAnim;
+function loginMove(fly){if(loginFlying===fly)return;const a=loginBot.getBoundingClientRect();loginFlying=fly;if(fly){document.body.appendChild(loginBot);loginBot.classList.add('fly')}else{loginBot.classList.remove('fly');loginSlot.appendChild(loginBot)}const b=loginBot.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(loginAnim)loginAnim.cancel();loginBot.classList.add('moving','smile');loginAnim=loginBot.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.6}px,${dy*.6-65}px) rotate(${fly?9:-9}deg)`},{transform:'none'}],{duration:850,easing:'cubic-bezier(.25,1,.5,1)'});loginAnim.onfinish=()=>loginBot.classList.remove('moving','smile')}
+function closeChat(){loginChat.classList.remove('open');loginPinned=false;loginMove(window.scrollY>60)}function openChat(){loginPinned=true;if(!loginFlying)loginMove(true);loginChat.classList.add('open')}
+window.addEventListener('scroll',()=>{if(!loginChat.classList.contains('open'))loginMove(window.scrollY>60)},{passive:true});window.addEventListener('resize',()=>{if(!loginChat.classList.contains('open'))loginMove(window.scrollY>60)});
+loginBot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();loginChat.classList.contains('open')?closeChat():openChat()});loginBot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();loginChat.classList.contains('open')?closeChat():openChat()}});
+async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
+</script></body>
+</html>
