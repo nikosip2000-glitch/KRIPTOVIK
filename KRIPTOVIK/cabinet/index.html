@@ -14,26 +14,34 @@ body.collapsed .side{width:82px;padding-inline:12px}body.collapsed .brand b,body
 .welcome:after{content:'';position:absolute;right:30px;top:12px;width:150px;height:150px;background:url('/cabinet/logo.png') center/contain no-repeat;opacity:.10;pointer-events:none}
 .welcome h2{opacity:0;animation:welcomeIn .85s cubic-bezier(.34,1.56,.64,1) .25s forwards}.welcome p{opacity:0;animation:welcomeIn .85s cubic-bezier(.34,1.56,.64,1) .4s forwards}
 @keyframes welcomeGlow{0%{border-color:#f5b02733}100%{border-color:#ffe06688}}@keyframes welcomePulse{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes welcomeIn{0%{opacity:0;transform:translateY(30px) scale(.96)}100%{opacity:1;transform:none}}
-.bot-slot{width:60px;height:50px;position:fixed;right:26px;bottom:26px;z-index:99}.bot{width:60px;height:50px;background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--gold2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02766;cursor:pointer;user-select:none;transition:transform .25s}
-.bot:before,.bot:after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--gold2);border-radius:2px}.bot:before{left:-5px}.bot:after{right:-5px}
-.eyes{display:flex;gap:5px}.eye{width:16px;height:16px;background:#fff;border:1.5px solid var(--gold2);border-radius:50%;position:relative;overflow:hidden}.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--gold2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}.pupil:after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}
-.mouth{width:30%;height:2.5px;background:var(--gold2);border-radius:2px;transition:.2s}.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
-.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%;opacity:0}.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:botFlame .12s infinite alternate}@keyframes botFlame{to{height:16px;opacity:1}}
+.bot-slot{width:60px;height:50px;position:fixed;right:26px;bottom:26px;z-index:99}
+.bot{width:60px;height:50px;background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--gold);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
+.bot:before,.bot:after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--gold);border-radius:2px}.bot:before{left:-5px}.bot:after{right:-5px}
+.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%/20% 20% 80% 80%;filter:blur(1px);box-shadow:0 4px 12px #f5b027;opacity:0;transition:.2s;pointer-events:none}
+.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:flame .12s infinite alternate}
+@keyframes flame{0%{height:10px;opacity:.8}100%{height:16px;opacity:1}}
+.eyes{display:flex;gap:5px}.eye{width:16px;height:16px;background:#fff;border:1.5px solid var(--gold);border-radius:50%;position:relative;overflow:hidden}
+.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--gold) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}
+.pupil:after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}
+.eye.wink{animation:wink .38s}
+@keyframes wink{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--gold);border-radius:2px;transition:.2s}
+.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--gold2);box-shadow:0 0 10px var(--gold2)}
 .chat{position:fixed;bottom:92px;right:26px;width:min(320px,calc(100vw - 32px));background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}.chat.open{opacity:1;visibility:visible;transform:none}
 .chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--gold)}.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}
 .chat-b{padding:14px;height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4}.msg.ai{background:#191922;border:1px solid var(--line);color:#e5e7eb;align-self:flex-start}.msg.u{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1a1100;font-weight:700;align-self:flex-end}
 .chat-f{display:flex;border-top:1px solid var(--line);padding:8px;gap:6px;background:#0a0a0e}.chat-f input{flex:1;min-width:0;background:#14141a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;outline:none}.chat-f button{background:linear-gradient(180deg,var(--gold),var(--gold2));border:none;border-radius:8px;padding:0 12px;font-weight:900;color:#1a1100;cursor:pointer}
 @media(max-width:520px){.bot-slot{right:16px;bottom:16px}.chat{right:16px;bottom:78px}}
 
-.bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}
 .chat{position:fixed;bottom:92px;right:26px;width:320px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}
 .chat.open{opacity:1;visibility:visible;transform:none}
-@media(max-width:520px){.bot.fly{right:16px;bottom:16px}.chat{right:16px;bottom:78px}}
+@media(max-width:520px){.bot-slot{right:16px;bottom:16px}.chat{right:16px;bottom:78px}}
 
-/* Fixed profile and assistant controls stay anchored while the cabinet scrolls */
-body>.topright{position:fixed!important;top:18px!important;right:24px!important;z-index:2147483000!important;transform:none!important;will-change:auto!important}
+/* The profile badge is placed inside a dedicated fixed viewport anchor. */
+.account-anchor{position:fixed!important;top:24px!important;right:24px!important;left:auto!important;bottom:auto!important;inset:24px 24px auto auto!important;z-index:2147483000!important;width:max-content!important;height:max-content!important;transform:none!important;translate:0 0!important;animation:none!important;transition:none!important;pointer-events:none!important}
+.account-anchor>.topright{position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;inset:auto!important;transform:none!important;translate:0 0!important;animation:none!important;transition:none!important;pointer-events:auto!important}
 .bot-slot{position:fixed!important;right:26px!important;bottom:26px!important;z-index:99!important;width:60px;height:50px}
-@media(max-width:520px){.topright{top:12px!important;right:12px!important}.bot-slot{right:16px!important;bottom:16px!important}}
+@media(max-width:520px){.account-anchor{top:12px!important;right:12px!important;inset:12px 12px auto auto!important}.bot-slot{right:16px!important;bottom:16px!important}}
 .eye.blink{animation:robot-eye-blink .42s ease-in-out 1!important;transform-origin:center!important}
 @keyframes robot-eye-blink{0%,100%{transform:scaleY(1);background:#fff}35%,65%{transform:scaleY(.06);background:var(--gold2)}}
 .eye.blink .pupil{opacity:0!important}</style><style>
@@ -63,14 +71,18 @@ body>.topright{position:fixed!important;inset:18px 24px auto auto!important;left
 <script>
 history.scrollRestoration='manual';
 const fixedAccount=document.querySelector('.topright');
-/* Account badge is a viewport-level fixed banner, detached from all scrolling/layout containers. */
+/* A dedicated fixed viewport anchor prevents the profile banner from inheriting page/layout movement. */
 if(fixedAccount){
-  document.body.appendChild(fixedAccount);
-  Object.assign(fixedAccount.style,{
-    position:'fixed',top:'24px',right:'24px',left:'auto',bottom:'auto',
-    inset:'24px 24px auto auto',transform:'none',margin:'0',
-    zIndex:'2147483000',willChange:'auto'
-  });
+  const accountAnchor=document.createElement('div');
+  accountAnchor.className='account-anchor';
+  accountAnchor.setAttribute('aria-label','Панель аккаунта');
+  document.body.appendChild(accountAnchor);
+  accountAnchor.appendChild(fixedAccount);
+  fixedAccount.style.setProperty('position','relative','important');
+  fixedAccount.style.setProperty('inset','auto','important');
+  fixedAccount.style.setProperty('transform','none','important');
+  fixedAccount.style.setProperty('transition','none','important');
+  fixedAccount.style.setProperty('animation','none','important');
 }
 const labels={profile:['Профиль','Добро пожаловать в KRIPTOVIK'],courses:['Курсы','Ваше обучение и учебные материалы'],purchases:['Мои покупки','Заказы и приобретённые продукты'],settings:['Настройки','Управление параметрами аккаунта'],onfin:['Счета OnFin','Ваши подключённые торговые счета'],achievements:['Достижения','Ваш прогресс в экосистеме KRIPTOVIK']};
 function showPage(p){if(!labels[p])return;Object.keys(labels).forEach(k=>document.getElementById('page-'+k).classList.toggle('hidden',k!==p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('title').textContent=labels[p][0];document.getElementById('subtitle').textContent=labels[p][1];document.getElementById('dropdown').classList.remove('show');history.replaceState(null,'','#'+p);const reset=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;document.querySelector('.main').scrollTop=0};reset();requestAnimationFrame(reset);setTimeout(reset,80)}
@@ -80,17 +92,16 @@ document.getElementById('avatarUpload').addEventListener('change',async e=>{cons
 document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profileMessage'),btn=document.getElementById('saveProfile');msg.textContent='Сохраняю…';btn.disabled=true;try{const payload={fullName:document.getElementById('settingFullName').value,phone:document.getElementById('settingPhone').value,login:document.getElementById('settingLogin').value,currentPassword:document.getElementById('currentPassword').value,newPassword:document.getElementById('newPassword').value};const response=await fetch('/api/auth/profile',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Не удалось сохранить данные');const user=result.user;document.getElementById('userName').textContent=user.name||'Пользователь';document.getElementById('welcomeName').textContent=user.name||'трейдер';setAvatar(user.avatarData||'');document.getElementById('currentPassword').value='';document.getElementById('newPassword').value='';msg.textContent='Изменения сохранены.';}catch(err){msg.textContent=err.message;}finally{btn.disabled=false;}});
 
 const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
-let look=false,tOut,pinned=false,flying=true,anim=null;
-function moveBot(toFly){return;}
+let look=false,tOut,pinned=false;
 function closeChat(){chat.classList.remove('open');pinned=false;}
 function openChat(){pinned=true;chat.classList.add('open');}
-
 document.addEventListener('mousemove',e=>{if(look)return;pupils.forEach(p=>{const r=p.parentElement.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.5,Math.hypot(dx,dy)/15);p.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`;});});
 document.addEventListener('mouseover',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t)bot.classList.add('smile');});
 document.addEventListener('mouseout',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t&&!t.contains(e.relatedTarget)&&!chat.classList.contains('open'))bot.classList.remove('smile');});
-document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');}clearTimeout(tOut);tOut=setTimeout(()=>look=false,850);});
-function blinkBot(){look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('blink');void re.offsetWidth;re.classList.add('blink');clearTimeout(re._blinkTimer);re._blinkTimer=setTimeout(()=>re.classList.remove('blink'),480);}clearTimeout(tOut);tOut=setTimeout(()=>{look=false;bot.classList.remove('smile');},900);}
-bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();blinkBot();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();blinkBot();chat.classList.contains('open')?closeChat():openChat();}});
+function reactToInteraction(){look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');}clearTimeout(tOut);tOut=setTimeout(()=>look=false,850);}
+document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;reactToInteraction();});
+bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();reactToInteraction();chat.classList.contains('open')?closeChat():openChat();});
+bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reactToInteraction();chat.classList.contains('open')?closeChat():openChat();}});
 async function send(){
  const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');
  const text=input.value.trim();if(!text||send.busy)return;
