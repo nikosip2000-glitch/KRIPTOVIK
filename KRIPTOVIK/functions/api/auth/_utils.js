@@ -1,4 +1,4 @@
-const ITERATIONS = 150000;
+const ITERATIONS = 100000;
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const COOKIE_NAME = 'kv_session';
 

@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
     const now = Math.floor(Date.now() / 1000);
     await env.DB.prepare(
       'INSERT INTO kv_users (id, login, display_name, password_hash, password_salt, password_iterations, role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).bind(id, login, name || login, hash, salt, 150000, 'user', now).run();
+    ).bind(id, login, name || login, hash, salt, 100000, 'user', now).run();
 
     const token = randomToken();
     await env.DB.prepare('INSERT INTO kv_sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
