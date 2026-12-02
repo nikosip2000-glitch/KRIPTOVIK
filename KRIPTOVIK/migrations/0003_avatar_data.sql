@@ -1,0 +1,1 @@
+ALTER TABLE kv_users ADD COLUMN avatar_data TEXT NOT NULL DEFAULT '';
