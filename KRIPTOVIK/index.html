@@ -82,6 +82,62 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 
 .home-account{align-items:center;flex-shrink:0}.home-account-link{display:flex;align-items:center;gap:10px;text-decoration:none!important;color:#fff}.home-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.home-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-account-meta small{font-size:11px;color:var(--g2);margin-top:3px} .home-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.home-account-avatar img{width:100%;height:100%;object-fit:cover}.logo,.logo:hover{text-decoration:none!important}@media(max-width:900px){.home-account-link{gap:7px} .home-account-avatar{width:38px;height:38px}}
 </style>
+<style id="kr-mobile-optimization">
+@media(max-width:900px){
+  .nav{height:auto;min-height:0;flex-wrap:wrap;gap:8px;padding:12px 14px}
+  .brand-box{order:1;min-width:0}
+  .btn-g,.home-account{order:2;margin-left:auto}
+  .menu{order:3;flex:0 0 100%;width:100%;flex-wrap:nowrap;justify-content:flex-start;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:3px 1px 7px}
+  .menu::-webkit-scrollbar{display:none}
+  .menu>li{flex:0 0 auto}
+  .menu>li>a{white-space:nowrap;padding:9px 12px;font-size:14px}
+  .drop{display:none!important}
+  .wrap{padding-left:18px;padding-right:18px}
+  .sec{padding-top:36px}
+}
+@media(max-width:640px){
+  .nav{padding:10px 12px;gap:7px}
+  .brand-box{gap:7px}
+  .logo{gap:7px;font-size:16px}
+  .logo img{width:38px;height:38px}
+  .bot-slot{width:42px;height:38px}
+  .bot{width:42px;height:38px}
+  .btn-g{font-size:13px;padding:10px 15px;border-radius:9px}
+  .home-account-meta small{display:none}
+  .home-account-meta b{font-size:12px;max-width:92px}
+  .home-account-avatar{width:36px;height:36px}
+  .welcome{padding:44px 0 14px}
+  .w-bg{font-size:10px;letter-spacing:1px;padding:7px 12px;margin-bottom:15px}
+  .welcome h1{font-size:clamp(31px,9vw,44px);line-height:1.08;margin-bottom:13px}
+  .w-sub{font-size:15px;line-height:1.5;padding:0 8px;margin-bottom:20px}
+  .w-pl{gap:8px;margin-bottom:22px}
+  .w-pl a{font-size:12px;padding:9px 11px}
+  .w-dn{font-size:13px;padding:12px 18px}
+  .hero-grid{grid-template-columns:1fr;gap:18px}
+  .hero h2{font-size:clamp(25px,7vw,34px)}
+  .lead{font-size:14.5px}
+  .bridge{align-items:flex-start;margin-bottom:18px}
+  .bridge h2,.m-head h2{font-size:24px}
+  .bridge p,.m-head p{font-size:13.5px}
+  .pillars,.m-grid,.steps,.p-list,.p-subgrid,.pk-grid,.faq-grid{grid-template-columns:1fr}
+  .m-card,.p-item,.s-box{padding:17px}
+  .m-top{gap:11px}
+  .m-ava{width:54px;height:54px}
+  .p-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .p-tabs::-webkit-scrollbar{display:none}
+  .p-tab{flex:0 0 auto;white-space:nowrap}
+  .ft-top{grid-template-columns:1fr;gap:20px}
+  .ft-links{flex-wrap:wrap;gap:12px}
+  .chat{right:12px!important;bottom:76px!important;width:calc(100vw - 24px)!important;max-width:360px}
+  .bot-slot{right:14px!important;bottom:14px!important}
+}
+@media(max-width:380px){
+  .logo span{font-size:14px}
+  .btn-g{padding:9px 11px}
+  .home-account-meta{display:none}
+  .w-pl a{font-size:11px;padding:8px 9px}
+}
+</style>
 </head>
 <body>
 <header><div class="hdr-bg"></div><div class="nav">
