@@ -24,7 +24,7 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}
 .logo:hover{transform:scale(1.04)}
 .logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px #f5b02744)}
-.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:fixed;right:26px;bottom:26px;z-index:99}
+.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:relative}
 .bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
 .bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}
 .bot::before{left:-5px}.bot::after{right:-5px}
@@ -80,12 +80,7 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 .btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:800;font-size:clamp(14px,1.35vw,18px);padding:12px clamp(20px,2.4vw,36px);border-radius:11px;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:.25s cubic-bezier(.34,1.56,.64,1);display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn-g:hover{transform:scale(1.08);box-shadow:0 0 20px #f5b02788}
 @media(max-width:900px){.nav{height:auto;min-height:74px;flex-wrap:wrap;padding:12px 14px}.menu{order:3;width:100%;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px}.menu>li>a{padding:9px 12px}.logo{font-size:17px}}
 
-.home-account{align-items:center;flex-shrink:0}.home-account-link{display:flex;align-items:center;gap:10px;text-decoration:none!important;color:#fff}.home-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.home-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-account-meta small{font-size:11px;color:var(--g2);margin-top:3px}.home-account-avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.home-account-avatar img{width:100%;height:100%;object-fit:cover}.logo,.logo:hover{text-decoration:none!important}@media(max-width:900px){.home-account-link{gap:7px}.home-account-avatar{width:76px;height:76px}}
-</style>
-<style>
-/* Keep the home robot fixed in the viewport despite shared header styles */
-.bot-slot{position:fixed!important;right:26px!important;bottom:26px!important;z-index:99!important;width:60px;height:50px}
-@media(max-width:520px){.bot-slot{right:16px!important;bottom:16px!important}}
+.home-account{align-items:center;flex-shrink:0}.home-account-link{display:flex;align-items:center;gap:10px;text-decoration:none!important;color:#fff}.home-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.home-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-account-meta small{font-size:11px;color:var(--g2);margin-top:3px} .home-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.home-account-avatar img{width:100%;height:100%;object-fit:cover}.logo,.logo:hover{text-decoration:none!important}@media(max-width:900px){.home-account-link{gap:7px} .home-account-avatar{width:38px;height:38px}}
 </style>
 </head>
 <body>
@@ -426,27 +421,29 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 <script>
 
 const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
-let look=false,tOut,pinned=false,flying=true,anim=null;
-function moveBot(toFly){return;}
-function closeChat(){chat.classList.remove('open');pinned=false;}
-function openChat(){pinned=true;chat.classList.add('open');}
-
+let look=false,tOut,pinned=false,flying=bot.classList.contains('fly'),anim=null;
+function moveBot(toFly){
+  if(!bot||!slot||flying===toFly)return;
+  const from=bot.getBoundingClientRect();
+  flying=toFly;
+  if(toFly){document.body.appendChild(bot);bot.classList.add('fly');}
+  else{bot.classList.remove('fly');slot.appendChild(bot);}
+  const to=bot.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
+  if(anim)anim.cancel();
+  bot.classList.add('moving','smile');
+  anim=bot.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.65}px,${dy*.65-70}px) rotate(${toFly?10:-10}deg) scale(1.1)`},{transform:'translate(0,0) rotate(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'});
+  anim.onfinish=()=>bot.classList.remove('moving','smile');
+}
+function closeChat(){chat.classList.remove('open');pinned=false;moveBot(window.scrollY>60);}
+function openChat(){pinned=true;if(!flying)moveBot(true);chat.classList.add('open');}
+window.addEventListener('scroll',()=>{if(chat.classList.contains('open'))return;moveBot(window.scrollY>60);},{passive:true});
+window.addEventListener('resize',()=>{if(!chat.classList.contains('open'))moveBot(window.scrollY>60);});
 document.addEventListener('mousemove',e=>{if(look)return;pupils.forEach(p=>{const r=p.parentElement.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.5,Math.hypot(dx,dy)/15);p.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`;});});
 document.addEventListener('mouseover',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t)bot.classList.add('smile');});
 document.addEventListener('mouseout',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t&&!t.contains(e.relatedTarget)&&!chat.classList.contains('open'))bot.classList.remove('smile');});
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');}clearTimeout(tOut);tOut=setTimeout(()=>look=false,850);});
 bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chat.classList.contains('open')?closeChat():openChat();}});
-async function send(){
- const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');
- const text=input.value.trim();if(!text||send.busy)return;
- send.busy=true;btn.disabled=true;btn.textContent='…';
- const user=document.createElement('div');user.className='msg u';user.textContent=text;body.appendChild(user);input.value='';
- const pending=document.createElement('div');pending.className='msg ai';pending.textContent='Думаю…';body.appendChild(pending);body.scrollTop=body.scrollHeight;
- try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!res.ok)throw new Error('API unavailable');const data=await res.json();pending.textContent=data.reply||'Не получилось сформировать ответ.';}
- catch(err){pending.textContent='Пока AI-ответы не подключены к серверу. Сайт открыт как статические файлы. Запусти backend из папки «backend» и открой сайт через локальный сервер — тогда менеджер сможет отвечать свободно.';}
- finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}
-}
-
+async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
 (async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)return;const data=await response.json(),u=data.user||data;if(!u||!(u.login||u.username||u.display_name||u.fullName||u.name))return;const name=u.fullName||u.name||u.display_name||u.login||'Пользователь';document.getElementById('homeLogin').style.display='none';document.getElementById('homeAccount').style.display='flex';document.getElementById('homeAccountName').textContent=name;document.getElementById('homeAccountStatus').textContent=u.status||'Новичок';const avatar=document.getElementById('homeAccountAvatar');if(u.avatarData){const img=document.createElement('img');img.src=u.avatarData;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}catch(e){}})();
 </script>
