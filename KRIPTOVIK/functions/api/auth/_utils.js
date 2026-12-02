@@ -68,11 +68,20 @@ export async function currentUser(request, env) {
     return await env.DB.prepare(sql).bind(tokenHash, Math.floor(Date.now() / 1000)).first() || null;
   } catch (error) {
     if (!/no such column/i.test(String(error?.message || error))) throw error;
-    return await env.DB.prepare(
-      `SELECT u.id, u.login, u.display_name, u.role
-         FROM kv_sessions s JOIN kv_users u ON u.id = s.user_id
-        WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
-    ).bind(tokenHash, Math.floor(Date.now() / 1000)).first() || null;
+    try {
+      return await env.DB.prepare(
+        `SELECT u.id, u.login, u.display_name, u.full_name, u.phone, u.role
+           FROM kv_sessions s JOIN kv_users u ON u.id = s.user_id
+          WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
+      ).bind(tokenHash, Math.floor(Date.now() / 1000)).first() || null;
+    } catch (fallbackError) {
+      if (!/no such column/i.test(String(fallbackError?.message || fallbackError))) throw fallbackError;
+      return await env.DB.prepare(
+        `SELECT u.id, u.login, u.display_name, u.role
+           FROM kv_sessions s JOIN kv_users u ON u.id = s.user_id
+          WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
+      ).bind(tokenHash, Math.floor(Date.now() / 1000)).first() || null;
+    }
   }
 }
 
