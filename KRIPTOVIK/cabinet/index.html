@@ -11,7 +11,7 @@ body.collapsed .side{width:82px;padding-inline:12px}body.collapsed .brand b,body
 
 .welcome{isolation:isolate;background:linear-gradient(115deg,#19150e,#121216 65%);animation:welcomeGlow 3s ease-in-out infinite alternate}
 .welcome:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#f5b02724,transparent 70%);animation:welcomePulse 3s ease-in-out infinite alternate}
-.welcome:after{content:'K';position:absolute;right:30px;top:-35px;font-size:180px;font-weight:900;color:rgba(245,176,39,.045);pointer-events:none}
+.welcome:after{content:'';position:absolute;right:30px;top:12px;width:150px;height:150px;background:url('/cabinet/logo.png') center/contain no-repeat;opacity:.10;pointer-events:none}
 .welcome h2{opacity:0;animation:welcomeIn .85s cubic-bezier(.34,1.56,.64,1) .25s forwards}.welcome p{opacity:0;animation:welcomeIn .85s cubic-bezier(.34,1.56,.64,1) .4s forwards}
 @keyframes welcomeGlow{0%{border-color:#f5b02733}100%{border-color:#ffe06688}}@keyframes welcomePulse{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes welcomeIn{0%{opacity:0;transform:translateY(30px) scale(.96)}100%{opacity:1;transform:none}}
 .bot-slot{width:60px;height:50px;position:fixed;right:26px;bottom:26px;z-index:99}.bot{width:60px;height:50px;background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--gold2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02766;cursor:pointer;user-select:none;transition:transform .25s}
