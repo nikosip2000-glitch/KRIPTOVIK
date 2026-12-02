@@ -80,7 +80,12 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 .btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:800;font-size:clamp(14px,1.35vw,18px);padding:12px clamp(20px,2.4vw,36px);border-radius:11px;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:.25s cubic-bezier(.34,1.56,.64,1);display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn-g:hover{transform:scale(1.08);box-shadow:0 0 20px #f5b02788}
 @media(max-width:900px){.nav{height:auto;min-height:74px;flex-wrap:wrap;padding:12px 14px}.menu{order:3;width:100%;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px}.menu>li>a{padding:9px 12px}.logo{font-size:17px}}
 
-.home-account{align-items:center;flex-shrink:0}.home-account-link{display:flex;align-items:center;gap:10px;text-decoration:none!important;color:#fff}.home-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.home-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-account-meta small{font-size:11px;color:var(--g2);margin-top:3px}.home-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.home-account-avatar img{width:100%;height:100%;object-fit:cover}.logo,.logo:hover{text-decoration:none!important}@media(max-width:900px){.home-account-link{gap:7px}.home-account-avatar{width:38px;height:38px}}
+.home-account{align-items:center;flex-shrink:0}.home-account-link{display:flex;align-items:center;gap:10px;text-decoration:none!important;color:#fff}.home-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.home-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-account-meta small{font-size:11px;color:var(--g2);margin-top:3px}.home-account-avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.home-account-avatar img{width:100%;height:100%;object-fit:cover}.logo,.logo:hover{text-decoration:none!important}@media(max-width:900px){.home-account-link{gap:7px}.home-account-avatar{width:76px;height:76px}}
+</style>
+<style>
+/* Keep the home robot fixed in the viewport despite shared header styles */
+.bot-slot{position:fixed!important;right:26px!important;bottom:26px!important;z-index:99!important;width:60px;height:50px}
+@media(max-width:520px){.bot-slot{right:16px!important;bottom:16px!important}}
 </style>
 </head>
 <body>
