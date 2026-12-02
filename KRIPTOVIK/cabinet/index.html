@@ -51,6 +51,10 @@ body.collapsed .side{width:82px;padding-inline:12px}body.collapsed .brand b,body
 
 /* Center the coin/logo vertically inside the Purchases banner. */
 #page-purchases>.welcome:after{top:50%!important;transform:translateY(-50%)!important;}
+
+/* Make the fallback initial fill the account avatar circle. */
+#avatar{font-size:38px!important;line-height:1!important;}
+@media(max-width:520px){#avatar{font-size:28px!important;}}
 </style></head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📖</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
