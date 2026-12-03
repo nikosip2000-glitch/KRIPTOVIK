@@ -270,7 +270,7 @@ async function loadMyCourses(){
     const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
     if(response.status===401){root.innerHTML='<div class="course-access-empty"><div class="big">🔐</div><h3>Нужно войти в аккаунт</h3><p>Авторизуйся, чтобы увидеть свои курсы.</p><a class="goldbtn" href="/login/" style="display:inline-block;text-decoration:none">Войти</a></div>';return;}
     const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось загрузить список курсов.');
-    const courses=data.courses||[];
+    const courses=(data.courses||[]).filter(course=>course.courseId!=='intro-trading');
     if(!courses.length){root.innerHTML='<div class="course-access-empty"><div class="big">📚</div><h3>Пока здесь пусто</h3><p>Выбери курс в каталоге и оформи доступ. После этого его карточка автоматически появится здесь.</p><a href="/courses/" class="goldbtn" style="display:inline-block;text-decoration:none">Выбрать обучение</a></div>';return;}
     let progress={};try{const pr=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});if(pr.ok){const pd=await pr.json();progress=pd.progress||{};}}catch(e){}
     const total=7,done=Object.keys(progress).filter(k=>/^\d+-0$/.test(k)&&progress[k]===true).length,percent=Math.min(100,Math.round(done/total*100));
