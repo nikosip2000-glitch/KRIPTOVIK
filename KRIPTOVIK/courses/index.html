@@ -352,7 +352,7 @@ async function startSelfStudy(button){
     const data=await response.json().catch(()=>({}));
     if(response.status===401){location.href='/login/';return;}
     if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось открыть доступ к курсу.');
-    renderLearningSubscreen('Запись на курс оформлена',`<p style="color:#d1d5db;font-size:15px;line-height:1.6;margin:16px 0">Доступ к вводному курсу закреплён за твоим аккаунтом. Само обучение проходит строго в личном кабинете. Теперь вручную открой личный кабинет, перейди во вкладку «Курсы» и нажми «Продолжить обучение».</p><a class="btn-g" style="display:block;text-align:center;text-decoration:none" href="/cabinet/#courses">Перейти в личный кабинет →</a>`);
+    location.href='/cabinet/#courses';return;
   }catch(error){
     alert(error.message||'Не удалось открыть обучение. Попробуй ещё раз.');
   }finally{
