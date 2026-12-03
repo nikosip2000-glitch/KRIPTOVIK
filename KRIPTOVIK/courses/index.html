@@ -441,8 +441,39 @@ function openHash(){
   setCat(category);
 }
 
+
 openHash();
 window.addEventListener('hashchange',openHash);
+
+// Прямой вход из личного кабинета сразу открывает существующую учебную программу.
+if(new URLSearchParams(location.search).get('study')==='1'){
+  (async()=>{
+    try{
+      const auth=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+      if(!auth.ok){location.replace('/login/');return;}
+      const authData=await auth.json();
+      if(!authData.user){location.replace('/login/');return;}
+      const access=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+      if(access.status===401){location.replace('/login/');return;}
+      const data=await access.json();
+      if(!access.ok||!data.ok)throw new Error(data.error||'Не удалось проверить доступ к курсу.');
+      const hasAccess=(data.courses||[]).some(item=>item.courseId==='intro-trading');
+      if(!hasAccess){location.replace('/cabinet/#courses');return;}
+      const progress=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});
+      if(progress.ok){
+        const saved=await progress.json();
+        if(saved.ok&&saved.progress){
+          try{localStorage.setItem('kr_course_progress',JSON.stringify(saved.progress));}catch(e){}
+        }
+      }
+      showSelfStudy();
+    }catch(error){
+      const root=document.getElementById('studyRoot');
+      if(root)root.innerHTML='<div class="study-callout"><b>Не удалось открыть обучение</b><p>'+String(error.message||'Ошибка загрузки курса.')+'</p><a class="btn-g" href="/cabinet/#courses">Вернуться в личный кабинет</a></div>';
+      document.body.classList.add('study-active');
+    }
+  })();
+}
 </script>
 
 <script>
