@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRIPTOVIK — Вводное обучение</title><link rel="icon" href="/courses/logo.png">
+<style>
+:root{--bg:#060608;--g1:#ffe066;--g2:#f5b027;--g3:#9e6600;--bdr:#f5b02740}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 520px at 50% 220px,#f5b0271e,transparent 75%),var(--bg);color:#fff;font-family:system-ui,sans-serif;overflow-x:hidden}
+.gold{background:linear-gradient(180deg,var(--g1),var(--g2) 60%,var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;text-transform:uppercase}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,2.5vw,32px);width:100%;position:relative;z-index:2}
+header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
+.hdr-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hdr-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#f5b0271a,transparent 70%);animation:p 3s ease-in-out infinite alternate}
+.hdr-bg::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:linear-gradient(90deg,transparent,#ffe0661e,transparent);transform:skewX(-25deg);animation:s 3s ease-in-out infinite alternate}
+@keyframes p{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes s{0%{left:-35%}100%{left:100%}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:clamp(74px,6.5vw,96px);padding:0 clamp(14px,2.5vw,32px);gap:12px}
+.brand-box{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}.logo:hover{transform:scale(1.04)}
+.logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px #f5b02744)}
+.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:relative}
+.bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
+.bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}.bot::before{left:-5px}.bot::after{right:-5px}
+.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%/20% 20% 80% 80%;filter:blur(1px);box-shadow:0 4px 12px #f5b027;opacity:0;transition:.2s;pointer-events:none}
+.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:fl .12s infinite alternate}@keyframes fl{0%{height:10px;opacity:.8}100%{height:16px;opacity:1}}
+.eyes{display:flex;gap:5px}.eye{width:clamp(12px,1.25vw,17px);height:clamp(12px,1.25vw,17px);background:#fff;border:1.5px solid var(--g2);border-radius:50%;position:relative;overflow:hidden}
+.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--g2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}
+.pupil::after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}
+.eye.wink{animation:w .38s}@keyframes w{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--g2);border-radius:2px;transition:.2s}.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.menu{display:flex;flex:1;justify-content:space-evenly;align-items:center;list-style:none}.menu li{position:relative}
+.menu>li>a{color:#e5e7eb;text-decoration:none;font-size:clamp(14px,1.4vw,19px);font-weight:700;padding:12px clamp(12px,1.6vw,24px);border-radius:10px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.25s}
+.menu li:hover>a,.menu>li>a.act{color:var(--g1);background:#f5b02718;transform:scale(1.06)}
+.menu>li>a span{transition:.3s;font-size:12px;color:var(--g2)}.menu li:hover>a span{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 6px);left:0;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:12px;min-width:220px;padding:7px;box-shadow:0 16px 35px #000;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(.92);transform-origin:top;transition:.25s}
+.menu li:hover .drop{opacity:1;visibility:visible;transform:none}
+.drop a{display:block;padding:10px 14px;font-size:15px;color:#e5e7eb;text-decoration:none;border-radius:8px;border-left:2px solid transparent;transition:.25s}.drop a:hover{background:#f5b0271a;border-left-color:var(--g1);color:var(--g1);padding-left:20px}
+.btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:900;font-size:14.5px;padding:11px 22px;border-radius:11px;text-decoration:none;white-space:nowrap;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.25s}.btn-g:hover{transform:scale(1.04);box-shadow:0 0 22px #f5b02788}
+.btn-o{background:#12121a;border:1px solid var(--bdr);color:var(--g1);font-weight:800;font-size:14px;padding:11px 18px;border-radius:11px;text-decoration:none;cursor:pointer;transition:.25s}.btn-o:hover{border-color:var(--g1);background:#f5b02718}
+.stage{position:relative;flex:1;padding:32px 0 40px;overflow:hidden}
+.float-bg{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.fl-it{position:absolute;bottom:-70px;opacity:0;animation:flUp 9s ease-in-out infinite;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 14px #000c)}
+@keyframes flUp{0%{transform:translateY(0) rotate(-14deg) scale(.75);opacity:0}15%{opacity:.75}50%{transform:translateY(-45vh) rotate(12deg) scale(1)}85%{opacity:.65}100%{transform:translateY(-92vh) rotate(-10deg) scale(1.05);opacity:0}}
+.c-tabs{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.c-tab{background:linear-gradient(180deg,#15151e,#0c0c11);border:1px solid var(--bdr);color:#d1d5db;font-weight:800;font-size:15px;padding:12px 22px;border-radius:13px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.c-tab:hover{border-color:var(--g1);color:var(--g1);transform:translateY(-3px)}
+.c-tab.act{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;border-color:var(--g1);box-shadow:0 0 24px #f5b02766;transform:scale(1.04)}
+.shelf{display:flex;flex-direction:column;gap:18px;animation:fIn .35s ease}
+@keyframes fIn{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
+.box{position:relative;overflow:hidden;background:linear-gradient(180deg,#14141af2,#0b0b0ff5);border:1px solid var(--bdr);border-radius:20px;padding:26px 28px;display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:center;backdrop-filter:blur(6px);transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}
+.box::before{content:'';position:absolute;inset:0;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),#ffe06622,transparent 65%);opacity:0;transition:opacity .35s;pointer-events:none}
+.box:hover::before{opacity:1}
+.box:hover{border-color:var(--g1);transform:translateY(-4px) scale(1.008);box-shadow:0 20px 42px #000,0 0 32px #f5b0272c}
+.box.hit{border-color:var(--g2);box-shadow:0 0 28px #f5b02722}
+.b-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.9px;padding:4px 10px;border-radius:7px;background:#1a1a24;color:var(--g1);border:1px solid #f5b02744}
+.tag.grn{background:#0e5431;color:#7ef5b5;border-color:#26a17b}
+.tag.best{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;border:none;box-shadow:0 0 14px #f5b02766}
+.box h2{font-size:clamp(21px,2.3vw,26px);font-weight:900;margin-bottom:8px}
+.box p{font-size:14.5px;color:#d1d5db;line-height:1.55;margin-bottom:12px;max-width:780px}
+.gift{display:inline-block;font-size:12.5px;font-weight:800;color:var(--g1);background:#f5b02714;border:1px solid #f5b02738;padding:7px 12px;border-radius:9px}
+.b-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:12px;border-left:1px solid #f5b02724;padding-left:24px;text-align:right}
+.price{font-size:28px;font-weight:900;color:#fff;line-height:1.1}
+.price span{display:block;font-size:11.5px;font-weight:600;color:#9ca3af;margin-top:3px}
+.b-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+.mod{position:fixed;inset:0;background:#000000d4;backdrop-filter:blur(8px);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:.25s}
+.mod.open{opacity:1;visibility:visible}
+.m-card{width:100%;max-width:860px;max-height:90vh;overflow-y:auto;background:linear-gradient(180deg,#16161f,#0a0a0e);border:1.5px solid var(--g2);border-radius:22px;padding:30px;box-shadow:0 28px 70px #000,0 0 40px #f5b02738;transform:translateY(16px) scale(.96);transition:.28s cubic-bezier(.22,1,.36,1)}
+.mod.open .m-card{transform:none}
+.m-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.m-h h2{font-size:clamp(22px,2.8vw,30px);font-weight:900}
+.m-x{background:#1c1c26;border:1px solid var(--bdr);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;flex-shrink:0}
+.m-x:hover{border-color:var(--g1);color:var(--g1)}
+.m-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin:16px 0}
+.m-sec{background:#0d0d13;border:1px solid #f5b02728;border-radius:14px;padding:18px}
+.m-sec h4{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:var(--g1);margin-bottom:12px}
+.m-ol{list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:s}
+.m-ol li{counter-increment:s;font-size:14px;color:#e5e7eb;display:flex;gap:10px;line-height:1.45}
+.m-ol li::before{content:counter(s);min-width:22px;height:22px;border-radius:6px;background:#1a1a24;border:1px solid var(--g2);color:var(--g1);font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.m-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #f5b02728;padding-top:16px;margin-top:6px}
+.bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}
+.chat{position:fixed;bottom:92px;right:26px;width:320px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s}
+.chat.open{opacity:1;visibility:visible;transform:none}
+.chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}
+.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}
+.chat-b{padding:14px;height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4}
+.msg.ai{background:#191922;border:1px solid var(--bdr);color:#e5e7eb;align-self:flex-start}
+.msg.u{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:700;align-self:flex-end}
+.chat-f{display:flex;border-top:1px solid var(--bdr);padding:8px;gap:6px;background:#0a0a0e}
+.chat-f input{flex:1;background:#14141a;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;outline:none}
+.chat-f button{background:linear-gradient(180deg,var(--g1),var(--g2));border:none;border-radius:8px;padding:0 12px;font-weight:900;color:#1a1100;cursor:pointer}
+footer{position:relative;z-index:2;margin-top:auto;padding:24px 0;color:#6b7280;font-size:12.5px}
+.ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;border-top:1px solid #f5b02722;padding-top:18px}
+@media(max-width:820px){.box,.m-grid{grid-template-columns:1fr}.b-side{border-left:none;border-top:1px solid #f5b02724;padding-left:0;padding-top:14px;align-items:flex-start;text-align:left}.b-btns{flex-direction:row}}
+
+/* Signed-in account stays visible in the shared site header */
+.site-account{display:none;align-items:center;flex-shrink:0}.site-account-link{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none!important}.site-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.site-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-account-meta small{font-size:11px;color:var(--g2);margin-top:3px}.site-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.site-account-avatar img{width:100%;height:100%;object-fit:cover}@media(max-width:900px){.site-account-link{gap:7px}.site-account-avatar{width:38px;height:38px}}
+/* Standalone learning workspace — no modal */
+#studyPage{display:none;position:relative;z-index:2;min-height:calc(100vh - 100px);padding:24px 0 56px;overflow:hidden;background:radial-gradient(ellipse at 12% 8%,#f5b02718,transparent 32%),radial-gradient(ellipse at 92% 38%,#18a87912,transparent 30%)}
+body.study-active #studyPage{display:block;animation:studyPageIn .45s ease both}body.study-active .stage,body.study-active footer{display:none}
+@keyframes studyPageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#studyPage:before,#studyPage:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;border-radius:50%;filter:blur(75px);opacity:.16;pointer-events:none;animation:ambientDrift 12s ease-in-out infinite alternate}#studyPage:before{background:#f5b027;top:15%;left:-190px}#studyPage:after{background:#16a878;right:-190px;top:48%;animation-delay:-5s}@keyframes ambientDrift{to{transform:translate(80px,-45px) scale(1.25)}}
+.study-wrap{max-width:1440px;width:100%;margin:auto;padding:0 clamp(14px,3vw,42px);position:relative}
+.study-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.study-top-left{display:flex;align-items:center;gap:12px}.study-brandmark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe066,#d8890b);color:#17120a;font-size:23px;box-shadow:0 0 26px #f5b02745}.study-topbar small{display:block;color:#9ca3af;font-size:11px;letter-spacing:1.2px;font-weight:800}.study-topbar strong{font-size:16px}.study-top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.study-workspace{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}.study-sidebar{position:sticky;top:16px;background:linear-gradient(180deg,#15151df2,#0b0b10f5);border:1px solid #f5b02745;border-radius:20px;padding:16px;box-shadow:0 18px 45px #0006;max-height:calc(100vh - 125px);overflow:auto}.study-side-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.study-side-title b{font-size:13px}.study-side-title span{font-size:11px;color:#ffe066}.study-sidebar .study-modules{gap:7px}.study-sidebar .study-module{position:relative;padding:12px 12px 12px 15px;transition:transform .22s,border-color .22s,background .22s}.study-sidebar .study-module:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:4px;background:transparent;transition:.2s}.study-sidebar .study-module:hover{transform:translateX(3px)}.study-sidebar .study-module.active:before{background:linear-gradient(#ffe066,#f5b027);box-shadow:0 0 12px #f5b027}.study-sidebar .module-mark{display:inline-flex;align-items:center;gap:7px}.study-sidebar .study-module b{font-size:13px;line-height:1.35}.study-sidebar .study-module small{line-height:1.4}
+.study-main{min-width:0}.study-main .study-hero{min-height:205px;padding:28px 30px;border-radius:22px;background:radial-gradient(circle at 82% 25%,#f5b02738,transparent 32%),radial-gradient(circle at 10% 110%,#17a87928,transparent 35%),linear-gradient(125deg,#282012,#12121a 60%,#0d1916);box-shadow:0 18px 45px #0006;animation:heroGlow 5s ease-in-out infinite alternate}.study-hero h2{max-width:760px}.study-hero p{max-width:720px}.study-chart{right:34px;bottom:22px;gap:10px}.study-candle{box-shadow:0 0 15px #26a17b38;animation:candleDance 1.4s ease-in-out infinite alternate}.study-candle:nth-child(2n){box-shadow:0 0 15px #f5b02745;animation-delay:-.5s}@keyframes candleDance{to{transform:translateY(-9px) scaleY(1.08);filter:brightness(1.5)}}@keyframes heroGlow{to{filter:saturate(1.25);box-shadow:0 20px 55px #0008,0 0 30px #f5b02715}}
+.study-main .study-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.study-main .study-stat{padding:13px 15px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}.study-main .study-stat:hover{transform:translateY(-3px);border-color:#ffe066}.study-main .study-stat b{font-size:22px}.study-main .study-stat span{font-size:12px}.study-main .study-progress{height:9px;margin:12px 0 18px}.study-main .study-progress i{background:linear-gradient(90deg,#16a879,#ffe066,#f5b027);background-size:200% 100%;animation:progressShine 2.8s linear infinite;border-radius:20px}@keyframes progressShine{to{background-position:200% 0}}
+.study-content{min-height:420px;padding:24px;background:linear-gradient(145deg,#15151df5,#0d0d13f8);box-shadow:0 18px 45px #0005}.study-content h3{font-size:clamp(22px,2.4vw,30px);line-height:1.2}.study-content p{font-size:15px}.study-visual{padding:20px;background:radial-gradient(circle at 50% 0%,#f5b02720,transparent 65%),linear-gradient(145deg,#1d1b16,#111117)}.study-flow span{transition:transform .25s,box-shadow .25s}.study-flow span:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 8px 20px #0007}.study-callout{position:relative;overflow:hidden}.study-callout:after{content:"✦";position:absolute;right:13px;top:8px;color:#ffe06655;font-size:24px;animation:twinkle 2s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.2;transform:rotate(35deg) scale(.8)}}
+.study-lesson-list{gap:9px}.study-lesson{padding:14px;transition:transform .22s,border-color .22s,box-shadow .22s}.study-lesson:hover{transform:translateX(4px);box-shadow:0 8px 22px #0006}.study-lesson .lesson-num{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:#f5b02718;border:1px solid #f5b02755}.study-actions{margin-top:22px;padding-top:18px}.study-answer{font-size:14px;padding:12px;transition:.2s}.study-answer:hover{border-color:#f5b027;transform:translateX(3px)}.study-answer.chosen{box-shadow:0 0 0 2px #f5b02720,0 5px 18px #0005}.study-navline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}.study-navline .crumb{color:#9ca3af;font-size:12px}
+@media(max-width:900px){.study-workspace{grid-template-columns:1fr}.study-sidebar{position:relative;top:auto;max-height:none}.study-sidebar .study-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.study-main .study-hero{min-height:190px}.study-chart{opacity:.38}}
+@media(max-width:560px){#studyPage{padding:14px 0 35px}.study-topbar{align-items:flex-start}.study-topbar strong{font-size:14px}.study-top-actions{width:100%}.study-top-actions button{flex:1}.study-sidebar{padding:12px}.study-sidebar .study-modules{grid-template-columns:1fr 1fr}.study-sidebar .study-module{padding:10px}.study-sidebar .study-module b{font-size:11px}.study-sidebar .study-module small{font-size:10px}.study-main .study-hero{padding:19px;min-height:210px}.study-hero h2{font-size:24px;max-width:100%}.study-hero p{max-width:100%;font-size:13px}.study-chart{right:12px;bottom:10px;opacity:.2}.study-main .study-stats{gap:6px}.study-main .study-stat{padding:9px}.study-main .study-stat b{font-size:18px}.study-main .study-stat span{font-size:10px}.study-content{padding:15px;min-height:360px}.study-content p{font-size:14px}.study-actions>*{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){#studyPage *,#studyPage *:before,#studyPage *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+/* Shared master header — identical across all pages */
+header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
+.hdr-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hdr-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#f5b0271a,transparent 70%);animation:hdrPulse 3s ease-in-out infinite alternate}
+.hdr-bg::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:linear-gradient(90deg,transparent,#ffe0661e,transparent);transform:skewX(-25deg);animation:hdrSweep 3s ease-in-out infinite alternate}
+@keyframes hdrPulse{0%{opacity:.45;transform:scaleX(.92)}100%{opacity:1;transform:scaleX(1.08)}}@keyframes hdrSweep{0%{left:-35%}100%{left:100%}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:clamp(74px,6.5vw,96px);padding:0 clamp(14px,2.5vw,32px);gap:12px}
+.brand-box{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:clamp(17px,1.9vw,26px);transition:.25s}.logo:hover{transform:scale(1.04)}
+.logo img{width:clamp(36px,4vw,54px);height:clamp(36px,4vw,54px);border-radius:50%;object-fit:contain;filter:drop-shadow(0 0 8px #f5b02744)}
+.bot-slot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);flex-shrink:0;position:relative}
+.bot{width:clamp(42px,4.4vw,60px);height:clamp(34px,3.7vw,50px);background:linear-gradient(180deg,#22222c,#0d0d12);border:1.5px solid var(--g2);border-radius:12px 12px 16px 16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 14px #f5b02744;cursor:pointer;user-select:none;will-change:transform}
+.bot::before,.bot::after{content:'';position:absolute;top:28%;width:3px;height:32%;background:var(--g2);border-radius:2px}.bot::before{left:-5px}.bot::after{right:-5px}
+.jet{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%) scale(0);width:18px;height:12px;background:radial-gradient(ellipse at top,#fff,#ffe066 45%,#f5b027 80%,transparent);border-radius:50%/20% 20% 80% 80%;filter:blur(1px);box-shadow:0 4px 12px #f5b027;opacity:0;transition:.2s;pointer-events:none}
+.bot.moving .jet{opacity:1;transform:translateX(-50%) scale(1);animation:flame .12s infinite alternate}@keyframes flame{0%{height:10px;opacity:.8}100%{height:16px;opacity:1}}
+.eyes{display:flex;gap:5px}.eye{width:clamp(12px,1.25vw,17px);height:clamp(12px,1.25vw,17px);background:#fff;border:1.5px solid var(--g2);border-radius:50%;position:relative;overflow:hidden}.pupil{width:52%;height:52%;background:radial-gradient(circle,#1a1100 35%,var(--g2) 85%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:.05s}.pupil::after{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;background:#fff;border-radius:50%}.eye.wink{animation:wink .38s}@keyframes wink{50%{transform:scaleY(.08)}}
+.mouth{width:30%;height:2.5px;background:var(--g2);border-radius:2px;transition:.2s}.bot.smile .mouth{width:44%;height:20%;border-radius:2px 2px 12px 12px;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.menu{display:flex;flex:1;justify-content:space-evenly;align-items:center;list-style:none}.menu li{position:relative}.menu>li>a{color:#e5e7eb;text-decoration:none;font-size:clamp(14px,1.4vw,19px);font-weight:700;padding:12px clamp(12px,1.6vw,24px);border-radius:10px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.25s cubic-bezier(.34,1.56,.64,1)}.menu li:hover>a,.menu>li>a.act{color:var(--g1);background:#f5b02718;transform:scale(1.06)}.menu>li>a span{transition:.3s;font-size:12px;color:var(--g2)}.menu li:hover>a span{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 6px);left:0;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:12px;min-width:220px;padding:7px;box-shadow:0 16px 35px #000;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scaleY(.92);transform-origin:top;transition:.25s}.menu li:hover .drop{opacity:1;visibility:visible;transform:none}.drop a{display:block;padding:10px 14px;font-size:15px;color:#e5e7eb;text-decoration:none;border-radius:8px;border-left:2px solid transparent;transition:.25s}.drop a:hover{background:#f5b0271a;border-left-color:var(--g1);color:var(--g1);padding-left:20px}
+.btn-g{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:800;font-size:clamp(14px,1.35vw,18px);padding:12px clamp(20px,2.4vw,36px);border-radius:11px;text-decoration:none;white-space:nowrap;flex-shrink:0;transition:.25s cubic-bezier(.34,1.56,.64,1);display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn-g:hover{transform:scale(1.08);box-shadow:0 0 20px #f5b02788}
+@media(max-width:900px){.nav{height:auto;min-height:74px;flex-wrap:wrap;padding:12px 14px}.menu{order:3;width:100%;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px}.menu>li>a{padding:9px 12px}.logo{font-size:17px}}
+</style>
+<style>.bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}.chat{position:fixed;bottom:92px;right:26px;width:min(340px,calc(100vw - 28px));background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}.chat.open{opacity:1;visibility:visible;transform:none}.chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}.chat-b{padding:14px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.msg.ai{background:#191922;border:1px solid var(--bdr);color:#e5e7eb;align-self:flex-start}.msg.u{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:700;align-self:flex-end}.chat-f{display:flex;border-top:1px solid var(--bdr);padding:8px;gap:6px;background:#0a0a0e}.chat-f input{flex:1;min-width:0;background:#14141a;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;outline:none}.chat-f button{background:linear-gradient(180deg,var(--g1),var(--g2));border:none;border-radius:8px;padding:0 12px;font-weight:900;color:#1a1100;cursor:pointer}.chat-f button:disabled{opacity:.6;cursor:wait}</style>
+
+<style id="kr-mobile-optimization">
+@media(max-width:900px){
+  .nav{height:auto;min-height:0;flex-wrap:wrap;gap:8px;padding:12px 14px}
+  .brand-box{order:1;min-width:0}
+  .btn-g,.site-account{order:2;margin-left:auto}
+  .menu{order:3;flex:0 0 100%;width:100%;flex-wrap:nowrap;justify-content:flex-start;gap:4px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 7px}
+  .menu::-webkit-scrollbar{display:none}.menu>li{flex:0 0 auto}.menu>li>a{white-space:nowrap;padding:9px 12px;font-size:14px}
+  .drop{display:none!important}
+}
+@media(max-width:640px){
+  .nav{padding:10px 12px;gap:7px}.brand-box{gap:7px}.logo{gap:7px;font-size:16px}.logo img{width:38px;height:38px}
+  .bot-slot,.bot{width:42px;height:38px}.btn-g{font-size:13px;padding:10px 14px}
+  .site-account-meta small{display:none}.site-account-meta b{font-size:12px;max-width:90px}.site-account-avatar{width:36px;height:36px}
+  .wrap{padding-left:14px;padding-right:14px}.stage{padding-top:18px}
+  .c-tabs,.s-tabs,.m-tabs{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 1px 10px;overscroll-behavior-x:contain}
+  .c-tabs::-webkit-scrollbar,.s-tabs::-webkit-scrollbar,.m-tabs::-webkit-scrollbar{display:none}
+  .c-tab,.s-tab,.m-tab{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:9px 12px;font-size:13px}
+  .box,.m-grid,.hero-card{grid-template-columns:1fr}
+  .shelf{padding:18px 14px}
+  .b-top{gap:12px;align-items:flex-start}
+  .b-side{width:100%;min-width:0}
+  .price{font-size:25px}
+  .b-btns{display:grid;grid-template-columns:1fr;gap:8px}
+  .b-btns a,.b-btns button{width:100%;min-height:44px}
+  .m-card{width:100%;max-width:100%}
+  .mod{padding:8px;align-items:flex-end}
+  .m-card{max-height:92dvh;overflow-y:auto;border-radius:18px 18px 10px 10px}
+  .m-h{gap:8px}.m-h h2{font-size:18px}
+  .m-x{flex:0 0 38px;width:38px;height:38px}
+  .m-ol{padding-left:20px}
+  .chat{right:12px!important;bottom:76px!important;width:calc(100vw - 24px)!important;max-width:360px}
+  .bot-slot{right:14px!important;bottom:14px!important}
+}
+@media(max-width:380px){.logo span{font-size:14px}.btn-g{padding:9px 11px}.site-account-meta{display:none}}
+</style>
+<style>/* KRIPTOVIK learning experience */.study-shell{color:#f5f5f5;animation:studyIn .35s ease both}.study-hero{position:relative;overflow:hidden;padding:22px;border:1px solid #f5b02755;border-radius:18px;background:radial-gradient(circle at 82% 20%,#f5b02728,transparent 38%),linear-gradient(135deg,#211b10,#101015);margin:14px 0}.study-hero h2{font-size:clamp(25px,4vw,35px);margin:8px 0}.study-hero p,.study-content p{color:#d1d5db;line-height:1.65;font-size:14px}.study-kicker{font-size:11px;letter-spacing:1.5px;color:#ffe066;font-weight:900}.study-chart{height:80px;display:flex;align-items:end;gap:8px;position:absolute;right:22px;bottom:15px;opacity:.8}.study-candle{width:9px;border-radius:3px;position:relative;background:linear-gradient(#7ef5b5,#26a17b);animation:candlePulse 1.8s ease-in-out infinite alternate}.study-candle:before{content:'';position:absolute;left:4px;top:-10px;height:calc(100% + 20px);width:1px;background:#7ef5b5}.study-candle:nth-child(2n){background:linear-gradient(#ffe066,#f5b027)}.study-candle:nth-child(1){height:25px}.study-candle:nth-child(2){height:45px}.study-candle:nth-child(3){height:35px}.study-candle:nth-child(4){height:65px}.study-candle:nth-child(5){height:50px}.study-candle:nth-child(6){height:78px}.study-candle:nth-child(7){height:58px}.study-candle:nth-child(8){height:75px}@keyframes candlePulse{to{transform:translateY(-5px);filter:brightness(1.35)}}@keyframes studyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.study-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.study-stat{background:#121219;border:1px solid #f5b02728;border-radius:11px;padding:10px}.study-stat b{display:block;color:#ffe066;font-size:18px}.study-stat span{font-size:11px;color:#a1a1aa}.study-progress{height:7px;background:#29252a;border-radius:20px;overflow:hidden;margin:8px 0 16px}.study-progress i{display:block;height:100%;background:linear-gradient(90deg,#f5b027,#ffe066);transition:width .3s}.study-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:12px}.study-modules,.study-lesson-list,.study-quiz{display:flex;flex-direction:column;gap:8px}.study-module,.study-lesson{width:100%;text-align:left;background:linear-gradient(180deg,#17171f,#0e0e14);border:1px solid #f5b02730;border-radius:11px;padding:11px;color:#eee;cursor:pointer}.study-module.active,.study-lesson.active,.study-module:hover,.study-lesson:hover{border-color:#ffe066;background:#211b11}.study-module b{display:block;font-size:12px;margin:4px 0}.study-module small,.study-lesson small{display:block;color:#9ca3af;font-size:11px;margin-top:3px}.module-mark,.lesson-num{color:#ffe066;font-size:11px;font-weight:900}.study-content{min-width:0;background:#101016;border:1px solid #f5b02730;border-radius:15px;padding:16px}.study-content h3{font-size:21px;margin:7px 0 12px}.study-content h4{color:#ffe066;margin:15px 0 5px}.study-callout,.study-visual{padding:13px;border:1px solid #a77a2d66;border-radius:12px;background:linear-gradient(135deg,#241d10,#15141a);margin:12px 0}.study-callout b{color:#ffe066}.study-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.study-flow span{padding:9px 10px;background:#1a1a23;border:1px solid #f5b02755;border-radius:9px;font-size:12px;font-weight:800;color:#ffe066}.study-flow em{font-style:normal;color:#f5b027;font-weight:900}.study-lesson{display:flex;align-items:center;gap:10px}.study-lesson span:nth-child(2){flex:1}.study-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:15px;padding-top:13px;border-top:1px solid #f5b02725}.study-question{padding:12px;border:1px solid #ffffff18;background:#17171f;border-radius:11px}.study-question h4{color:#fff;margin:0 0 8px;font-size:13px}.study-answer{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 11px;border-radius:9px;background:#0d0d13;border:1px solid #ffffff1a;color:#ddd;cursor:pointer;font-size:12px}.study-answer.chosen{border-color:#ffe066;background:#29200f}.study-answer.correct{border-color:#26a17b;background:#0c241a}.study-feedback{font-size:12px;color:#ffe066;margin-top:7px}.study-mobile-back{display:none}@media(max-width:720px){.study-hero{padding:17px}.study-chart{right:10px;opacity:.3}.study-layout{grid-template-columns:1fr}.study-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.study-content{padding:12px}.study-stats{gap:5px}.study-stat{padding:8px}.study-mobile-back{display:inline-flex}}</style><style>body.course-gated{visibility:visible}body.course-gated #studyPage{display:block;min-height:55vh}body.course-gated #studyRoot:before{content:"Проверяем доступ к курсу…";display:block;max-width:1180px;margin:12vh auto;padding:28px 18px;text-align:center;color:#ffe066;font:700 18px system-ui}body.study-active header,body.study-active .bot-slot,body.study-active .chat,body.study-active footer{display:none!important}body.study-active #studyPage{padding-top:18px}</style></head>
+<body class="course-gated">
+<header><div class="hdr-bg"></div><div class="nav">
+<div class="brand-box"><a href="../index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
+<ul class="menu"><li><a href="../courses/index.html" class="act">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#all">Все курсы</a><a href="../courses/index.html#intro">Вводное обучение</a><a href="../courses/index.html#tuda">ТУДА-СЮДА</a></div></li>
+<li><a href="../shop/index.html">Магазин <span>▾</span></a><div class="drop"><a href="../shop/index.html#bots">Торговые боты</a><a href="../shop/index.html#ind">Индикаторы</a><a href="../shop/index.html#tariffs">Тарифы</a></div></li>
+<li><a href="../mentors/index.html">Наставники <span>▾</span></a><div class="drop"><a href="../mentors/index.html?mentor=kr">KRIPTOVIK</a><a href="../mentors/index.html?mentor=baz">Александр Базылев</a><a href="../mentors/index.html?mentor=gaz">Марат Газизов</a></div></li>
+<li><a href="../index.html#onfin">OnFin <span>▾</span></a><div class="drop"><a href="https://secure.onfin.group/auth/signin" target="_blank" rel="noopener noreferrer">Вход</a><a href="https://secure.onfin.group/trading?referral=KRIPTOVIK&amp;lang=ru" target="_blank" rel="noopener noreferrer">Регистрация</a></div></li></ul>
+<a href="../login/index.html" class="btn-g" id="siteLogin">Вход</a><div class="site-account" id="siteAccount"><a class="site-account-link" href="../cabinet/" aria-label="Открыть личный кабинет"><span class="site-account-meta"><b id="siteAccountName"></b><small id="siteAccountStatus">Новичок</small></span><span class="site-account-avatar" id="siteAccountAvatar">K</span></a></div></div></header>
+
+<div class="float-bg" id="floatBg"></div>
+
+<section class="stage">
+  <div class="wrap">
+    <div class="c-tabs">
+      <button class="c-tab act" id="tab-crypto" onclick="setCat('crypto')"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7931A"/><text x="12" y="16.5" text-anchor="middle" fill="#FFF" font-weight="900" font-size="13">₿</text></svg> Криптовалюты</button>
+      <button class="c-tab" id="tab-forex" onclick="setCat('forex')">💱 Форекс и Золото</button>
+      <button class="c-tab" id="tab-algo" onclick="setCat('algo')">🤖 Алготрейдинг MT5</button>
+      <button class="c-tab" id="tab-psy" onclick="setCat('psy')">📚 Психология трейдинга</button>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+</section>
+
+<section id="studyPage" aria-label="Самостоятельное обучение"><div class="study-wrap" id="studyRoot"></div></section>
+
+<div class="mod" id="mod" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="m-card" id="mBody"></div>
+</div>
+
+<div class="chat" id="chat">
+  <div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><button onclick="closeChat()">✕</button></div>
+  <div class="chat-b" id="cb"><div class="msg ai">ЁУ! Подсказать по курсам Крипты, Форекса, Алготрейдингу или Психологии?</div></div>
+  <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
+</div>
+
+<footer><div class="wrap"><div class="ft"><span>© 2026 KRIPTOVIK. Все права защищены.</span><span>Экосистема трейдинга и софта MetaTrader 5</span></div></div></footer>
+<script>
+const INTRO={tag:'Старт с нуля',cls:'grn',p:'Бесплатно',ps:'Доступ после регистрации',t:'ВВОДНОЕ ОБУЧЕНИЕ',s:'Знакомство с основными аспектами, изучение основ криптовалютного и валютного рынков. Настройка торговой платформы и наставничество до первых самостоятельных результатов.',g:'🎓 Подарок: индикатор Momentum Master',l:['Знакомство с торговой платформой MetaTrader 5','Изучение движения рынка (почему цена растет / падает)','Изучение анализов графика (технический, свечной, фундаментальный)','Знакомство с паттернами','Подбор собственной стратегии с помощью вспомогательных индикаторов','Сопровождение до первых самостоятельных результатов']};
+const DB={
+  crypto:[INTRO],
+  forex:[INTRO],
+  algo:[INTRO],
+  psy:[INTRO]
+};
+const BG={
+  crypto:[
+    `<svg width="42" height="42" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#F7931A"/><text x="32" y="42" text-anchor="middle" fill="#FFF" font-weight="900" font-size="30">₿</text></svg>`,
+    `<svg width="44" height="44" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f5b027"/><circle cx="32" cy="32" r="24" fill="#0e5431"/><text x="32" y="40" text-anchor="middle" fill="#ffe066" font-family="Georgia,serif" font-weight="900" font-size="22">KR</text></svg>`,
+    `<svg width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#26A17B"/><text x="32" y="42" text-anchor="middle" fill="#FFF" font-weight="900" font-size="30">₮</text></svg>`,
+    `<svg width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#0098EA"/><polygon points="32,48 18,22 46,22" fill="none" stroke="#FFF" stroke-width="5"/></svg>`,
+    `<span style="font-size:28px">📘</span>`
+  ],
+  forex:[
+    `<span style="font-size:32px;font-weight:900;color:#ffe066;text-shadow:0 0 12px #f5b02788">$</span>`,
+    `<span style="font-size:32px;font-weight:900;color:#f5b027;text-shadow:0 0 12px #f5b02788">€</span>`,
+    `<span style="font-size:32px;font-weight:900;color:#ffe066;text-shadow:0 0 12px #f5b02788">£</span>`,
+    `<span style="font-size:32px;font-weight:900;color:#f5b027;text-shadow:0 0 12px #f5b02788">¥</span>`,
+    `<span style="font-size:15px;font-weight:900;background:linear-gradient(180deg,#ffe066,#f5b027);color:#1a1100;padding:5px 10px;border-radius:8px">XAU</span>`,
+    `<span style="font-size:28px">📕</span>`
+  ],
+  algo:[
+    `<span style="font-size:28px">🤖</span>`,
+    `<span style="font-size:15px;font-family:monospace;font-weight:900;color:#ffe066;background:#14141c;border:1px solid #f5b02766;padding:5px 9px;border-radius:8px">{MQL5}</span>`,
+    `<span style="font-size:26px;color:#f5b027">⚙️</span>`,
+    `<span style="font-size:14px;font-family:monospace;font-weight:900;color:#7ef5b5;background:#0e2a1e;border:1px solid #26a17b;padding:5px 9px;border-radius:8px">OnTick()</span>`,
+    `<span style="font-size:28px">📗</span>`
+  ],
+  psy:[
+    `<span style="font-size:30px">📚</span>`,
+    `<span style="font-size:28px">🧠</span>`,
+    `<span style="font-size:30px">📖</span>`,
+    `<span style="font-size:28px">⚖️</span>`,
+    `<span style="font-size:28px">🎯</span>`
+  ]
+};
+function setCat(cat){
+  document.querySelectorAll('.c-tab').forEach(b=>b.classList.remove('act'));
+  document.getElementById('tab-'+cat).classList.add('act');
+  const x=DB[cat][0];
+  document.getElementById('shelf').innerHTML=`
+    <div class="box">
+      <div>
+        <div class="b-top"><span class="tag ${x.cls}">${x.tag}</span></div>
+        <h2>${x.t}</h2>
+        <p>${x.s}</p>
+        <div class="gift">${x.g}</div>
+      </div>
+      <div class="b-side">
+        <div class="price">${x.p}<span>${x.ps}</span></div>
+        <div class="b-btns">
+          <button class="btn-g" onclick="openC('${cat}',0)">Подробнее</button>
+        </div>
+      </div>
+    </div>`;
+  const items=BG[cat];
+  document.getElementById('floatBg').innerHTML=Array.from({length:12},(_,k)=>{
+    const left=4+k*8,delay=(k*0.75)%7,dur=8+(k%4);
+    return `<div class="fl-it" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${items[k%items.length]}</div>`;
+  }).join('');
+  wink();
+}
+let currentIntroCourse=INTRO;
+function openC(cat,i){
+  currentIntroCourse=DB[cat][0];
+  renderLearningChoice();
+  document.getElementById('mod').classList.add('open');
+  wink();
+}
+function renderLearningChoice(){
+  const x=currentIntroCourse;
+  document.getElementById('mBody').innerHTML=`
+    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag ${x.cls}">${x.tag}</span></div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
+    <p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
+    <div class="m-sec" style="margin:16px 0">
+      <h4>Как хочешь обучаться?</h4>
+      <div class="m-grid" style="margin:0">
+        <div class="m-sec">
+          <h4>📚 Самостоятельно</h4>
+          <p style="color:#d1d5db;font-size:14px;line-height:1.5;margin-bottom:14px">Учебные материалы, последовательные уроки и тесты для проверки знаний.</p>
+          <button class="btn-g" style="width:100%" onclick="startSelfStudy(this)">Начать обучение</button>
+        </div>
+        <div class="m-sec">
+          <h4>👨‍🏫 С преподавателем</h4>
+          <p style="color:#d1d5db;font-size:14px;line-height:1.5;margin-bottom:14px">Персональные занятия по видеосвязи или аудиосвязи.</p>
+          <button class="btn-g" style="width:100%" onclick="showTeacherContacts()">Выбрать связь</button>
+        </div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <div class="price">${x.p}<span>${x.ps}</span></div>
+      <button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button>
+    </div>`;
+}
+function renderLearningSubscreen(title,body){
+  const x=currentIntroCourse;
+  document.getElementById('mBody').innerHTML=`
+    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag ${x.cls}">${x.tag}</span></div><h2><span class="gold">${title}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
+    ${body}
+    <div class="m-foot">
+      <button class="btn-o" onclick="backToLearningChoice()">← Назад</button>
+      <button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button>
+    </div>`;
+}
+function backToLearningChoice(){
+  if(document.body.classList.contains('study-active')){exitStudyToChoice();return;}
+  renderLearningChoice();
+}
+const COURSE_MODULES=[
+{title:'Знакомство с финансовыми рынками',sub:'Фундамент трейдинга',lessons:['Что такое финансовый рынок?','Кто участвует в торгах?','Трейдинг или инвестирование?','Почему меняются цены?','Возможности и риски рынка']},
+{title:'Какие рынки существуют',sub:'Крипта, Forex, металлы и акции',lessons:['Криптовалютный рынок','Валютный рынок Forex','Золото и серебро','Акции и фондовые индексы','Сравниваем рынки']},
+{title:'Основы торговли',sub:'Терминал и первые сделки',lessons:['Как устроен торговый терминал','Свечи и таймфреймы','Buy и Sell','Типы ордеров','Спред, комиссия и своп','Плечо и маржа','Как устроена сделка']},
+{title:'Читаем графики и анализируем рынок',sub:'Учимся видеть картину целиком',lessons:['Что такое тренд','Поддержка и сопротивление','Импульсы и коррекции','Объёмы торгов','Технический анализ','Фундаментальный анализ','Собираем картину рынка']},
+{title:'Управление капиталом и рисками',sub:'Сначала защита, потом результат',lessons:['Торговый депозит','Риск на сделку','Stop Loss и Take Profit','Риск/прибыль','Размер позиции','Ошибки управления капиталом','Личный риск-план']},
+{title:'Психология трейдинга',sub:'Дисциплина решает',lessons:['Эмоции в торговле','Страх и жадность','FOMO','Желание отыграться','Торговый план','Дневник трейдера']},
+{title:'Стратегии и инструменты',sub:'Собираем торговую систему',lessons:['Что такое стратегия','Правила входа и выхода','Индикаторы','MA, RSI и MACD','Советники и роботы','Тестирование стратегий','Автоматизация без иллюзий']},
+{title:'Практика и первые шаги',sub:'От знаний к тренировке',lessons:['Выбираем платформу','Открываем демо-счёт','Выбираем инструмент','План перед сделкой','Тренировочная сделка','Разбор результата','Готовность к следующему уровню']}
+];
+const LESSONS=[
+{title:'Что такое финансовый рынок?',time:'6 минут',intro:'Представь обычный рынок: кто-то хочет купить, кто-то — продать. На финансовом рынке всё похоже, только вместо картошки и помидоров у нас валюты, крипта, золото и акции. 😁',sections:[['Финансовый рынок простыми словами','Это система, где люди, компании и организации покупают, продают и обменивают финансовые активы. Здесь встречаются спрос и предложение, а сделки помогают деньгам двигаться туда, где они нужны.'],['Зачем он вообще нужен?','Компании привлекают капитал, инвесторы размещают деньги, банки проводят операции, а трейдеры пытаются заработать на изменении цен. У каждого своя задача — и все они встречаются на одном рынке.']],tip:'Рынок — не волшебный банкомат. Здесь можно заработать, но можно и потерять. Сначала разбираемся, потом нажимаем BUY или SELL.',visual:'market'},
+{title:'Кто участвует в торгах?',time:'7 минут',intro:'На рынке не сидят одни трейдеры с ноутбуками. Тут целая команда игроков — от центральных банков до частных инвесторов.',sections:[['Центральные банки','Влияют на денежно-кредитную политику: меняют ставки, управляют денежным предложением и могут заметно влиять на валюты, облигации, акции и золото.'],['Банки и фонды','Проводят крупные операции, обслуживают клиентов и управляют капиталом. Их сделки могут влиять на рыночную активность.'],['Компании, инвесторы и трейдеры','Компании привлекают деньги и управляют рисками. Инвесторы чаще смотрят на долгий срок. Трейдеры совершают сделки, ориентируясь на изменение цены.'],['Брокеры','Предоставляют доступ к торговым инструментам и исполнению сделок. Брокер — не волшебник и не гарант прибыли.']],tip:'На рынке много разных участников. Их цели и действия вместе формируют движение цены.',visual:'players'},
+{title:'Трейдинг или инвестирование?',time:'6 минут',intro:'Оба подхода связаны с активами, но задачи разные. Один чаще работает с движением цены здесь и сейчас, другой смотрит на перспективу вдолгую.',sections:[['Трейдинг','Трейдер ищет торговые возможности и совершает сделки. Позиция может быть открыта минуты, часы, дни или недели. Результат зависит от движения цены, расходов и качества решений.'],['Инвестирование','Инвестор обычно покупает актив с расчётом на долгосрочный результат. Он может изучать бизнес компании, экономику, стоимость актива и перспективы развития.'],['Что выбрать?','Универсального ответа нет. Важно понять свой горизонт, отношение к риску и количество времени, которое готов уделять рынку. Ни один подход не гарантирует прибыль.']],tip:'Трейдинг — не ускоренное инвестирование. Это другой ритм, другие задачи и свои риски.',visual:'horizon'},
+{title:'Почему меняются цены?',time:'7 минут',intro:'Цена не прыгает просто потому, что график сегодня не в настроении. За каждым движением стоят сделки, ожидания и новости.',sections:[['Спрос и предложение','Цена формируется в процессе взаимодействия покупателей и продавцов. Если покупатели готовы платить дороже, котировка может расти. Если продавцы активнее предлагают актив по более низким ценам, котировка может снижаться.'],['Новости и экономика','Инфляция, процентные ставки, занятость, решения центробанков и отчёты компаний меняют ожидания участников. Поэтому новости способны вызывать резкие движения.'],['Ожидания рынка','Рынок часто реагирует заранее. Если участники уже ожидали хорошую новость, её публикация не обязательно приведёт к росту.']],tip:'Новость — это не готовая команда BUY или SELL. Важны ожидания, контекст и реакция цены.',visual:'price'},
+{title:'Возможности и риски рынка',time:'7 минут',intro:'Рынок может дать возможности, но не обещает лёгких денег. Задача новичка — не поймать джекпот, а научиться принимать решения с открытыми глазами.',sections:[['Что может дать рынок','Доступ к разным активам, возможность инвестировать, торговать, изучать экономику и развивать аналитические навыки.'],['Где прячутся риски','Цена может пойти против позиции. Кредитное плечо усиливает результат и убыток. Возможны технические сбои, проскальзывание, эмоциональные ошибки и риск контрагента.'],['Правила здравого смысла','Не используй деньги, потеря которых ударит по жизни. Не торгуй на заёмные средства. Не открывай сделку, если не понимаешь инструмент и возможный убыток. Начинай с обучения и демо-счёта.']],tip:'Сначала научись ограничивать риск. Сохранённый капитал даёт возможность учиться дальше.',visual:'risk'}
+];
+let studyModule=0,studyLesson=0,studyScreen='overview',quizAnswers={};
+function studyProgress(){try{return JSON.parse(localStorage.getItem('kr_course_progress')||'{}')}catch(e){return {}}}
+function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON.stringify(p))}catch(e){}fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:p})}).catch(()=>{});}
+function completedCount(){const p=studyProgress();return Object.keys(p).filter(k=>/^0-/.test(k)&&p[k]).length}
+function exitStudyToChoice(){location.href='/cabinet/#courses';}
+function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';const modal=document.getElementById('mod');if(modal)modal.classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
+async function startSelfStudy(button){
+  if(button&&button.disabled)return;
+  const oldText=button?button.textContent:'Начать обучение';
+  if(button){button.disabled=true;button.textContent='Открываем доступ…';}
+  try{
+    const response=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:'intro-trading'})});
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401){location.href='/login/';return;}
+    if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось открыть доступ к курсу.');
+    location.href='/cabinet/#courses';return;
+  }catch(error){
+    alert(error.message||'Не удалось открыть обучение. Попробуй ещё раз.');
+  }finally{
+    if(button){button.disabled=false;button.textContent=oldText;}
+  }
+}
+function renderStudy(){
+const root=document.getElementById('studyRoot'),p=studyProgress(),done=completedCount(),percent=Math.round(done/5*100),main=studyModule===0&&studyScreen==='lesson'?renderLesson():studyModule===0&&studyScreen==='quiz'?renderQuiz():renderModuleOverview(),current=COURSE_MODULES[studyModule];
+root.innerHTML='<div class="study-topbar"><div class="study-top-left"><div class="study-brandmark">KR</div><div><small>KRIPTOVIK · АКАДЕМИЯ ТРЕЙДИНГА</small><strong>Твоё обучение — шаг за шагом 🚀</strong></div></div><div class="study-top-actions"><button class="btn-o" onclick="location.href=&quot;/cabinet/#courses&quot;">← В личный кабинет</button></div></div><div class="study-workspace"><aside class="study-sidebar"><div class="study-side-title"><b>ТВОЯ ПРОГРАММА</b><span>8 модулей</span></div><nav class="study-modules">'+COURSE_MODULES.map((m,i)=>'<button class="study-module '+(i===studyModule?'active':'')+'" onclick="selectStudyModule('+i+')"><span class="module-mark">'+String(i+1).padStart(2,'0')+' '+(i===0?'●':'◌')+'</span><b>'+m.title+'</b><small>'+m.sub+'</small></button>').join('')+'</nav><div class="study-callout" style="margin-top:13px"><b>💛 Твой темп — твои правила</b><p style="font-size:12px">Прогресс сохраняется в этом браузере. Можно возвращаться к урокам когда угодно.</p></div></aside><main class="study-main"><div class="study-hero"><div class="study-kicker">ТВОЙ ПУТЬ В МИР РЫНКОВ</div><h2>Разберёмся. Научимся. Применим. 💛</h2><p>Без заумных лекций и магии. Простым языком разложим по полочкам, как устроен рынок и что важно знать перед первой сделкой.</p><div class="study-chart">'+Array(8).fill('<i class="study-candle"></i>').join('')+'</div></div><div class="study-stats"><div class="study-stat"><b>8</b><span>модулей курса</span></div><div class="study-stat"><b>'+done+'/5</b><span>уроков пройдено</span></div><div class="study-stat"><b>'+percent+'%</b><span>прогресс первого модуля</span></div></div><div class="study-progress"><i style="width:'+percent+'%"></i></div><div class="study-navline"><span class="crumb">Главная / Обучение / <b style="color:#ffe066">'+current.title+'</b></span><span class="crumb">Модуль '+(studyModule+1)+' из 8</span></div><section class="study-content">'+main+'</section></main></div>';
+}
+function selectStudyModule(i){studyModule=i;studyScreen='overview';renderStudy()}
+function renderModuleOverview(){
+const m=COURSE_MODULES[studyModule],p=studyProgress();
+if(studyModule!==0)return '<span class="tag">МОДУЛЬ '+(studyModule+1)+'</span><h3>'+m.title+'</h3><p>'+m.sub+'. Здесь будет полноценная серия уроков с примерами, визуальными объяснениями и тестами. Сейчас собираем программу по порядку — первым открываем фундамент.</p><div class="study-callout"><b>Скоро здесь будет движ! 🚀</b><p>Сейчас доступен первый модуль. Остальные разделы появятся после подготовки учебных материалов.</p></div><div class="study-lesson-list">'+m.lessons.map((l,i)=>'<div class="study-lesson"><span class="lesson-num">'+(i+1)+'</span><span><b>'+l+'</b><small>Урок программы · готовится</small></span></div>').join('')+'</div>';
+return '<span class="tag grn">МОДУЛЬ 01 · ДОСТУПЕН</span><h3>Знакомство с финансовыми рынками 💰</h3><p>Начинаем с базы. После этого модуля ты будешь понимать, кто торгует, почему меняются цены и какие риски важно учитывать.</p><div class="study-callout"><b>Наша цель:</b><p>Не зазубрить термины, а реально понять, как устроен рынок. Погнали!</p></div><div class="study-lesson-list">'+m.lessons.map((l,i)=>'<button class="study-lesson" onclick="openStudyLesson('+i+')"><span class="lesson-num">'+(p['0-'+i]?'✓':i+1)+'</span><span><b>'+l+'</b><small>'+LESSONS[i].time+' · '+(p['0-'+i]?'Пройдено':'Урок + мини-практика')+'</small></span><span style="color:#ffe066">›</span></button>').join('')+'</div><div class="study-actions"><span style="font-size:12px;color:#a1a1aa">Пройдёшь уроки — проверим знания</span><button class="btn-g" onclick="studyScreen=\'quiz\';renderStudy()">Итоговый тест ✍️</button></div>';
+}
+function openStudyLesson(i){studyLesson=i;studyScreen='lesson';renderStudy()}
+function visualForLesson(type){
+if(type==='market')return '<div class="study-visual"><div class="study-flow"><span>Покупатель 🛒</span><em>⇄</em><span>РЫНОК</span><em>⇄</em><span>Продавец 💼</span></div><p style="text-align:center;font-size:12px;color:#aaa">Сделка появляется, когда встречаются интересы двух сторон</p></div>';
+if(type==='players')return '<div class="study-visual"><div class="study-flow"><span>🏦 Банки</span><span>🏛️ Центробанки</span><span>📊 Фонды</span><span>👤 Трейдеры</span><span>🏢 Компании</span></div></div>';
+if(type==='horizon')return '<div class="study-visual"><div class="study-flow"><span>⚡ Трейдинг<br>минуты → недели</span><em>vs</em><span>🌱 Инвестиции<br>годы и дольше</span></div></div>';
+if(type==='price')return '<div class="study-visual"><div class="study-flow"><span>Больше спроса</span><em>→</em><span>Цена может расти</span></div><div class="study-flow" style="margin-top:8px"><span>Сильнее продажи</span><em>→</em><span>Цена может снижаться</span></div></div>';
+return '<div class="study-visual"><div class="study-flow"><span>📚 Знания</span><em>+</em><span>🧠 Дисциплина</span><em>+</em><span>🛡️ Контроль риска</span></div></div>';
+}
+function renderLesson(){
+const l=LESSONS[studyLesson],p=studyProgress(),done=!!p['0-'+studyLesson],practice=['Объясни своими словами, чем финансовый рынок отличается от обычного магазина.','Назови три типа участников рынка и объясни, чем отличаются их задачи.','Придумай свой пример трейдинга и инвестирования. В чём будет разница?','Назови два события, которые могут повлиять на цену валюты или акции.','Запиши три правила, которые помогут тебе не рисковать бездумно.'];
+return '<span class="tag grn">УРОК '+(studyLesson+1)+' ИЗ 5 · '+l.time.toUpperCase()+'</span><h3>'+l.title+'</h3><p>'+l.intro+'</p>'+visualForLesson(l.visual)+l.sections.map((s,i)=>'<h4>'+ (i+1)+'. '+s[0]+'</h4><p>'+s[1]+'</p>').join('')+'<div class="study-callout"><b>💡 KRIPTOVIK на заметку</b><p>'+l.tip+'</p></div><div class="study-callout"><b>Мини-практика</b><p>'+practice[studyLesson]+'</p></div><div class="study-actions"><button class="btn-o" onclick="studyScreen=\'overview\';renderStudy()">← К урокам</button><button class="btn-g" onclick="completeStudyLesson('+studyLesson+')">'+(done?'Урок пройден ✓':'Отметить как пройденный ✓')+'</button></div>';
+}
+function completeStudyLesson(i){const p=studyProgress();p['0-'+i]=true;saveStudyProgress(p);if(i<4){studyLesson=i+1;studyScreen='lesson'}else studyScreen='overview';renderStudy()}
+const QUIZ=[['Что такое финансовый рынок?',['Система покупки и продажи финансовых активов','Место, где торгуют только криптой','Организация, гарантирующая прибыль'],0,'На рынке участники покупают, продают и обменивают финансовые активы.'],['Кто отвечает за денежно-кредитную политику страны?',['Брокер','Центральный банк','Частный трейдер'],1,'Этим занимается центральный банк страны.'],['Кто такой трейдер?',['Тот, кто никогда не продаёт активы','Владелец банка','Участник, совершающий сделки на рынке'],2,'Трейдер совершает торговые операции, ориентируясь на изменение цены.'],['Что чаще характерно для инвестирования?',['Долгосрочное владение активами','Обязательное закрытие сделки за минуту','Гарантированная прибыль'],0,'Инвестирование чаще ориентировано на долгосрочную перспективу.'],['Что такое спрос?',['Комиссия брокера','Желание и готовность купить актив','Размер депозита'],1,'Спрос отражает желание и готовность участников приобрести актив.'],['Что может повлиять на валюту?',['Только погода','Только настроение трейдера','Решения центробанка и экономические новости'],2,'На валюты влияют ставки, экономика и ожидания участников.'],['Что делает кредитное плечо?',['Увеличивает объём позиции и влияние движения цены на результат','Гарантирует прибыль','Убирает риск'],0,'Плечо увеличивает и потенциальный результат, и возможный убыток.'],['Что лучше сделать новичку до реальной торговли?',['Вложить все сбережения','Изучить основы и потренироваться на демо-счёте','Повторить случайный сигнал'],1,'Демо-счёт помогает освоиться без риска реальными деньгами.'],['Гарантирует ли хорошая новость рост цены?',['Да, всегда','Только по понедельникам','Нет, реакция рынка может быть другой'],2,'Цена зависит от ожиданий и реакции участников, а не только от заголовка.'],['Зачем нужно управление рисками?',['Контролировать возможные потери','Исключить любое движение цены','Увеличивать каждую следующую сделку'],0,'Управление рисками помогает ограничивать потери и беречь капитал.']];
+function renderQuiz(){return '<span class="tag">ФИНАЛЬНАЯ ПРОВЕРКА</span><h3>Ну что, закрепим? 🧠</h3><p>10 вопросов. Для прохождения нужно ответить правильно минимум на 8. Не спеши — тут важнее понять, чем угадать.</p><div class="study-quiz">'+QUIZ.map((q,i)=>'<div class="study-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((a,j)=>'<button class="study-answer '+(quizAnswers[i]===j?'chosen':'')+'" onclick="chooseQuiz('+i+','+j+')">'+String.fromCharCode(1040+j)+'. '+a+'</button>').join('')+(quizAnswers[i]!==undefined?'<div class="study-feedback">'+(quizAnswers[i]===q[2]?'✓ Верно!':'Подсказка: '+q[3])+'</div>':'')+'</div>').join('')+'</div><div class="study-actions"><span style="font-size:12px;color:#aaa">'+Object.keys(quizAnswers).length+'/10 ответов</span><button class="btn-g" onclick="finishQuiz()">Проверить результат</button></div><div id="quiz-result"></div>'}
+function chooseQuiz(i,j){quizAnswers[i]=j;renderStudy()}
+function finishQuiz(){if(Object.keys(quizAnswers).length<10){alert('Ответь на все 10 вопросов — и проверим результат!');return}const score=QUIZ.filter((q,i)=>quizAnswers[i]===q[2]).length,pass=score>=8,el=document.getElementById('quiz-result');el.innerHTML='<div class="study-callout"><b>'+(pass?'🔥 Отлично! Модуль пройден!':'Ещё чуть-чуть — и будет!')+'</b><p>Твой результат: '+score+' из 10 ('+(score*10)+'%). '+(pass?'Ты можешь двигаться дальше.':'Повтори уроки и попробуй ещё раз. Нужно минимум 80%.')+'</p>'+(pass?'<button class="btn-g" onclick="selectStudyModule(1)">К модулю 2 →</button>':'<button class="btn-o" onclick="quizAnswers={};renderStudy()">Пройти тест заново</button>')+'</div>';if(pass){const p=studyProgress();p['module-0-passed']=true;saveStudyProgress(p)}}
+function showTeacherContacts(){
+  renderLearningSubscreen('Обучение с преподавателем',`
+    <p style="color:#d1d5db;font-size:15px;line-height:1.58;margin:16px 0">Выбери удобный способ связи с преподавателем для занятий по видеосвязи или аудиосвязи.</p>
+    <div class="m-grid" style="margin:0">
+      <div class="m-sec">
+        <h4>✈️ Telegram</h4>
+        <p style="color:#d1d5db;font-size:14px;line-height:1.5">@tradepomochnik</p>
+        <a class="btn-g" style="display:block;text-align:center" href="https://t.me/tradepomochnik" target="_blank" rel="noopener noreferrer">Перейти в Telegram</a>
+      </div>
+      <div class="m-sec">
+        <h4>ВКонтакте</h4>
+        <p style="color:#d1d5db;font-size:14px;line-height:1.5">tradepomochnik</p>
+        <a class="btn-g" style="display:block;text-align:center" href="https://vk.ru/tradepomochnik" target="_blank" rel="noopener noreferrer">Перейти во ВКонтакте</a>
+      </div>
+    </div>`);
+}
+
+const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
+let look=false,tOut,pinned=false,flying=bot.classList.contains('fly'),anim=null;
+function moveBot(toFly){
+  if(!bot||!slot||flying===toFly)return;
+  const from=bot.getBoundingClientRect();
+  flying=toFly;
+  if(toFly){document.body.appendChild(bot);bot.classList.add('fly');}
+  else{bot.classList.remove('fly');slot.appendChild(bot);}
+  const to=bot.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
+  if(anim)anim.cancel();
+  bot.classList.add('moving','smile');
+  anim=bot.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.65}px,${dy*.65-70}px) rotate(${toFly?10:-10}deg) scale(1.1)`},{transform:'translate(0,0) rotate(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'});
+  anim.onfinish=()=>bot.classList.remove('moving','smile');
+}
+function closeChat(){chat.classList.remove('open');pinned=false;moveBot(window.scrollY>60);}
+function openChat(){pinned=true;if(!flying)moveBot(true);chat.classList.add('open');}
+window.addEventListener('scroll',()=>{if(chat.classList.contains('open'))return;moveBot(window.scrollY>60);},{passive:true});
+window.addEventListener('resize',()=>{if(!chat.classList.contains('open'))moveBot(window.scrollY>60);});
+document.addEventListener('mousemove',e=>{if(look)return;pupils.forEach(p=>{const r=p.parentElement.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.5,Math.hypot(dx,dy)/15);p.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`;});});
+document.addEventListener('mouseover',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t)bot.classList.add('smile');});
+document.addEventListener('mouseout',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t&&!t.contains(e.relatedTarget)&&!chat.classList.contains('open'))bot.classList.remove('smile');});
+document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');}clearTimeout(tOut);tOut=setTimeout(()=>look=false,850);});
+bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chat.classList.contains('open')?closeChat():openChat();}});
+async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
+
+// Deep links из выпадающего меню: якорь выбирает корректную вкладку каталога.
+function categoryFromHash(){
+  const hash=(location.hash||'').replace(/^#/,'').toLowerCase();
+  if(hash==='tuda') return 'forex';
+  // Вводное обучение находится первым в списке криптовалютных курсов.
+  if(hash==='intro'||hash==='all'||!hash) return 'crypto';
+  return ['crypto','forex','algo','psy'].includes(hash) ? hash : 'crypto';
+}
+function openHash(){
+  const category=categoryFromHash();
+  setCat(category);
+}
+
+openHash();
+window.addEventListener('hashchange',openHash);
+
+(async function protectIntroCourse(){
+try{
+const courseRoot=document.getElementById('studyRoot');if(!courseRoot)throw new Error('Не найдена область отображения курса.');
+const auth=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+if(!auth.ok){location.replace('/login/');return;}
+const authData=await auth.json();
+if(!authData.user){location.replace('/login/');return;}
+const access=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+if(access.status===401){location.replace('/login/');return;}
+const data=await access.json();
+if(!access.ok||!data.ok)throw new Error(data.error||'Не удалось проверить доступ к курсу.');
+if(!(data.courses||[]).some(course=>course.courseId==='intro-trading')){
+document.body.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:28px;background:#14141a;border:1px solid #f5b02766;border-radius:18px;color:#fff;font:16px system-ui;text-align:center"><h1>Курс пока не куплен</h1><p style="color:#ccc;line-height:1.6">Сначала оформи бесплатный доступ к курсу, затем он появится в личном кабинете.</p><a href="/courses/" style="display:inline-block;margin:12px;padding:12px 20px;background:#f5b027;color:#17120a;border-radius:10px;text-decoration:none;font-weight:800">К выбору курсов</a><a href="/cabinet/#courses" style="display:inline-block;margin:12px;padding:12px 20px;border:1px solid #f5b027;color:#ffe066;border-radius:10px;text-decoration:none;font-weight:800">В личный кабинет</a></main>';
+document.body.classList.remove('course-gated');return;
+}
+const saved=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});if(saved.ok){const progressData=await saved.json();if(progressData.ok&&progressData.progress){try{localStorage.setItem('kr_course_progress',JSON.stringify(progressData.progress));}catch(e){}}}
+showSelfStudy();
+if(!document.body.classList.contains('study-active'))throw new Error('Не удалось запустить учебный модуль.');
+document.body.classList.remove('course-gated');
+}catch(error){
+document.body.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:28px;background:#14141a;border:1px solid #a34a3d;border-radius:18px;color:#fff;font:16px system-ui;text-align:center"><h1>Не удалось открыть курс</h1><p style="color:#ffb4a9">'+String(error.message||'Ошибка проверки доступа.')+'</p><a href="/cabinet/#courses" style="display:inline-block;margin:12px;padding:12px 20px;background:#f5b027;color:#17120a;border-radius:10px;text-decoration:none;font-weight:800">Вернуться в личный кабинет</a></main>';
+document.body.classList.remove('course-gated');
+}
+})();
+
+</script>
+
+<script>
+(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.displayName||u.name||u.display_name||u.login||'Пользователь';const login=document.getElementById('siteLogin'),account=document.getElementById('siteAccount');if(login)login.style.display='none';if(account)account.style.display='flex';const nameEl=document.getElementById('siteAccountName'),statusEl=document.getElementById('siteAccountStatus'),avatar=document.getElementById('siteAccountAvatar');if(nameEl)nameEl.textContent=name;if(statusEl)statusEl.textContent=u.status||'Новичок';if(avatar){const src=u.avatarData||u.avatar_data||'';if(src){const img=document.createElement('img');img.src=src;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}}catch(e){}})();
+</script>
+
+</body>
+</html>
