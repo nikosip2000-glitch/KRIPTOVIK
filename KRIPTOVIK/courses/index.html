@@ -440,19 +440,9 @@ function openHash(){
   const category=categoryFromHash();
   setCat(category);
 }
-async function restoreEnrolledCourse(){
-  if(new URLSearchParams(location.search).get('course')!=='intro-trading')return;
-  try{
-    const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store'});
-    if(!response.ok)return;
-    const data=await response.json();
-    if((data.courses||[]).some(item=>item.courseId==='intro-trading'))showSelfStudy();
-    else history.replaceState(null,'',location.pathname+location.hash);
-  }catch(error){}
-}
+
 openHash();
 window.addEventListener('hashchange',openHash);
-restoreEnrolledCourse();
 </script>
 
 <script>
