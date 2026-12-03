@@ -13,9 +13,9 @@ KRIPTOVIK — САЙТ С РЕГИСТРАЦИЕЙ И ВХОДОМ ПО ЛОГИ
 Проект: kriptovik-site (если это имя вашего Pages-проекта).
 Settings → Builds & deployments:
 - Production branch: main
-- Root directory: пусто (корень репозитория)
+- Root directory: `KRIPTOVIK` (все файлы сайта и папка `functions/` находятся внутри этой папки в репозитории)
 - Build command: пусто / None
-- Build output directory: .
+- Build output directory: `.`
 
 3. D1
 В Pages → Settings → Functions → D1 database bindings (или Bindings):
