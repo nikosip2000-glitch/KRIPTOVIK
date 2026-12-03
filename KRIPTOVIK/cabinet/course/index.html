@@ -470,7 +470,7 @@ async function restoreEnrolledCourse(){
     const data=await response.json();
     if(!(data.courses||[]).some(item=>item.courseId==='intro-trading')){location.replace('/cabinet/#courses');return;}
     const progressResponse=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});
-    if(progressResponse.ok){const pd=await progressResponse.json();if(pd.ok&&pd.progress)saveStudyProgressLocal(pd.progress);}
+    if(progressResponse.ok){const pd=await progressResponse.json();if(pd.ok&&pd.progress){const merged={...studyProgress(),...pd.progress};saveStudyProgressLocal(merged);if(Object.keys(merged).length)fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({progress:merged})}).catch(()=>{});}}
     showSelfStudy();
   }catch(error){location.replace('/cabinet/#courses');}
 }
