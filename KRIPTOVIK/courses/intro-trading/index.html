@@ -339,7 +339,7 @@ const LESSONS=[
 ];
 let studyModule=0,studyLesson=0,studyScreen='overview',quizAnswers={};
 function studyProgress(){try{return JSON.parse(localStorage.getItem('kr_course_progress')||'{}')}catch(e){return {}}}
-function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON.stringify(p))}catch(e){}}
+function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON.stringify(p))}catch(e){}fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:p})}).catch(()=>{});}
 function completedCount(){const p=studyProgress();return Object.keys(p).filter(k=>/^0-/.test(k)&&p[k]).length}
 function exitStudyToChoice(){location.href='/cabinet/#courses';}
 function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';document.getElementById('mod').classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
@@ -463,6 +463,7 @@ if(!(data.courses||[]).some(course=>course.courseId==='intro-trading')){
 document.body.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:28px;background:#14141a;border:1px solid #f5b02766;border-radius:18px;color:#fff;font:16px system-ui;text-align:center"><h1>Курс пока не куплен</h1><p style="color:#ccc;line-height:1.6">Сначала оформи бесплатный доступ к курсу, затем он появится в личном кабинете.</p><a href="/courses/" style="display:inline-block;margin:12px;padding:12px 20px;background:#f5b027;color:#17120a;border-radius:10px;text-decoration:none;font-weight:800">К выбору курсов</a><a href="/cabinet/#courses" style="display:inline-block;margin:12px;padding:12px 20px;border:1px solid #f5b027;color:#ffe066;border-radius:10px;text-decoration:none;font-weight:800">В личный кабинет</a></main>';
 document.body.classList.remove('course-gated');return;
 }
+const saved=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});if(saved.ok){const progressData=await saved.json();if(progressData.ok&&progressData.progress){try{localStorage.setItem('kr_course_progress',JSON.stringify(progressData.progress));}catch(e){}}}
 showSelfStudy();
 document.body.classList.remove('course-gated');
 }catch(error){
