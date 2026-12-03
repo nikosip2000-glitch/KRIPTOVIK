@@ -292,7 +292,7 @@ function renderLearningChoice(){
         <div class="m-sec">
           <h4>📚 Самостоятельно</h4>
           <p style="color:#d1d5db;font-size:14px;line-height:1.5;margin-bottom:14px">Учебные материалы, последовательные уроки и тесты для проверки знаний.</p>
-          <button class="btn-g" style="width:100%" onclick="showSelfStudy()">Начать обучение</button>
+          <button class="btn-g" style="width:100%" onclick="startSelfStudy(this)">Начать обучение</button>
         </div>
         <div class="m-sec">
           <h4>👨‍🏫 С преподавателем</h4>
@@ -341,9 +341,26 @@ let studyModule=0,studyLesson=0,studyScreen='overview',quizAnswers={};
 function studyProgress(){try{return JSON.parse(localStorage.getItem('kr_course_progress')||'{}')}catch(e){return {}}}
 function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON.stringify(p))}catch(e){}}
 function completedCount(){const p=studyProgress();return Object.keys(p).filter(k=>/^0-/.test(k)&&p[k]).length}
-function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';renderStudy()}
-function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';document.getElementById('mod').classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
+);}
 function exitStudyToChoice(){document.body.classList.remove('study-active');document.getElementById('mod').classList.add('open');renderLearningChoice();window.scrollTo({top:0,behavior:'smooth'});}
+function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';document.getElementById('mod').classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
+async function startSelfStudy(button){
+  if(button&&button.disabled)return;
+  const oldText=button?button.textContent:'Начать обучение';
+  if(button){button.disabled=true;button.textContent='Открываем доступ…';}
+  try{
+    const response=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:'intro-trading'})});
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401){location.href='/login/';return;}
+    if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось открыть доступ к курсу.');
+    history.replaceState(null,'',location.pathname+'?course=intro-trading');
+    showSelfStudy();
+  }catch(error){
+    alert(error.message||'Не удалось открыть обучение. Попробуй ещё раз.');
+  }finally{
+    if(button){button.disabled=false;button.textContent=oldText;}
+  }
+}
 function renderStudy(){
 const root=document.getElementById('studyRoot'),p=studyProgress(),done=completedCount(),percent=Math.round(done/5*100),main=studyModule===0&&studyScreen==='lesson'?renderLesson():studyModule===0&&studyScreen==='quiz'?renderQuiz():renderModuleOverview(),current=COURSE_MODULES[studyModule];
 root.innerHTML='<div class="study-topbar"><div class="study-top-left"><div class="study-brandmark">KR</div><div><small>KRIPTOVIK · АКАДЕМИЯ ТРЕЙДИНГА</small><strong>Твоё обучение — шаг за шагом 🚀</strong></div></div><div class="study-top-actions"><button class="btn-o" onclick="exitStudyToChoice()">← К выбору формата</button></div></div><div class="study-workspace"><aside class="study-sidebar"><div class="study-side-title"><b>ТВОЯ ПРОГРАММА</b><span>8 модулей</span></div><nav class="study-modules">'+COURSE_MODULES.map((m,i)=>'<button class="study-module '+(i===studyModule?'active':'')+'" onclick="selectStudyModule('+i+')"><span class="module-mark">'+String(i+1).padStart(2,'0')+' '+(i===0?'●':'◌')+'</span><b>'+m.title+'</b><small>'+m.sub+'</small></button>').join('')+'</nav><div class="study-callout" style="margin-top:13px"><b>💛 Твой темп — твои правила</b><p style="font-size:12px">Прогресс сохраняется в этом браузере. Можно возвращаться к урокам когда угодно.</p></div></aside><main class="study-main"><div class="study-hero"><div class="study-kicker">ТВОЙ ПУТЬ В МИР РЫНКОВ</div><h2>Разберёмся. Научимся. Применим. 💛</h2><p>Без заумных лекций и магии. Простым языком разложим по полочкам, как устроен рынок и что важно знать перед первой сделкой.</p><div class="study-chart">'+Array(8).fill('<i class="study-candle"></i>').join('')+'</div></div><div class="study-stats"><div class="study-stat"><b>8</b><span>модулей курса</span></div><div class="study-stat"><b>'+done+'/5</b><span>уроков пройдено</span></div><div class="study-stat"><b>'+percent+'%</b><span>прогресс первого модуля</span></div></div><div class="study-progress"><i style="width:'+percent+'%"></i></div><div class="study-navline"><span class="crumb">Главная / Обучение / <b style="color:#ffe066">'+current.title+'</b></span><span class="crumb">Модуль '+(studyModule+1)+' из 8</span></div><section class="study-content">'+main+'</section></main></div>';
@@ -371,7 +388,6 @@ const QUIZ=[['Что такое финансовый рынок?',['Систем
 function renderQuiz(){return '<span class="tag">ФИНАЛЬНАЯ ПРОВЕРКА</span><h3>Ну что, закрепим? 🧠</h3><p>10 вопросов. Для прохождения нужно ответить правильно минимум на 8. Не спеши — тут важнее понять, чем угадать.</p><div class="study-quiz">'+QUIZ.map((q,i)=>'<div class="study-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((a,j)=>'<button class="study-answer '+(quizAnswers[i]===j?'chosen':'')+'" onclick="chooseQuiz('+i+','+j+')">'+String.fromCharCode(1040+j)+'. '+a+'</button>').join('')+(quizAnswers[i]!==undefined?'<div class="study-feedback">'+(quizAnswers[i]===q[2]?'✓ Верно!':'Подсказка: '+q[3])+'</div>':'')+'</div>').join('')+'</div><div class="study-actions"><span style="font-size:12px;color:#aaa">'+Object.keys(quizAnswers).length+'/10 ответов</span><button class="btn-g" onclick="finishQuiz()">Проверить результат</button></div><div id="quiz-result"></div>'}
 function chooseQuiz(i,j){quizAnswers[i]=j;renderStudy()}
 function finishQuiz(){if(Object.keys(quizAnswers).length<10){alert('Ответь на все 10 вопросов — и проверим результат!');return}const score=QUIZ.filter((q,i)=>quizAnswers[i]===q[2]).length,pass=score>=8,el=document.getElementById('quiz-result');el.innerHTML='<div class="study-callout"><b>'+(pass?'🔥 Отлично! Модуль пройден!':'Ещё чуть-чуть — и будет!')+'</b><p>Твой результат: '+score+' из 10 ('+(score*10)+'%). '+(pass?'Ты можешь двигаться дальше.':'Повтори уроки и попробуй ещё раз. Нужно минимум 80%.')+'</p>'+(pass?'<button class="btn-g" onclick="selectStudyModule(1)">К модулю 2 →</button>':'<button class="btn-o" onclick="quizAnswers={};renderStudy()">Пройти тест заново</button>')+'</div>';if(pass){const p=studyProgress();p['module-0-passed']=true;saveStudyProgress(p)}}
-function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';renderStudy()}
 function showTeacherContacts(){
   renderLearningSubscreen('Обучение с преподавателем',`
     <p style="color:#d1d5db;font-size:15px;line-height:1.58;margin:16px 0">Выбери удобный способ связи с преподавателем для занятий по видеосвязи или аудиосвязи.</p>
@@ -426,8 +442,19 @@ function openHash(){
   const category=categoryFromHash();
   setCat(category);
 }
+async function restoreEnrolledCourse(){
+  if(new URLSearchParams(location.search).get('course')!=='intro-trading')return;
+  try{
+    const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store'});
+    if(!response.ok)return;
+    const data=await response.json();
+    if((data.courses||[]).some(item=>item.courseId==='intro-trading'))showSelfStudy();
+    else history.replaceState(null,'',location.pathname+location.hash);
+  }catch(error){}
+}
 openHash();
 window.addEventListener('hashchange',openHash);
+restoreEnrolledCourse();
 </script>
 
 <script>
