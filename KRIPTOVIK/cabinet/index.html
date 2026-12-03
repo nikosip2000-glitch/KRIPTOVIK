@@ -240,7 +240,7 @@ async function restartAccountCourse(){
 function retryCourseQuiz(){courseQuizSubmitted=false;courseQuizScore=0;courseQuizAnswers=[];renderCourseQuiz();document.getElementById('courseSaveStatus').textContent='Попробуй ещё раз — у тебя получится.';}
 
 let activeCourseStep=0,accountCourseProgress={};
-function showCourseLibrary(){document.getElementById('courseWorkspace').classList.add('hidden');document.getElementById('courseLibrary').classList.remove('hidden');document.getElementById('courseSaveStatus').textContent='';loadMyCourses();}
+function showCourseLibrary(){if(document.body.classList.contains('course-focus')){location.href='/cabinet/#courses';return;}document.getElementById('courseWorkspace').classList.add('hidden');document.getElementById('courseLibrary').classList.remove('hidden');document.getElementById('courseSaveStatus').textContent='';loadMyCourses();}
 async function loadAccountCourseProgress(){try{const r=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.ok&&d.progress)accountCourseProgress=d.progress;}catch(e){}}
 function updateCourseProgressUI(){const done=KR_COURSE_STEPS.filter((_,i)=>accountCourseProgress[i+'-0']===true).length+(accountCourseProgress['6-0']===true?1:0),pct=Math.round(done/7*100);document.getElementById('courseProgressPercent').textContent=pct+'%';document.getElementById('courseProgressBar').style.width=pct+'%';document.getElementById('courseProgressCount').textContent=done+' из 7 этапов завершено (6 уроков + тест)';}
 function renderAccountCourse(){
