@@ -1,0 +1,52 @@
+import { json, readJson, currentUser } from '../auth/_utils.js';
+
+async function ensureProgressTable(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS kv_course_progress (
+      user_id TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      progress_json TEXT NOT NULL DEFAULT '{}',
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, course_id),
+      FOREIGN KEY (user_id) REFERENCES kv_users(id) ON DELETE CASCADE
+    )
+  `).run();
+}
+
+export async function onRequestGet({ request, env }) {
+  try {
+    if (!env.DB) return json({ ok: false, error: 'База D1 не подключена.' }, 503);
+    const user = await currentUser(request, env);
+    if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
+    await ensureProgressTable(env);
+    const row = await env.DB.prepare('SELECT progress_json FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(user.id, 'intro-trading').first();
+    let progress = {};
+    try { progress = JSON.parse(row?.progress_json || '{}'); } catch {}
+    return json({ ok: true, progress });
+  } catch (error) {
+    return json({ ok: false, error: String(error?.message || 'Не удалось загрузить прогресс.') }, 500);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (!env.DB) return json({ ok: false, error: 'База D1 не подключена.' }, 503);
+    const user = await currentUser(request, env);
+    if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
+    const body = await readJson(request);
+    if (!body.progress || typeof body.progress !== 'object' || Array.isArray(body.progress)) return json({ ok: false, error: 'Некорректный прогресс.' }, 400);
+    const clean = {};
+    for (const [key, value] of Object.entries(body.progress).slice(0, 100)) {
+      if (/^(?:[0-7]-[0-9]|module-[0-7]-passed)$/.test(key) && value === true) clean[key] = true;
+    }
+    await ensureProgressTable(env);
+    await env.DB.prepare(`
+      INSERT INTO kv_course_progress (user_id, course_id, progress_json, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id, course_id) DO UPDATE SET progress_json = excluded.progress_json, updated_at = excluded.updated_at
+    `).bind(user.id, 'intro-trading', JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
+    return json({ ok: true, progress: clean });
+  } catch (error) {
+    return json({ ok: false, error: String(error?.message || 'Не удалось сохранить прогресс.') }, 500);
+  }
+}
