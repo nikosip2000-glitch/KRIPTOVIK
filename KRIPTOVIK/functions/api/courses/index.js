@@ -1,7 +1,7 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
 const COURSE_ID = 'intro-trading';
-const COURSE_TITLE = 'Вводное обучение — Трейдинг с нуля';
+const COURSE_TITLE = 'Основы трейдинга с MetaTrader 5';
 
 async function ensureCourseAccessTable(env) {
   await env.DB.prepare(`
@@ -23,6 +23,7 @@ export async function onRequestGet({ request, env }) {
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт, чтобы увидеть свои курсы.' }, 401);
     await ensureCourseAccessTable(env);
+    await env.DB.prepare('UPDATE kv_course_access SET course_title = ? WHERE course_id = ?').bind(COURSE_TITLE, COURSE_ID).run();
     const result = await env.DB.prepare(
       'SELECT course_id, course_title, access_type, created_at FROM kv_course_access WHERE user_id = ? ORDER BY created_at DESC'
     ).bind(user.id).all();
