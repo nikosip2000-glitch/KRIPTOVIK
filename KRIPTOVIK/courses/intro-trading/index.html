@@ -343,7 +343,6 @@ function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON
 function completedCount(){const p=studyProgress();return Object.keys(p).filter(k=>/^0-/.test(k)&&p[k]).length}
 function exitStudyToChoice(){location.href='/cabinet/#courses';}
 function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';document.getElementById('mod').classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
-window.showSelfStudy=showSelfStudy;
 async function startSelfStudy(button){
   if(button&&button.disabled)return;
   const oldText=button?button.textContent:'Начать обучение';
@@ -444,12 +443,7 @@ function openHash(){
 
 openHash();
 window.addEventListener('hashchange',openHash);
-</script>
 
-<script>
-(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.displayName||u.name||u.display_name||u.login||'Пользователь';const login=document.getElementById('siteLogin'),account=document.getElementById('siteAccount');if(login)login.style.display='none';if(account)account.style.display='flex';const nameEl=document.getElementById('siteAccountName'),statusEl=document.getElementById('siteAccountStatus'),avatar=document.getElementById('siteAccountAvatar');if(nameEl)nameEl.textContent=name;if(statusEl)statusEl.textContent=u.status||'Новичок';if(avatar){const src=u.avatarData||u.avatar_data||'';if(src){const img=document.createElement('img');img.src=src;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}}catch(e){}})();
-</script>
-<script>
 (async function protectIntroCourse(){
 try{
 const auth=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
@@ -465,13 +459,19 @@ document.body.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:2
 document.body.classList.remove('course-gated');return;
 }
 const saved=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});if(saved.ok){const progressData=await saved.json();if(progressData.ok&&progressData.progress){try{localStorage.setItem('kr_course_progress',JSON.stringify(progressData.progress));}catch(e){}}}
-window.showSelfStudy();
+showSelfStudy();
 document.body.classList.remove('course-gated');
 }catch(error){
 document.body.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:28px;background:#14141a;border:1px solid #a34a3d;border-radius:18px;color:#fff;font:16px system-ui;text-align:center"><h1>Не удалось открыть курс</h1><p style="color:#ffb4a9">'+String(error.message||'Ошибка проверки доступа.')+'</p><a href="/cabinet/#courses" style="display:inline-block;margin:12px;padding:12px 20px;background:#f5b027;color:#17120a;border-radius:10px;text-decoration:none;font-weight:800">Вернуться в личный кабинет</a></main>';
 document.body.classList.remove('course-gated');
 }
 })();
+
 </script>
+
+<script>
+(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.displayName||u.name||u.display_name||u.login||'Пользователь';const login=document.getElementById('siteLogin'),account=document.getElementById('siteAccount');if(login)login.style.display='none';if(account)account.style.display='flex';const nameEl=document.getElementById('siteAccountName'),statusEl=document.getElementById('siteAccountStatus'),avatar=document.getElementById('siteAccountAvatar');if(nameEl)nameEl.textContent=name;if(statusEl)statusEl.textContent=u.status||'Новичок';if(avatar){const src=u.avatarData||u.avatar_data||'';if(src){const img=document.createElement('img');img.src=src;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}}catch(e){}})();
+</script>
+
 </body>
 </html>
