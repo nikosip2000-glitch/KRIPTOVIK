@@ -257,8 +257,15 @@ function setCat(cat){
   }).join('');
   wink();
 }
+let currentIntroCourse=INTRO;
 function openC(cat,i){
-  const x=DB[cat][0];
+  currentIntroCourse=DB[cat][0];
+  renderLearningChoice();
+  document.getElementById('mod').classList.add('open');
+  wink();
+}
+function renderLearningChoice(){
+  const x=currentIntroCourse;
   document.getElementById('mBody').innerHTML=`
     <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag ${x.cls}">${x.tag}</span></div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
     <p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
@@ -277,30 +284,46 @@ function openC(cat,i){
         </div>
       </div>
     </div>
-    <div id="studyNext"></div>
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
       <button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button>
     </div>`;
-  document.getElementById('mod').classList.add('open');
-  wink();
+}
+function renderLearningSubscreen(title,body){
+  const x=currentIntroCourse;
+  document.getElementById('mBody').innerHTML=`
+    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag ${x.cls}">${x.tag}</span></div><h2><span class="gold">${title}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
+    ${body}
+    <div class="m-foot">
+      <button class="btn-o" onclick="backToLearningChoice()">← Назад</button>
+      <button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button>
+    </div>`;
+}
+function backToLearningChoice(){
+  renderLearningChoice();
 }
 function showSelfStudy(){
-  document.getElementById('studyNext').innerHTML=`
-    <div class="m-sec" style="margin-top:14px">
-      <h4>Самостоятельное обучение</h4>
+  renderLearningSubscreen('Самостоятельное обучение',`
+    <div class="m-sec" style="margin:16px 0">
+      <h4>Учебные материалы и тесты</h4>
       <p style="color:#d1d5db;font-size:14px;line-height:1.5">Раздел учебных материалов и тестов будет открыт на следующем этапе разработки.</p>
-    </div>`;
+    </div>`);
 }
 function showTeacherContacts(){
-  document.getElementById('studyNext').innerHTML=`
-    <div class="m-sec" style="margin-top:14px">
-      <h4>Выбери удобный способ связи</h4>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn-g" href="https://t.me/tradepomochnik" target="_blank" rel="noopener noreferrer">Telegram · @tradepomochnik</a>
-        <a class="btn-o" href="https://vk.ru/tradepomochnik" target="_blank" rel="noopener noreferrer">ВКонтакте · tradepomochnik</a>
+  renderLearningSubscreen('Обучение с преподавателем',`
+    <p style="color:#d1d5db;font-size:15px;line-height:1.58;margin:16px 0">Выбери удобный способ связи с преподавателем для занятий по видеосвязи или аудиосвязи.</p>
+    <div class="m-grid" style="margin:0">
+      <div class="m-sec">
+        <h4>✈️ Telegram</h4>
+        <p style="color:#d1d5db;font-size:14px;line-height:1.5">@tradepomochnik</p>
+        <a class="btn-g" style="display:block;text-align:center" href="https://t.me/tradepomochnik" target="_blank" rel="noopener noreferrer">Перейти в Telegram</a>
       </div>
-    </div>`;
+      <div class="m-sec">
+        <h4>ВКонтакте</h4>
+        <p style="color:#d1d5db;font-size:14px;line-height:1.5">tradepomochnik</p>
+        <a class="btn-g" style="display:block;text-align:center" href="https://vk.ru/tradepomochnik" target="_blank" rel="noopener noreferrer">Перейти во ВКонтакте</a>
+      </div>
+    </div>`);
 }
 
 const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
