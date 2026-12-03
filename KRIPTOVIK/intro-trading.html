@@ -445,6 +445,8 @@ openHash();
 window.addEventListener('hashchange',openHash);
 
 (async function protectIntroCourse(){
+location.replace('/cabinet/?course=intro-trading');
+return;
 try{
 const courseRoot=document.getElementById('studyRoot');if(!courseRoot)throw new Error('Не найдена область отображения курса.');
 const auth=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
