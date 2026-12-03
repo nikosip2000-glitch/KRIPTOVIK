@@ -271,7 +271,7 @@ try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same
 }
 async function openCabinetCourse(){
 const status=document.getElementById('courseSaveStatus');document.getElementById('courseLibrary').classList.add('hidden');document.getElementById('courseWorkspace').classList.remove('hidden');document.getElementById('courseStepContent').innerHTML='<p>Проверяем доступ к курсу…</p>';document.getElementById('courseStepNav').innerHTML='';
-try{const r=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось проверить доступ.');if(!(d.courses||[]).some(x=>x.courseId==='intro-trading')){document.getElementById('courseWorkspace').classList.add('hidden');document.getElementById('courseLibrary').classList.remove('hidden');status.textContent='';throw new Error('Для этого аккаунта пока нет доступа к курсу. Сначала запишись на странице курсов.');}
+try{const r=await fetch('/api/course-access',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось проверить доступ.');if(!(d.courses||[]).some(x=>x.courseId==='intro-trading')){document.getElementById('courseWorkspace').classList.add('hidden');document.getElementById('courseLibrary').classList.remove('hidden');status.textContent='';throw new Error('Для этого аккаунта пока нет доступа к курсу. Сначала запишись на странице курсов.');}
 await loadAccountCourseProgress();activeCourseStep=KR_COURSE_STEPS.findIndex((_,i)=>!accountCourseProgress[i+'-0']);if(activeCourseStep<0)activeCourseStep=6;courseQuizSubmitted=false;courseQuizAnswers=[];renderAccountCourse();
 }catch(e){document.getElementById('courseStepContent').innerHTML='<div class="course-load-error">'+String(e.message||'Не удалось открыть курс.')+'</div><div class="course-step-actions"><a class="ghost" href="/cabinet/#courses" style="display:inline-flex;text-decoration:none">← Вернуться в личный кабинет</a></div>';}
 }
@@ -279,7 +279,7 @@ async function loadMyCourses(){
   const root=document.getElementById('myCoursesList');if(!root)return;
   root.innerHTML='<div class="panel empty"><div class="big">⏳</div><h3>Загружаем твои курсы…</h3><p>Проверяем доступы.</p></div>';
   try{
-    const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+    const response=await fetch('/api/course-access',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
     if(response.status===401){root.innerHTML='<div class="course-access-empty"><div class="big">🔐</div><h3>Нужно войти в аккаунт</h3><p>Авторизуйся, чтобы увидеть свои курсы.</p><a class="goldbtn" href="/login/" style="display:inline-block;text-decoration:none">Войти</a></div>';return;}
     const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось загрузить список курсов.');
     const courses=data.courses||[];
