@@ -1,7 +1,7 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
 const COURSE_ID = 'intro-trading';
-const COURSE_TITLE = 'Основы трейдинга с MetaTrader 5';
+const COURSE_TITLE = 'Вводное обучение';
 
 async function ensureCourseAccessTable(env) {
   await env.DB.prepare(`
