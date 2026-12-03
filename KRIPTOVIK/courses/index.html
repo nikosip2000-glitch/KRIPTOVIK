@@ -352,8 +352,7 @@ async function startSelfStudy(button){
     const data=await response.json().catch(()=>({}));
     if(response.status===401){location.href='/login/';return;}
     if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось открыть доступ к курсу.');
-    history.replaceState(null,'',location.pathname+'?course=intro-trading');
-    showSelfStudy();
+    location.href='/cabinet/course/';
   }catch(error){
     alert(error.message||'Не удалось открыть обучение. Попробуй ещё раз.');
   }finally{
