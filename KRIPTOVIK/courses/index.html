@@ -210,7 +210,16 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 
 <footer><div class="wrap"><div class="ft"><span>© 2026 KRIPTOVIK. Все права защищены.</span><span>Экосистема трейдинга и софта MetaTrader 5</span></div></div></footer>
 <script>
-const DB={crypto:[],forex:[],algo:[],psy:[]};
+const INTRO={
+  t:'Вводное обучение',
+  tag:'СТАРТ ДЛЯ НОВИЧКОВ',
+  cls:'gold',
+  s:'Начни знакомство с финансовыми рынками с понятной вводной программы. Выбери удобный формат обучения: самостоятельно или с преподавателем.',
+  p:'Бесплатно',
+  ps:'Первый шаг в KRIPTOVIK',
+  g:'📘'
+};
+const DB={crypto:[INTRO],forex:[],algo:[],psy:[]};
 const BG={
   crypto:[
     `<svg width="42" height="42" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#F7931A"/><text x="32" y="42" text-anchor="middle" fill="#FFF" font-weight="900" font-size="30">₿</text></svg>`,
@@ -246,6 +255,11 @@ function setCat(cat){
   document.querySelectorAll('.c-tab').forEach(b=>b.classList.remove('act'));
   document.getElementById('tab-'+cat).classList.add('act');
   const x=DB[cat][0];
+  if(!x){
+    document.getElementById('shelf').innerHTML='<div class="box"><div><h2>Раздел скоро появится</h2><p>Материалы этого направления готовятся.</p></div></div>';
+    document.getElementById('floatBg').innerHTML='';
+    return;
+  }
   document.getElementById('shelf').innerHTML=`
     <div class="box">
       <div>
@@ -268,7 +282,7 @@ function setCat(cat){
   }).join('');
   wink();
 }
-let currentIntroCourse=null;
+let currentIntroCourse=INTRO;
 function openC(cat,i){
   currentIntroCourse=DB[cat][0];
   renderLearningChoice();
