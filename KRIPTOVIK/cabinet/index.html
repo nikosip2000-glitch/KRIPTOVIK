@@ -240,10 +240,10 @@ updateCourseProgressUI();
 }
 function selectAccountCourseStep(i){activeCourseStep=Math.max(0,Math.min(6,Number(i)||0));renderAccountCourse();}
 async function completeAccountCourseStep(){
-const key=activeCourseStep+'-0';if(accountCourseProgress[key]){if(activeCourseStep<5)selectAccountCourseStep(activeCourseStep+1);return;}
+const key=activeCourseStep+'-0';if(accountCourseProgress[key]){if(activeCourseStep<6)selectAccountCourseStep(activeCourseStep+1);return;}
 const status=document.getElementById('courseSaveStatus');status.classList.remove('error');status.textContent='Сохраняю прогресс…';
 const next={...accountCourseProgress,[key]:true};
-try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:next})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить прогресс.');accountCourseProgress=d.progress||next;renderAccountCourse();status.textContent='Прогресс сохранён в твоём аккаунте.';if(activeCourseStep<5)selectAccountCourseStep(activeCourseStep+1);}catch(e){status.classList.add('error');status.textContent=(e.message||'Ошибка сохранения')+' Проверь подключение и повтори.';}
+try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:next})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить прогресс.');accountCourseProgress=d.progress||next;renderAccountCourse();status.textContent='Прогресс сохранён в твоём аккаунте.';if(activeCourseStep<6)selectAccountCourseStep(activeCourseStep+1);}catch(e){status.classList.add('error');status.textContent=(e.message||'Ошибка сохранения')+' Проверь подключение и повтори.';}
 }
 async function openCabinetCourse(){
 const status=document.getElementById('courseSaveStatus');document.getElementById('courseLibrary').classList.add('hidden');document.getElementById('courseWorkspace').classList.remove('hidden');document.getElementById('courseStepContent').innerHTML='<p>Проверяем доступ к курсу…</p>';document.getElementById('courseStepNav').innerHTML='';
