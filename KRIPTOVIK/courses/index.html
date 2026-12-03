@@ -341,7 +341,6 @@ let studyModule=0,studyLesson=0,studyScreen='overview',quizAnswers={};
 function studyProgress(){try{return JSON.parse(localStorage.getItem('kr_course_progress')||'{}')}catch(e){return {}}}
 function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON.stringify(p))}catch(e){}}
 function completedCount(){const p=studyProgress();return Object.keys(p).filter(k=>/^0-/.test(k)&&p[k]).length}
-);}
 function exitStudyToChoice(){document.body.classList.remove('study-active');document.getElementById('mod').classList.add('open');renderLearningChoice();window.scrollTo({top:0,behavior:'smooth'});}
 function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';document.getElementById('mod').classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
 async function startSelfStudy(button){
