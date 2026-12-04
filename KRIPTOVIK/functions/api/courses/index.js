@@ -1,7 +1,6 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
-const COURSE_ID = 'intro-trading';
-const COURSE_TITLE = 'Вводное обучение';
+const COURSES = { 'intro-trading': 'Вводное обучение', 'crypto-everyday': 'Крипта в повседневной жизни: покупки, кошелёк и торговля' };
 
 async function ensureCourseAccessTable(env) {
   await env.DB.prepare(`
@@ -23,7 +22,7 @@ export async function onRequestGet({ request, env }) {
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт, чтобы увидеть свои курсы.' }, 401);
     await ensureCourseAccessTable(env);
-    await env.DB.prepare('UPDATE kv_course_access SET course_title = ? WHERE course_id = ?').bind(COURSE_TITLE, COURSE_ID).run();
+    for (const [courseId, title] of Object.entries(COURSES)) await env.DB.prepare('UPDATE kv_course_access SET course_title = ? WHERE course_id = ?').bind(title, courseId).run();
     const result = await env.DB.prepare(
       'SELECT course_id, course_title, access_type, created_at FROM kv_course_access WHERE user_id = ? ORDER BY created_at DESC'
     ).bind(user.id).all();
@@ -47,15 +46,17 @@ export async function onRequestPost({ request, env }) {
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт, чтобы получить доступ к курсу.' }, 401);
     const body = await readJson(request);
-    if (String(body.courseId || '') !== COURSE_ID) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
+    const courseId = String(body.courseId || '');
+    const courseTitle = COURSES[courseId];
+    if (!courseTitle) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
     await ensureCourseAccessTable(env);
     const now = Math.floor(Date.now() / 1000);
     await env.DB.prepare(
       'INSERT OR IGNORE INTO kv_course_access (user_id, course_id, course_title, access_type, created_at) VALUES (?, ?, ?, ?, ?)'
-    ).bind(user.id, COURSE_ID, COURSE_TITLE, 'self-study', now).run();
+    ).bind(user.id, courseId, courseTitle, 'self-study', now).run();
     const access = await env.DB.prepare(
       'SELECT course_id, course_title, access_type, created_at FROM kv_course_access WHERE user_id = ? AND course_id = ? LIMIT 1'
-    ).bind(user.id, COURSE_ID).first();
+    ).bind(user.id, courseId).first();
     return json({
       ok: true,
       access: {
