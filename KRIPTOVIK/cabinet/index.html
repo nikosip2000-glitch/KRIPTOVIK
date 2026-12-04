@@ -303,6 +303,17 @@ body.course-focus .course-work-layout{margin:0 auto!important;max-width:1320px!i
 }
 </style>
 
+
+<style id="course-only-avatar-layout">
+/* Изменения действуют только внутри страницы вводного курса */
+body.course-focus .top{height:auto!important;min-height:64px!important;overflow:visible!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;margin:0 0 10px!important;padding:0!important}
+body.course-focus .topright{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;z-index:10040!important;margin:0!important;padding:6px 9px 6px 13px!important}
+body.course-focus .topright .avatar{display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;position:relative!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;border-radius:50%!important;overflow:hidden!important;border:2px solid #f5b027!important;box-shadow:0 0 0 3px #f5b02722,0 5px 18px #0008!important}
+body.course-focus .topright .avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+body.course-focus .course-work-head .pill{display:none!important}
+@media(max-width:700px){body.course-focus .top{min-height:48px!important;margin-bottom:8px!important}body.course-focus .topright{padding:4px!important}body.course-focus .topright .avatar{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}body.course-focus .topright .user-meta{display:none!important}}
+</style>
+
 </head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
@@ -314,7 +325,7 @@ body.course-focus .course-work-layout{margin:0 auto!important;max-width:1320px!i
   <div id="myCoursesList" aria-live="polite"><div class="panel empty"><div class="big">⏳</div><h3>Загружаем твои курсы…</h3><p>Секунду, проверяем доступы.</p></div></div>
 </div>
 <div id="courseWorkspace" class="hidden" aria-live="polite">
-  <div class="course-work-head"><button class="ghost" type="button" onclick="showCourseLibrary()">← Назад к моим курсам</button><span class="pill">ОБУЧЕНИЕ В ЛИЧНОМ КАБИНЕТЕ</span></div>
+  <div class="course-work-head"><button class="ghost" type="button" onclick="showCourseLibrary()">← Назад к моим курсам</button></div>
   <div class="course-work-hero"><div class="course-work-kicker">КУРС KRIPTOVIK</div><h2>Вводное обучение</h2><p>Короткий и понятный путь от знакомства с платформой до собственной торговой системы и первых самостоятельных результатов.</p><div class="course-progress-head"><b>Твой прогресс</b><strong id="courseProgressPercent">0%</strong></div><div class="course-card-progress"><i id="courseProgressBar" style="width:0%"></i></div><small id="courseProgressCount">0 из 7 этапов завершено (6 уроков + тест)</small></div>
   <div class="course-work-layout">
     <nav class="course-step-nav" id="courseStepNav" aria-label="Этапы курса"></nav>
@@ -413,7 +424,9 @@ await loadAccountCourseProgress();activeCourseStep=KR_COURSE_STEPS.findIndex((_,
 function mountCourseFixedChrome(){
  if(!document.body.classList.contains('course-focus'))return;
  const account=document.querySelector('.topright');
- if(account){account.style.display='flex';account.style.visibility='visible';account.style.opacity='1';}
+ const top=document.querySelector('.top');
+ if(account&&top&&account.parentElement!==top)top.appendChild(account);
+ if(account){account.style.setProperty('display','flex','important');account.style.setProperty('visibility','visible','important');account.style.setProperty('opacity','1','important');}
 }
 function openCabinetCourse(){
   location.href='/cabinet/?course=intro-trading';
