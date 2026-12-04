@@ -1,8 +1,6 @@
 import { json, currentUser } from './auth/_utils.js';
 
 const OWNER='nikosip2000';
-const MAX_VIDEO=50*1024*1024;
-const VIDEO_TYPES=new Set(['video/mp4','video/webm','video/quicktime']);
 
 async function ensureTable(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_reviews (
@@ -30,21 +28,10 @@ export async function onRequestPost({request,env}){
   await ensureTable(env);
   const form=await request.formData();
   const text=String(form.get('text')||'').trim();
-  const file=form.get('video');
-  const hasFile=file instanceof File&&file.size>0;
-  if(Boolean(text)===Boolean(hasFile))return json({ok:false,error:'Отправьте либо текстовый отзыв, либо одно видео.'},400);
+  if(!text)return json({ok:false,error:'Напиши текст отзыва.'},400);
+  if(text.length>2000)return json({ok:false,error:'Текст отзыва — не более 2000 символов.'},400);
   const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
-  if(hasFile){
-   if(!VIDEO_TYPES.has(file.type))return json({ok:false,error:'Поддерживаются видео MP4, WebM и MOV.'},400);
-   if(file.size>MAX_VIDEO)return json({ok:false,error:'Видео должно быть не больше 50 МБ.'},400);
-   if(!env.REVIEWS_MEDIA)return json({ok:false,error:'Хранилище видео пока не подключено. Текстовые отзывы уже доступны.'},503);
-   key='reviews/'+id;
-   await env.REVIEWS_MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:'public, max-age=3600'}});
-   await env.DB.prepare("INSERT INTO kv_reviews(id,user_id,review_type,content,media_key,media_type,created_at) VALUES(?,?,'video',NULL,?,?,?)").bind(id,user.id,key,file.type,now).run();
-  }else{
-   if(text.length>2000)return json({ok:false,error:'Текст отзыва — не более 2000 символов.'},400);
-   await env.DB.prepare("INSERT INTO kv_reviews(id,user_id,review_type,content,media_key,media_type,created_at) VALUES(?,?,'text',?,NULL,NULL,?)").bind(id,user.id,text,now).run();
-  }
+  await env.DB.prepare("INSERT INTO kv_reviews(id,user_id,review_type,content,media_key,media_type,created_at) VALUES(?,?,'text',?,NULL,NULL,?)").bind(id,user.id,text,now).run();
   return json({ok:true,review:(await list(env)).find(x=>x.id===id)});
  }catch(e){if(key&&env.REVIEWS_MEDIA)try{await env.REVIEWS_MEDIA.delete(key)}catch{}return json({ok:false,error:String(e?.message||'Не удалось сохранить отзыв.')},500);}
 }
