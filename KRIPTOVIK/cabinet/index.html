@@ -410,7 +410,7 @@ async function submitCourseQuiz(){
  COURSE_TEST_QUESTIONS.forEach((q,i)=>{const a=document.querySelector('input[name="courseQuizQ'+i+'"]:checked');if(!a)missing.push(i+1);else{answers[i]=Number(a.value);if(answers[i]===q.c)score++;}});
  if(missing.length){const st=document.getElementById('courseSaveStatus');st.classList.add('error');st.textContent='Ответь на все вопросы. Остались: '+missing.join(', ')+'.';return;}
  courseQuizAnswers=answers;courseQuizScore=score;courseQuizSubmitted=true;
- if(score>=8){const next={...accountCourseProgress,'6-0':true};try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:next})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить результат.');accountCourseProgress=d.progress||next;document.getElementById('courseSaveStatus').classList.remove('error');document.getElementById('courseSaveStatus').textContent='Тест пройден! Результат сохранён в аккаунте.';}catch(e){courseQuizSubmitted=false;document.getElementById('courseSaveStatus').classList.add('error');document.getElementById('courseSaveStatus').textContent=(e.message||'Ошибка сохранения')+' Повтори проверку после восстановления соединения.';return;}}
+ if(score>=8){const next={...accountCourseProgress,[KR_COURSE_STEPS.length+'-0']:true};try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:activeCourseId,progress:next})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить результат.');accountCourseProgress=d.progress||next;document.getElementById('courseSaveStatus').classList.remove('error');document.getElementById('courseSaveStatus').textContent='Тест пройден! Результат сохранён в аккаунте.';}catch(e){courseQuizSubmitted=false;document.getElementById('courseSaveStatus').classList.add('error');document.getElementById('courseSaveStatus').textContent=(e.message||'Ошибка сохранения')+' Повтори проверку после восстановления соединения.';return;}}
  else document.getElementById('courseSaveStatus').textContent='Результат: '+score+'/10. Можно пересдать.';
  renderCourseQuiz();updateCourseProgressUI();
 }
@@ -419,7 +419,7 @@ async function restartAccountCourse(){
  if(!confirm('Начать курс заново? Текущий прогресс и отметки о прохождении будут сброшены.'))return;
  status.classList.remove('error');status.textContent='Сбрасываем прогресс…';
  try{
-  const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:{}})});
+  const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:activeCourseId,progress:{}})});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сбросить прогресс.');
   accountCourseProgress=d.progress||{};activeCourseStep=0;courseQuizSubmitted=false;courseQuizScore=0;courseQuizAnswers=[];
   renderAccountCourse();updateCourseProgressUI();status.classList.remove('error');status.textContent='Готово! Курс начат заново. Удачного обучения!';
@@ -428,15 +428,15 @@ async function restartAccountCourse(){
 }
 function retryCourseQuiz(){courseQuizSubmitted=false;courseQuizScore=0;courseQuizAnswers=[];renderCourseQuiz();document.getElementById('courseSaveStatus').textContent='Попробуй ещё раз — у тебя получится.';}
 
-let activeCourseStep=0,accountCourseProgress={};
+let activeCourseId='intro-trading',activeCourseStep=0,accountCourseProgress={};
 function showCourseLibrary(){if(document.body.classList.contains('course-focus')){location.href='/cabinet/#courses';return;}document.getElementById('courseWorkspace').classList.add('hidden');document.getElementById('courseLibrary').classList.remove('hidden');document.getElementById('courseSaveStatus').textContent='';loadMyCourses();}
-async function loadAccountCourseProgress(){try{const r=await fetch('/api/courses/progress',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.ok&&d.progress)accountCourseProgress=d.progress;}catch(e){}}
-function updateCourseProgressUI(){const done=KR_COURSE_STEPS.filter((_,i)=>accountCourseProgress[i+'-0']===true).length+(accountCourseProgress['6-0']===true?1:0),pct=Math.round(done/7*100);document.getElementById('courseProgressPercent').textContent=pct+'%';document.getElementById('courseProgressBar').style.width=pct+'%';document.getElementById('courseProgressCount').textContent=done+' из 7 этапов завершено (6 уроков + тест)';}
+async function loadAccountCourseProgress(){try{const r=await fetch('/api/courses/progress?courseId='+encodeURIComponent(activeCourseId),{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.ok&&d.progress)accountCourseProgress=d.progress;}catch(e){}}
+function updateCourseProgressUI(){const total=KR_COURSE_STEPS.length+1,done=KR_COURSE_STEPS.filter((_,i)=>accountCourseProgress[i+'-0']===true).length+(accountCourseProgress[KR_COURSE_STEPS.length+'-0']===true?1:0),pct=Math.round(done/total*100);document.getElementById('courseProgressPercent').textContent=pct+'%';document.getElementById('courseProgressBar').style.width=pct+'%';document.getElementById('courseProgressCount').textContent=done+' из '+total+' этапов завершено ('+KR_COURSE_STEPS.length+' уроков + тест)';}
 function renderAccountCourse(){
 const nav=document.getElementById('courseStepNav'),content=document.getElementById('courseStepContent');
 const allSteps=[...KR_COURSE_STEPS,{title:'Итоговый тест',sub:'10 вопросов по всему курсу'}];
 nav.innerHTML=allSteps.map((item,i)=>'<button type="button" class="course-step-btn '+(i===activeCourseStep?'active ':'')+(accountCourseProgress[i+'-0']===true?'completed':'')+'" aria-label="'+item.title+'" aria-current="'+(i===activeCourseStep?'step':'false')+'" onclick="selectAccountCourseStep('+i+')"><span class="num">'+(accountCourseProgress[i+'-0']?'✓':i+1)+'</span><span><b>'+item.title+'</b><small>'+item.sub+'</small></span></button>').join('');
-if(activeCourseStep===6){renderCourseQuiz();updateCourseProgressUI();return;}
+if(activeCourseStep===KR_COURSE_STEPS.length){renderCourseQuiz();updateCourseProgressUI();return;}
 const step=KR_COURSE_STEPS[activeCourseStep],done=accountCourseProgress[activeCourseStep+'-0']===true;
 content.innerHTML=(COURSE_VISUALS[activeCourseStep]||'')+'<div class="course-quiz-intro"><b>Если совсем просто:</b><br>'+COURSE_PLAIN_EXPLANATIONS[activeCourseStep]+'</div><span class="pill">УРОК '+(activeCourseStep+1)+' ИЗ 6</span><h2>'+step.title+'</h2><p>'+step.lead+'</p><p>'+step.body+'</p><h3>Что важно запомнить</h3><ul>'+step.points.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="course-task"><b>Практическое задание</b><p>'+step.task+'</p></div>'+'<section class="course-extra-learning"><h3>Разберём подробнее</h3><p><b>'+COURSE_EXTRA_DETAILS[activeCourseStep][0]+'</b></p><p>'+COURSE_EXTRA_DETAILS[activeCourseStep][1]+'</p><p>'+COURSE_EXTRA_DETAILS[activeCourseStep][2]+'</p><div class="course-motion-track"><div class="course-motion-step"><b>1. Наблюдай</b><span>Собери данные и определи контекст.</span></div><div class="course-motion-step"><b>2. Проверь</b><span>Дождись подтверждения условий.</span></div><div class="course-motion-step"><b>3. Запиши</b><span>Зафиксируй вывод и проверь его на практике.</span></div></div></section>'+(step.mentor?'<div class="course-mentor-links"><a href="https://t.me/tradepomochnik" target="_blank" rel="noopener">Связаться в Telegram</a><a href="https://vk.ru/tradepomochnik" target="_blank" rel="noopener">Связаться ВКонтакте</a></div>':'')+'<div class="course-step-actions"><button class="ghost" type="button" onclick="selectAccountCourseStep('+Math.max(0,activeCourseStep-1)+')" '+(activeCourseStep===0?'disabled':'')+'>← Предыдущий этап</button><button class="goldbtn" type="button" onclick="completeAccountCourseStep()">'+(done?'Этап завершён ✓':'Отметить этап пройденным')+'</button>'+(activeCourseStep<6?'<button class="ghost" type="button" onclick="selectAccountCourseStep('+Math.min(6,activeCourseStep+1)+')">Следующий этап →</button>':'')+'</div>';
 const firstCourseNode=content.firstChild;if(firstCourseNode&&firstCourseNode.nodeType===3&&firstCourseNode.textContent.trim()==='undefined')firstCourseNode.remove();
@@ -444,16 +444,41 @@ updateCourseProgressUI();
 }
 function selectAccountCourseStep(i){activeCourseStep=Math.max(0,Math.min(6,Number(i)||0));renderAccountCourse();}
 async function completeAccountCourseStep(){
-const key=activeCourseStep+'-0';if(accountCourseProgress[key]){if(activeCourseStep<6)selectAccountCourseStep(activeCourseStep+1);return;}
+const key=activeCourseStep+'-0';if(accountCourseProgress[key]){if(activeCourseStep<KR_COURSE_STEPS.length)selectAccountCourseStep(activeCourseStep+1);return;}
 const status=document.getElementById('courseSaveStatus');status.classList.remove('error');status.textContent='Сохраняю прогресс…';
 const next={...accountCourseProgress,[key]:true};
-try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({progress:next})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить прогресс.');accountCourseProgress=d.progress||next;renderAccountCourse();status.textContent='Прогресс сохранён в твоём аккаунте.';if(activeCourseStep<6)selectAccountCourseStep(activeCourseStep+1);}catch(e){status.classList.add('error');status.textContent=(e.message||'Ошибка сохранения')+' Проверь подключение и повтори.';}
+try{const r=await fetch('/api/courses/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:activeCourseId,progress:next})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить прогресс.');accountCourseProgress=d.progress||next;renderAccountCourse();status.textContent='Прогресс сохранён в твоём аккаунте.';if(activeCourseStep<KR_COURSE_STEPS.length)selectAccountCourseStep(activeCourseStep+1);}catch(e){status.classList.add('error');status.textContent=(e.message||'Ошибка сохранения')+' Проверь подключение и повтори.';}
 }
 async function loadCabinetCourseWorkspace(){
-const status=document.getElementById('courseSaveStatus');document.getElementById('courseLibrary').classList.add('hidden');document.getElementById('courseWorkspace').classList.remove('hidden');document.getElementById('courseStepContent').innerHTML='<p>Проверяем доступ к курсу…</p>';document.getElementById('courseStepNav').innerHTML='';
-try{const r=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось проверить доступ.');if(!(d.courses||[]).some(x=>x.courseId==='intro-trading')){document.getElementById('courseWorkspace').classList.add('hidden');document.getElementById('courseLibrary').classList.remove('hidden');status.textContent='';throw new Error('Для этого аккаунта пока нет доступа к курсу. Сначала запишись на странице курсов.');}
-await loadAccountCourseProgress();activeCourseStep=KR_COURSE_STEPS.findIndex((_,i)=>!accountCourseProgress[i+'-0']);if(activeCourseStep<0)activeCourseStep=6;courseQuizSubmitted=false;courseQuizAnswers=[];renderAccountCourse();
-}catch(e){document.getElementById('courseStepContent').innerHTML='<div class="course-load-error">'+String(e.message||'Не удалось открыть курс.')+'</div><div class="course-step-actions"><button class="ghost" type="button" onclick="showCourseLibrary()">← Назад к курсам</button></div>';}
+const status=document.getElementById('courseSaveStatus');
+document.getElementById('courseLibrary').classList.add('hidden');
+document.getElementById('courseWorkspace').classList.remove('hidden');
+document.getElementById('courseStepContent').innerHTML='<p>Проверяем доступ к курсу…</p>';
+document.getElementById('courseStepNav').innerHTML='';
+try{
+ const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось проверить доступ.');
+ const course=(data.courses||[]).find(x=>x.courseId===activeCourseId);
+ if(!course)throw new Error('Для этого аккаунта пока нет доступа к курсу. Открой каталог и нажми «Начать обучение».');
+ if(activeCourseId==='crypto-everyday'){
+  if(!window.KR_COURSE_STEPS||!window.KR_COURSE_STEPS.length){
+   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/courses/crypto-everyday/content.js';script.onload=resolve;script.onerror=()=>reject(new Error('Не удалось загрузить учебные материалы курса.'));document.head.appendChild(script);});
+  }
+  document.querySelector('.course-work-hero h2').textContent='Крипта в повседневной жизни: покупки, кошелёк и торговля';
+  document.querySelector('.course-work-hero p').textContent='Практический курс: как оплачивать покупки криптовалютой, пользоваться Antarctic Wallet и изучить возможности Telegram-кошелька Walt.';
+ }else{
+  document.querySelector('.course-work-hero h2').textContent='Вводное обучение';
+  document.querySelector('.course-work-hero p').textContent='Короткий и понятный путь от знакомства с платформой до собственной торговой системы и первых самостоятельных результатов.';
+ }
+ await loadAccountCourseProgress();
+ activeCourseStep=KR_COURSE_STEPS.findIndex((_,i)=>!accountCourseProgress[i+'-0']);
+ if(activeCourseStep<0)activeCourseStep=KR_COURSE_STEPS.length;
+ courseQuizSubmitted=false;courseQuizAnswers=[];courseQuizScore=0;
+ renderAccountCourse();
+}catch(error){
+ document.getElementById('courseStepContent').innerHTML='<div class="course-load-error">'+String(error.message||'Не удалось открыть курс.')+'</div><div class="course-step-actions"><button class="ghost" type="button" onclick="showCourseLibrary()">← Назад к курсам</button></div>';
+}
 }
 function mountCourseFixedChrome(){
  if(!document.body.classList.contains('course-focus'))return;
@@ -465,9 +490,7 @@ function mountCourseFixedChrome(){
   if(account.parentElement!==head)head.appendChild(account);
  }
 }
-function openCabinetCourse(){
-  location.href='/cabinet/?course=intro-trading';
-}
+function openCabinetCourse(courseId='intro-trading'){ location.href='/cabinet/?course='+encodeURIComponent(courseId); }
 const ADMIN_STATUSES=['Новичок','Ученик','Мастер','Трейдер','Аналитик'];
 const ADMIN_ACHIEVEMENTS=[['first-step','Первый шаг','Завершил первый урок вводного обучения'],['intro-graduate','Основы освоены','Успешно завершил вводное обучение'],['market-observer','Наблюдатель рынка','Умеет замечать рыночные движения и контекст'],['risk-guardian','Хранитель риска','Демонстрирует дисциплину управления риском'],['strategy-builder','Архитектор стратегии','Сформировал собственный торговый план'],['terminal-explorer','Исследователь MT5','Освоил базовые инструменты MetaTrader 5'],['indicator-reader','Читатель индикаторов','Разбирается в назначении технических индикаторов'],['active-member','Активный участник','Активно участвует в экосистеме KRIPTOVIK']];
 
@@ -688,7 +711,7 @@ async function send(){
 
 
 async function logout(){try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'})}finally{location.href='/login/'}}document.getElementById('logoutMenu').onclick=logout;document.getElementById('logout2').onclick=logout;
-(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const u=data.user||data;isAdmin=u.role==='admin'&&String(u.login||'').toLowerCase()==='nikosip2000';isManager=u.accountType==='manager'&&!isAdmin;const adminNav=document.getElementById('adminNav');if(adminNav)adminNav.classList.toggle('hidden',!isAdmin);const managerNav=document.getElementById('managerNav');if(managerNav)managerNav.classList.toggle('hidden',!isManager);const displayName=u.fullName||u.name||u.display_name||'Пользователь';const login=u.login||u.username||'';document.getElementById('settingLogin').value=login;document.getElementById('settingFullName').value=u.fullName||u.name||'';document.getElementById('settingPhone').value=u.phone||'';document.getElementById('welcomeName').textContent=displayName;document.getElementById('userName').textContent=displayName;document.getElementById('userStatus').textContent=u.status||'Новичок';setAvatar(u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'');const status=u.status||'Новичок';document.getElementById('status').textContent=status;const launchCourse=new URLSearchParams(location.search).get('course');if(launchCourse==='intro-trading'){document.body.classList.add('course-focus');showPage('courses');mountCourseFixedChrome();loadCabinetCourseWorkspace();requestAnimationFrame(mountCourseFixedChrome)}else if(isManager){showPage('manager')}else{const p=location.hash.slice(1);if(labels[p])showPage(p);else showPage('profile')}}catch(e){location.replace('/login/')}})();
+(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const u=data.user||data;isAdmin=u.role==='admin'&&String(u.login||'').toLowerCase()==='nikosip2000';isManager=u.accountType==='manager'&&!isAdmin;const adminNav=document.getElementById('adminNav');if(adminNav)adminNav.classList.toggle('hidden',!isAdmin);const managerNav=document.getElementById('managerNav');if(managerNav)managerNav.classList.toggle('hidden',!isManager);const displayName=u.fullName||u.name||u.display_name||'Пользователь';const login=u.login||u.username||'';document.getElementById('settingLogin').value=login;document.getElementById('settingFullName').value=u.fullName||u.name||'';document.getElementById('settingPhone').value=u.phone||'';document.getElementById('welcomeName').textContent=displayName;document.getElementById('userName').textContent=displayName;document.getElementById('userStatus').textContent=u.status||'Новичок';setAvatar(u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'');const status=u.status||'Новичок';document.getElementById('status').textContent=status;const launchCourse=new URLSearchParams(location.search).get('course');if(['intro-trading','crypto-everyday'].includes(launchCourse)){activeCourseId=launchCourse;document.body.classList.add('course-focus');showPage('courses');mountCourseFixedChrome();loadCabinetCourseWorkspace();requestAnimationFrame(mountCourseFixedChrome)}else if(isManager){showPage('manager')}else{const p=location.hash.slice(1);if(labels[p])showPage(p);else showPage('profile')}}catch(e){location.replace('/login/')}})();
 </script></body></html>
 
 <style id="course-only-header-polish">
