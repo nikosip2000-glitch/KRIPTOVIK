@@ -25,7 +25,7 @@ async function userDetails(env, rows) {
     } catch {}
     users.push({
       id:row.id,login:row.login,name:row.full_name||row.display_name||row.login,fullName:row.full_name||'',phone:row.phone||'',
-      accountType:row.account_type||'client',status:String(row.login||'').toLowerCase()===OWNER?'Колян':(row.status||'Новичок'),achievements:parseAchievements(row.achievements_json),
+      accountType:row.account_type||'client',status:String(row.login||'').toLowerCase()===OWNER?'Колян':(row.account_type==='manager'?'Новичок':(row.status||'Новичок')),achievements:parseAchievements(row.achievements_json),
       managerId:row.manager_id||'',managerName:row.manager_name||'',referralCode:row.referral_code||'',
       createdAt:new Date(Number(row.created_at)*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}),
       courses,progress
@@ -51,7 +51,7 @@ export async function onRequestPost({request,env}) {
     if(String(target.login).toLowerCase()===OWNER)return json({ok:false,error:'Настройки владельца защищены.'},403);
     const accountType=body.accountType==='manager'?'manager':body.accountType==='client'?'client':'';
     if(!accountType)return json({ok:false,error:'Выберите тип аккаунта.'},400);
-    const status=accountType==='manager'?'Менеджер':String(body.status||'Новичок');
+    const status=accountType==='manager'?'Новичок':String(body.status||'Новичок');
     if(accountType==='client'&&!STATUSES.includes(status))return json({ok:false,error:'Недопустимый статус.'},400);
     let managerId=null;
     if(accountType==='client'&&body.managerId){
