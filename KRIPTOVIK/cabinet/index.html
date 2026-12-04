@@ -265,6 +265,34 @@ body.course-focus .course-answer-note{font-size:12px!important;color:#b8b5bf!imp
  body.course-focus .course-step-actions{flex-direction:column!important;align-items:stretch!important}
  body.course-focus .course-step-actions button{width:100%!important}
 }
+
+/* Stable course header: one layout row, no floating title or drifting account badge. */
+body.course-focus #courseTopbar{position:sticky!important;top:0!important;z-index:10030!important;display:flex!important;align-items:center!important;gap:18px!important;min-height:104px!important;padding:10px clamp(18px,4vw,64px)!important;margin:0 calc(-1 * clamp(18px,4vw,64px)) 20px!important;background:linear-gradient(180deg,rgba(8,8,11,.98),rgba(8,8,11,.90))!important;border-bottom:1px solid rgba(245,176,39,.18)!important;backdrop-filter:blur(16px)!important}
+body.course-focus #coursePageHeading{position:static!important;flex:1 1 auto!important;top:auto!important;left:auto!important;z-index:auto!important;margin:0!important;white-space:nowrap!important;transform:none!important;animation:none!important;font-size:clamp(17px,2vw,22px)!important;letter-spacing:2px!important;line-height:1.2!important}
+body.course-focus #courseTopbar .topright{position:static!important;inset:auto!important;flex:0 0 auto!important;order:2!important;display:flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;transform:none!important;margin:0!important;padding:6px 10px 6px 14px!important}
+body.course-focus #courseTopbar .topright .avatar{display:grid!important;width:84px!important;height:84px!important;min-width:84px!important;min-height:84px!important;visibility:visible!important;opacity:1!important}
+body.course-focus #courseTopbar .course-back-button{order:3!important;flex:0 0 auto!important;min-height:42px!important;padding:10px 14px!important;border-color:#72521f!important;color:#ffe7a0!important;white-space:nowrap!important}
+body.course-focus .course-work-layout{margin-top:12px!important}
+@media(max-width:700px){
+ body.course-focus #courseTopbar{min-height:76px!important;gap:8px!important;padding:8px 10px!important;margin:0 -10px 12px!important}
+ body.course-focus #coursePageHeading{font-size:13px!important;letter-spacing:1px!important;white-space:normal!important}
+ body.course-focus #courseTopbar .topright{padding:3px!important;gap:0!important}
+ body.course-focus #courseTopbar .topright .user-meta{display:flex!important}
+ body.course-focus #courseTopbar .topright .user-name{max-width:92px!important;font-size:11px!important}
+ body.course-focus #courseTopbar .topright .user-status{font-size:9px!important}
+ body.course-focus #courseTopbar .topright .avatar{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
+ body.course-focus #courseTopbar .course-back-button{font-size:10px!important;padding:8px 9px!important;min-height:36px!important}
+}
+@media(max-width:430px){
+ body.course-focus #courseTopbar{flex-wrap:wrap!important;min-height:0!important}
+ body.course-focus #coursePageHeading{flex:1 1 45%!important}
+ body.course-focus #courseTopbar .topright{margin-left:auto!important}
+ body.course-focus #courseTopbar .course-back-button{order:4!important;margin-left:auto!important}
+}
+body.course-focus .cv-patterns svg{max-height:none!important}
+body.course-focus .cv-patterns .cv-draw{stroke-dasharray:1200!important;stroke-dashoffset:1200!important;animation:coursePatternDraw 3.8s ease-out forwards!important}
+body.course-focus .cv-patterns .cv-draw:nth-of-type(2){animation-delay:.35s!important}
+@keyframes coursePatternDraw{to{stroke-dashoffset:0}}
 </style></head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
@@ -331,7 +359,23 @@ const COURSE_EXTRA_DETAILS=[["Как устроена рабочая облас�
 const COURSE_VISUALS=[
 '<figure class="course-visual"><svg viewBox="0 0 640 210" role="img" aria-label="Схема MetaTrader 5"><rect x="8" y="8" width="624" height="194" rx="12" class="cv-panel"/><rect x="18" y="40" width="130" height="145" rx="5" class="cv-panel"/><text x="28" y="61" class="cv-label">Обзор рынка</text><text x="28" y="91" class="cv-label">EURUSD</text><text x="28" y="121" class="cv-label">BTCUSD</text><text x="28" y="151" class="cv-label">XAUUSD</text><rect x="160" y="40" width="462" height="145" rx="5" fill="#0b0b10" stroke="#393943"/><path d="M170 75H612M170 110H612M170 145H612" class="cv-grid"/><path d="M180 145L220 120L260 132L300 90L340 110L380 76L420 92L460 62L500 78L540 50L600 62" class="cv-gold cv-draw"/><rect x="160" y="190" width="462" height="9" rx="3" fill="#393943"/></svg><figcaption>Список символов слева, график выбранного инструмента справа. В нижней панели терминала обычно находятся сделки, история и данные счёта.</figcaption></figure>',
 '<figure class="course-visual"><svg viewBox="0 0 640 210" role="img" aria-label="Спрос и предложение формируют цену"><rect x="12" y="12" width="250" height="186" rx="10" class="cv-panel"/><text x="28" y="38" class="cv-label">Покупатели</text><rect x="28" y="48" width="210" height="48" rx="8" fill="#153329" stroke="#57d69a"/><text x="40" y="77" fill="#8ce5b9" font-size="13">Покупают актив</text><text x="28" y="123" class="cv-label">Продавцы</text><rect x="28" y="133" width="210" height="48" rx="8" fill="#351b1b" stroke="#ff7777"/><text x="40" y="162" fill="#ffaaaa" font-size="13">Продают актив</text><rect x="278" y="12" width="350" height="186" rx="10" class="cv-panel"/><path d="M310 170V45M310 170H608" class="cv-grid"/><path d="M325 150L360 140L395 145L430 110L465 115L500 80L535 86L590 50" class="cv-green cv-draw"/><text x="315" y="34" class="cv-label">Цена</text><text x="570" y="190" class="cv-label">Время</text></svg><figcaption>Покупатели создают спрос, продавцы — предложение. Если одна сторона становится активнее, цена может двигаться в её сторону. Это не гарантия и не единственная причина движения.</figcaption></figure>',
-'<figure class="course-visual cv-patterns"><svg viewBox="0 0 640 240" role="img" aria-label="Корректные схемы двойной вершины, восходящего треугольника и бычьего флага"><rect x="8" y="8" width="198" height="224" rx="10" class="cv-panel"/><rect x="221" y="8" width="198" height="224" rx="10" class="cv-panel"/><rect x="434" y="8" width="198" height="224" rx="10" class="cv-panel"/><path d="M24 178L48 130L72 68L96 112L120 68L144 130L180 178" class="cv-gold cv-draw"/><path d="M82 68H128M24 178H180" stroke="#f5b027" stroke-dasharray="5 5" fill="none"/><text x="105" y="211" text-anchor="middle" class="cv-label">Двойная вершина</text><path d="M238 180L264 135L290 160L316 110L342 136L368 82L402 106" class="cv-gold cv-draw"/><path d="M238 180L402 180M238 82L402 82" stroke="#57d69a" stroke-dasharray="5 5" fill="none"/><text x="320" y="211" text-anchor="middle" class="cv-label">Восходящий треугольник</text><path d="M450 178L474 58L500 86L520 105L544 97L568 116L610 54" class="cv-green cv-draw"/><path d="M494 82L586 112M500 101L592 131" class="cv-gold" stroke-dasharray="5 5"/><text x="533" y="211" text-anchor="middle" class="cv-label">Бычий флаг</text><circle cx="120" cy="68" r="5" fill="#ffe066" class="cv-pulse"/><circle cx="368" cy="82" r="5" fill="#ffe066" class="cv-pulse"/><circle cx="610" cy="54" r="5" fill="#ffe066" class="cv-pulse"/></svg><figcaption>Двойная вершина: два сопоставимых максимума и линия шеи. Восходящий треугольник: горизонтальное сопротивление и повышающиеся минимумы. Бычий флаг: импульс вверх, короткая консолидация и возможное продолжение. Схемы условные: дождись пробоя и подтверждения, паттерн не гарантирует движение.</figcaption></figure>',,
+'<figure class="course-visual cv-patterns"><svg viewBox="0 0 900 300" role="img" aria-label="Три графических паттерна: двойная вершина с пробоем шеи вниз, восходящий треугольник с пробоем вверх и бычий флаг с продолжением роста">
+<rect x="8" y="8" width="284" height="284" rx="14" class="cv-panel"/><rect x="308" y="8" width="284" height="284" rx="14" class="cv-panel"/><rect x="608" y="8" width="284" height="284" rx="14" class="cv-panel"/>
+<text x="150" y="35" text-anchor="middle" class="cv-label">ДВОЙНАЯ ВЕРШИНА</text>
+<path d="M28 224H270" class="cv-grid"/><path d="M28 88H270" stroke="#ff7777" stroke-dasharray="6 5" fill="none"/><path d="M28 178H270" stroke="#f5b027" stroke-dasharray="6 5" fill="none"/>
+<path d="M28 224L65 190L91 88L119 178L151 94L178 184L207 214L231 248L270 266" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="cv-draw"/>
+<text x="150" y="168" text-anchor="middle" fill="#f5b027" font-size="11">ШЕЯ</text><text x="150" y="278" text-anchor="middle" fill="#ff9999" font-size="11">Пробой вниз = подтверждение</text>
+<text x="450" y="35" text-anchor="middle" class="cv-label">ВОСХОДЯЩИЙ ТРЕУГОЛЬНИК</text>
+<path d="M328 88H570" stroke="#ff7777" stroke-width="2" stroke-dasharray="6 5" fill="none"/><path d="M328 226L570 88" stroke="#57d69a" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<path d="M328 226L354 88L384 190L414 88L444 153L474 88L504 123L532 88L550 72L570 48" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="cv-draw"/>
+<text x="450" y="278" text-anchor="middle" fill="#8ce5b9" font-size="11">Растущие минимумы + пробой вверх</text>
+<text x="750" y="35" text-anchor="middle" class="cv-label">БЫЧИЙ ФЛАГ</text>
+<path d="M628 230L674 72" fill="none" stroke="#57d69a" stroke-width="5" stroke-linecap="round" class="cv-draw"/>
+<path d="M674 72L700 95L730 112L760 104L790 127" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="cv-draw"/>
+<path d="M674 72L792 116M674 100L792 144" stroke="#f5b027" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<path d="M790 127L818 75L850 44L878 18" fill="none" stroke="#57d69a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="cv-draw"/>
+<text x="750" y="278" text-anchor="middle" fill="#8ce5b9" font-size="11">Импульс → откатный канал → пробой</text>
+</svg><figcaption>Двойная вершина — два близких максимума, минимум между ними и подтверждающее закрытие ниже шеи. Восходящий треугольник — горизонтальное сопротивление и повышающиеся минимумы; направление подтверждает только пробой. Бычий флаг — резкий импульс вверх, короткий нисходящий параллельный канал и возможное продолжение после пробоя вверх. Паттерны не гарантируют движение.</figcaption></figure>',,
 '<figure class="course-visual"><svg viewBox="0 0 640 220" role="img" aria-label="Схемы трёх графических паттернов"><rect x="8" y="8" width="198" height="204" rx="10" class="cv-panel"/><rect x="221" y="8" width="198" height="204" rx="10" class="cv-panel"/><rect x="434" y="8" width="198" height="204" rx="10" class="cv-panel"/><path d="M24 160L48 120L72 55L96 115L120 55L144 120L180 180" class="cv-gold cv-draw"/><path d="M24 120H190" stroke="#f5b027" stroke-dasharray="4 4"/><text x="105" y="199" text-anchor="middle" class="cv-label">Двойная вершина</text><path d="M238 55L402 165M238 165L402 55" class="cv-gold"/><text x="320" y="199" text-anchor="middle" class="cv-label">Треугольник</text><path d="M450 165L478 45L505 75L530 92L555 85L580 104L615 48" class="cv-green cv-draw"/><path d="M505 75L590 105M505 92L590 122" class="cv-gold"/><text x="533" y="199" text-anchor="middle" class="cv-label">Флаг</text></svg><figcaption>Двойная вершина — два пика и линия шеи; треугольник — сужение диапазона; флаг — короткая консолидация после импульса. Ждём подтверждения: паттерн не гарантирует движение.</figcaption></figure>',
 '<figure class="course-visual"><svg viewBox="0 0 640 240" role="img" aria-label="Скользящая средняя сглаживает цену, RSI показывает силу движения"><rect x="35" y="20" width="570" height="105" rx="8" class="cv-panel"/><path d="M48 50H590M48 85H590" class="cv-grid"/><path d="M50 110L90 88L130 102L170 62L210 80L250 52L290 76L330 40L370 65L410 32L450 60L490 26L530 52L590 38" class="cv-green cv-draw"/><path d="M50 105C130 99 170 88 230 82S340 70 400 61S510 45 590 42" class="cv-gold cv-draw"/><text x="44" y="15" class="cv-label">Цена — зелёная • MA — золотая средняя</text><rect x="35" y="145" width="570" height="78" rx="8" class="cv-panel"/><path d="M48 166H590M48 202H590" stroke="#777" stroke-dasharray="4 4"/><path d="M50 184L90 176L130 194L170 165L210 180L250 172L290 198L330 181L370 160L410 174L450 190L490 170L590 179" class="cv-gold cv-draw"/><text x="44" y="140" class="cv-label">RSI • шкала 0–100</text><text x="555" y="164" class="cv-label">70</text><text x="555" y="219" class="cv-label">30</text></svg><figcaption>MA усредняет прошлые цены и запаздывает. RSI оценивает силу недавнего движения. Уровни 70/30 — ориентиры, а не готовые сигналы купить или продать.</figcaption></figure>',
 '<figure class="course-visual"><svg viewBox="0 0 640 210" role="img" aria-label="Четыре этапа торгового плана"><path d="M80 82H560" class="cv-gold cv-draw"/><g class="cv-step"><rect x="8" y="35" width="145" height="94" rx="10" class="cv-panel"/><circle cx="80" cy="65" r="16" fill="#f5b027"/><text x="80" y="70" text-anchor="middle" fill="#17120a">1</text><text x="80" y="107" text-anchor="middle" class="cv-label">Сценарий</text></g><g class="cv-step"><rect x="170" y="35" width="145" height="94" rx="10" class="cv-panel"/><circle cx="242" cy="65" r="16" fill="#f5b027"/><text x="242" y="70" text-anchor="middle" fill="#17120a">2</text><text x="242" y="107" text-anchor="middle" class="cv-label">Вход + Stop Loss</text></g><g class="cv-step"><rect x="332" y="35" width="145" height="94" rx="10" class="cv-panel"/><circle cx="404" cy="65" r="16" fill="#f5b027"/><text x="404" y="70" text-anchor="middle" fill="#17120a">3</text><text x="404" y="107" text-anchor="middle" class="cv-label">Размер риска</text></g><g class="cv-step"><rect x="494" y="35" width="138" height="94" rx="10" class="cv-panel"/><circle cx="563" cy="65" r="16" fill="#57d69a"/><text x="563" y="70" text-anchor="middle" fill="#07150f">4</text><text x="563" y="107" text-anchor="middle" class="cv-label">Дневник</text></g><text x="320" y="164" text-anchor="middle" class="cv-label">После сделки: результат и разбор</text></svg><figcaption>До входа задай сценарий, точку отмены идеи, денежный риск и выход. После сделки запиши результат и проверь, соблюдал ли правила.</figcaption></figure>'
@@ -404,14 +448,23 @@ await loadAccountCourseProgress();activeCourseStep=KR_COURSE_STEPS.findIndex((_,
 }
 function mountCourseFixedChrome(){
  if(!document.body.classList.contains('course-focus'))return;
- const avatar=document.querySelector('.topright');
+ const workspace=document.getElementById('courseWorkspace');
+ const accountBadge=document.querySelector('.topright');
  const banner=document.querySelector('.course-work-hero');
- const back=document.querySelector('.course-return-link');
  if(banner)banner.style.display='none';
- if(back)back.remove();
- if(avatar){avatar.removeAttribute('id');avatar.classList.remove('course-fixed-chrome');}
- let heading=document.getElementById('coursePageHeading');
- if(!heading){heading=document.createElement('div');heading.id='coursePageHeading';heading.textContent='ВВОДНОЕ ОБУЧЕНИЕ';document.body.appendChild(heading);}
+ let topbar=document.getElementById('courseTopbar');
+ if(!topbar){
+  topbar=document.createElement('div');topbar.id='courseTopbar';topbar.className='course-topbar';
+  const heading=document.createElement('div');heading.id='coursePageHeading';heading.textContent='ВВОДНОЕ ОБУЧЕНИЕ';
+  const back=document.createElement('button');back.type='button';back.className='ghost course-back-button';back.textContent='← Назад к курсам';back.addEventListener('click',()=>{location.href='/cabinet/#courses';});
+  topbar.append(heading,back);workspace.insertBefore(topbar,workspace.firstChild);
+ }
+ if(accountBadge&&accountBadge.parentElement!==topbar){
+  const placeholder=document.getElementById('courseAccountBadgePlaceholder');
+  if(!placeholder){const p=document.createElement('span');p.id='courseAccountBadgePlaceholder';p.hidden=true;accountBadge.parentElement.insertBefore(p,accountBadge);}
+  topbar.appendChild(accountBadge);
+  accountBadge.removeAttribute('id');
+ }
 }
 function openCabinetCourse(){
   location.href='/cabinet/?course=intro-trading';
