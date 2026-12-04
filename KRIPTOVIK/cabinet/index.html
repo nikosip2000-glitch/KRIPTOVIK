@@ -676,7 +676,7 @@ async function loadMyCourses(){
   const progressByCourse={};
   await Promise.all(courses.map(async course=>{try{const pr=await fetch('/api/courses/progress?courseId='+encodeURIComponent(course.courseId),{credentials:'same-origin',cache:'no-store'});if(pr.ok){const pd=await pr.json();progressByCourse[course.courseId]=pd.progress||{};}}catch(e){progressByCourse[course.courseId]={};}}));
   root.innerHTML='<div class="course-access-list">'+courses.map(course=>{
-   const progress=progressByCourse[course.courseId]||{},total=7,done=Object.keys(progress).filter(k=>/^\\d+-0$/.test(k)&&progress[k]===true).length,percent=Math.min(100,Math.round(done/total*100));
+   const progress=progressByCourse[course.courseId]||{},total=7,done=Object.keys(progress).filter(k=>/^\d+-0$/.test(k)&&progress[k]===true).length,percent=Math.min(100,Math.round(done/total*100));
    const isIntro=course.courseId==='intro-trading',isCrypto=course.courseId==='crypto-everyday';
    const description=isIntro?'6 простых уроков + итоговый тест: от MetaTrader 5 до собственной стратегии и практики.':isCrypto?'6 уроков + итоговый тест: покупки криптовалютой, Antarctic Wallet, Walt и основы безопасности.':'Твои учебные материалы и программа курса.';
    const title=String(course.title||'Учебный курс');
