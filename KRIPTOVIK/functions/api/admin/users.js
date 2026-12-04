@@ -24,6 +24,7 @@ async function userDetails(env, rows) {
     try {
       const ca=await env.DB.prepare('SELECT course_id,course_title,access_type,created_at FROM kv_course_access WHERE user_id=? ORDER BY created_at DESC').bind(row.id).all();
       availableAccess=(ca.results||[]).map(x=>({itemType:'course',itemId:x.course_id,title:x.course_title,source:x.course_id==='intro-trading'?'Вводное обучение':(x.access_type==='manual'?'Выдано владельцем':'Доступ к курсу'),grantedAt:x.created_at}));
+      if(!availableAccess.some(x=>x.itemId==='intro-trading'))availableAccess.unshift({itemType:'course',itemId:'intro-trading',title:'Основы трейдинга с MetaTrader 5',source:'Бесплатное вводное обучение'});
     } catch {}
     for(const grant of access.filter(x=>x.status==='active')){
       const key=grant.itemType+':'+grant.itemId;
