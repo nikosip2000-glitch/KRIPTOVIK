@@ -650,7 +650,7 @@ function renderMyAccess(){
  const countIds={robot:'purchaseCountRobot',indicator:'purchaseCountIndicator',tariff:'purchaseCountTariff'};
  Object.keys(countIds).forEach(type=>{const el=document.getElementById(countIds[type]);if(el)el.textContent=String(myPurchaseItems.filter(x=>x.itemType===type).length);});
  if(!items.length){root.innerHTML='<div class="panel empty purchase-empty"><div class="big">'+icons[myPurchaseType]+'</div><h3>Пока нет доступных '+labels[myPurchaseType]+'</h3><p>После покупки или выдачи доступа соответствующие продукты появятся в этой вкладке.</p><a href="/shop/" class="goldbtn" style="display:inline-block;text-decoration:none">Перейти в магазин</a></div>';return;}
- root.innerHTML=items.map(x=>'<article class="card"><div class="symbol">'+icons[myPurchaseType]+'</div><div class="k">'+escapeAdminText(accessTypeLabel(x.itemType))+'</div><strong>'+escapeAdminText(x.title)+'</strong><p class="muted">Доступ активен и привязан к аккаунту.</p></article>').join('');
+ root.innerHTML=items.map(x=>{const canDownload=x.itemType==='indicator'&&x.itemId==='indicator-momentum-master';return '<article class="card"><div class="symbol">'+icons[myPurchaseType]+'</div><div class="k">'+escapeAdminText(accessTypeLabel(x.itemType))+'</div><strong>'+escapeAdminText(x.title)+'</strong><p class="muted">Доступ активен и привязан к аккаунту.</p>'+(canDownload?'<a class="goldbtn" href="/api/indicators/momentum-master" style="display:inline-block;text-decoration:none;margin-top:12px">⬇ Скачать индикатор</a>':'')+'</article>';}).join('');
 }
 function renderPurchaseHistory(items){
  const root=document.getElementById('purchaseHistoryList');if(!root)return;
