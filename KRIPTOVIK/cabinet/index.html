@@ -365,7 +365,7 @@ body.course-focus .course-work-layout{margin:0 auto!important;max-width:1320px!i
 <div id="adminUsersStats" class="admin-stats"></div>
 <div class="crm-toolbar"><input id="crmSearch" class="crm-input" placeholder="Поиск по имени, логину или телефону…" oninput="renderAdminCRM()"><select id="crmKind" class="crm-input" onchange="renderAdminCRM()"><option value="all">Все аккаунты</option><option value="client">Только клиенты</option><option value="manager">Только KRменеджеры</option></select><select id="crmStatus" class="crm-input" onchange="renderAdminCRM()"><option value="all">Любой статус</option><option>Новичок</option><option>Ученик</option><option>Мастер</option><option>Трейдер</option><option>Аналитик</option></select><select id="crmAssigned" class="crm-input" onchange="renderAdminCRM()"><option value="all">Любой менеджер</option><option value="none">Без менеджера</option></select></div>
 <div class="crm-tabs"><button class="active" onclick="setCrmTab('clients',this)">Клиенты</button><button onclick="setCrmTab('managers',this)">KRменеджеры</button><button onclick="setCrmTab('all',this)">Все аккаунты</button></div>
-<div id="adminUsersMessage" class="muted" role="status">Загружаем данные…</div><div id="adminCrmCards" class="crm-cards"></div><div id="adminCrmDetail" class="hidden"></div></div></section>
+<div id="adminUsersMessage" class="muted" role="status">Загружаем данные…</div><div id="adminCrmCards" class="crm-cards"></div><div id="adminCrmDetail" class="hidden"></div><div class="crm-detail-section" style="margin-top:24px"><h3>Отзывы на сайте</h3><p class="muted">Здесь можно удалить любой опубликованный отзыв.</p><div id="adminReviewsList" class="crm-cards"><span class="muted">Загрузка отзывов…</span></div></div></div></section>
 <section id="page-manager" class="hidden"><div class="panel crm-panel"><div class="crm-head"><div><h2>Мои клиенты</h2><p class="muted">Здесь только клиенты, закреплённые за вами.</p></div><button class="goldbtn" onclick="loadManagerClients()">↻ Обновить</button></div><div id="managerReferral" class="manager-referral"></div><div class="crm-toolbar"><input id="managerSearch" class="crm-input" placeholder="Найти клиента…" oninput="renderManagerClients()"><select id="managerStatus" class="crm-input" onchange="renderManagerClients()"><option value="all">Любой статус</option><option>Новичок</option><option>Ученик</option><option>Мастер</option><option>Трейдер</option><option>Аналитик</option></select></div><div id="managerMessage" class="muted"></div><div id="managerClientCards" class="crm-cards"></div><div id="managerClientDetail" class="hidden"></div></div></section>
 
 
@@ -468,6 +468,20 @@ function openCabinetCourse(){
 }
 const ADMIN_STATUSES=['Новичок','Ученик','Мастер','Трейдер','Аналитик'];
 const ADMIN_ACHIEVEMENTS=[['first-step','Первый шаг','Завершил первый урок вводного обучения'],['intro-graduate','Основы освоены','Успешно завершил вводное обучение'],['market-observer','Наблюдатель рынка','Умеет замечать рыночные движения и контекст'],['risk-guardian','Хранитель риска','Демонстрирует дисциплину управления риском'],['strategy-builder','Архитектор стратегии','Сформировал собственный торговый план'],['terminal-explorer','Исследователь MT5','Освоил базовые инструменты MetaTrader 5'],['indicator-reader','Читатель индикаторов','Разбирается в назначении технических индикаторов'],['active-member','Активный участник','Активно участвует в экосистеме KRIPTOVIK']];
+
+async function loadAdminReviews(){
+ const root=document.getElementById('adminReviewsList');if(!root||!isAdmin)return;
+ try{
+  const r=await fetch('/api/reviews',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить отзывы.');
+  if(!d.reviews?.length){root.innerHTML='<div class="crm-empty">Опубликованных отзывов пока нет.</div>';return;}
+  root.innerHTML=d.reviews.map(x=>'<article class="crm-user-card"><div class="crm-user-top"><div><b>'+escapeAdminText(x.author.name)+'</b><small>'+escapeAdminText(new Date(x.createdAt*1000).toLocaleString('ru-RU'))+' · '+(x.type==='video'?'Видео':'Текст')+'</small></div><button type="button" class="crm-delete" onclick="deletePublicReview(\''+escapeAdminText(x.id)+'\')">Удалить отзыв</button></div>'+(x.type==='video'?'<video controls preload="metadata" style="width:100%;max-height:260px;margin-top:12px;border-radius:10px" src="'+escapeAdminText(x.videoUrl)+'"></video>':'<p style="white-space:pre-wrap;margin-top:12px">'+escapeAdminText(x.text)+'</p>')+'</article>').join('');
+ }catch(e){root.innerHTML='<div class="crm-empty">'+escapeAdminText(e.message||'Ошибка загрузки отзывов.')+'</div>';}
+}
+async function deletePublicReview(id){
+ if(!isAdmin||!confirm('Удалить этот отзыв с сайта без возможности восстановления?'))return;
+ try{const r=await fetch('/api/reviews',{method:'DELETE',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось удалить отзыв.');await loadAdminReviews();}catch(e){alert(e.message||'Ошибка удаления отзыва.');}
+}
+
 async function loadAdminUsers(){
  const msg=document.getElementById('adminUsersMessage');if(!msg||!isAdmin)return;msg.textContent='Загружаем CRM…';
  try{const r=await fetch('/api/admin/users',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка загрузки');adminCRMUsers=d.users||[];
@@ -475,7 +489,7 @@ async function loadAdminUsers(){
  const managers=adminCRMUsers.filter(x=>x.accountType==='manager');const clients=adminCRMUsers.filter(x=>x.accountType==='client');
  document.getElementById('adminUsersStats').innerHTML='<div class="admin-stat"><b>'+clients.length+'</b> клиентов</div><div class="admin-stat"><b>'+managers.length+'</b> менеджеров</div><div class="admin-stat"><b>'+clients.filter(x=>x.managerId).length+'</b> закреплено</div><div class="admin-stat"><b>'+clients.filter(x=>(x.courses||[]).some(c=>c.percent===100)).length+'</b> завершили вводный курс</div>';
  const assigned=document.getElementById('crmAssigned');if(assigned)assigned.innerHTML='<option value="all">Любой менеджер</option><option value="none">Без менеджера</option>'+managers.map(m=>'<option value="'+escapeAdminText(m.id)+'">'+escapeAdminText(m.name||m.login)+'</option>').join('');
- msg.textContent='Открой карточку клиента, чтобы посмотреть обучение и отредактировать данные.';renderAdminCRM();
+ msg.textContent='Открой карточку клиента, чтобы посмотреть обучение и отредактировать данные.';renderAdminCRM();loadAdminReviews();
  }catch(e){msg.textContent=e.message||'Не удалось загрузить CRM.';}
 }
 function setCrmTab(tab,btn){crmTab=tab;document.querySelectorAll('.crm-tabs button').forEach(x=>x.classList.toggle('active',x===btn));renderAdminCRM();}
