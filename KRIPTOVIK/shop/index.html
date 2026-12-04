@@ -6,7 +6,7 @@
 <style>
 :root{--bg:#060608;--g1:#ffe066;--g2:#f5b027;--g3:#9e6600;--bdr:#f5b02740}
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 520px at 50% 220px,#f5b0271e,transparent 75%),var(--bg);color:#fff;font-family:system-ui,sans-serif;overflow-x:hidden}
+body.modal-open{overflow:hidden}body{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 520px at 50% 220px,#f5b0271e,transparent 75%),var(--bg);color:#fff;font-family:system-ui,sans-serif;overflow-x:hidden}
 .gold{background:linear-gradient(180deg,var(--g1),var(--g2) 60%,var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;text-transform:uppercase}
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,2.5vw,32px);width:100%;position:relative;z-index:2}
 header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid var(--bdr)}
@@ -67,7 +67,7 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 .b-btns{display:flex;flex-direction:column;gap:8px;width:100%}
 .mod{position:fixed;inset:0;background:#000000d4;backdrop-filter:blur(8px);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:.25s}
 .mod.open{opacity:1;visibility:visible}
-.m-card{width:100%;max-width:860px;max-height:90vh;overflow-y:auto;background:linear-gradient(180deg,#16161f,#0a0a0e);border:1.5px solid var(--g2);border-radius:22px;padding:30px;box-shadow:0 28px 70px #000,0 0 40px #f5b02738;transform:translateY(16px) scale(.96);transition:.28s cubic-bezier(.22,1,.36,1)}
+.m-card{width:100%;max-width:860px;max-height:90vh;overflow:hidden;background:linear-gradient(180deg,#16161f,#0a0a0e);border:1.5px solid var(--g2);border-radius:22px;padding:30px;box-shadow:0 28px 70px #000,0 0 40px #f5b02738;transform:translateY(16px) scale(.96);transition:.28s cubic-bezier(.22,1,.36,1)}
 .mod.open .m-card{transform:none}
 .m-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .m-h h2{font-size:clamp(22px,2.8vw,30px);font-weight:900}
@@ -243,8 +243,9 @@ function setTab(cat){
 }
 function openP(cat,i){
   const x=SHOP[cat][i];
+  document.body.classList.add('modal-open');
   document.getElementById('mBody').innerHTML=`
-    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
+    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">✕</button></div>
     <p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
     <div class="m-grid">
       <div class="m-sec"><h4>Ключевые возможности и логика</h4><ol class="m-ol">${x.l.map(li=>`<li>${li}</li>`).join('')}</ol></div>
@@ -252,7 +253,7 @@ function openP(cat,i){
     </div>
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
-      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button><a href="../login/index.html" class="btn-g" style="padding:12px 26px">${cat==='ind'?'Получить бесплатно →':`Оформить за ${x.p} →`}</a></div>
+      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><a href="../login/index.html" class="btn-g" style="padding:12px 26px">${cat==='ind'?'Получить бесплатно →':`Оформить за ${x.p} →`}</a></div>
     </div>`;
   document.getElementById('mod').classList.add('open');
   wink();
