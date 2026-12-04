@@ -25,13 +25,17 @@ async function syncLearningRewards(env, userId, progress) {
     .bind(status, JSON.stringify(achievements), userId).run();
 }
 
+function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return ['intro-trading', 'crypto-everyday'].includes(id) ? id : null; }
+
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB) return json({ ok: false, error: 'База D1 не подключена.' }, 503);
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
+    const courseId = requestedCourseId(request);
+    if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
     await ensureProgressTable(env);
-    const row = await env.DB.prepare('SELECT progress_json FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(user.id, 'intro-trading').first();
+    const row = await env.DB.prepare('SELECT progress_json FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(user.id, courseId).first();
     let progress = {};
     try { progress = JSON.parse(row?.progress_json || '{}'); } catch {}
     return json({ ok: true, progress });
@@ -46,6 +50,8 @@ export async function onRequestPost({ request, env }) {
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
     const body = await readJson(request);
+    const courseId = ['intro-trading', 'crypto-everyday'].includes(String(body.courseId || 'intro-trading')) ? String(body.courseId || 'intro-trading') : null;
+    if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
     if (!body.progress || typeof body.progress !== 'object' || Array.isArray(body.progress)) return json({ ok: false, error: 'Некорректный прогресс.' }, 400);
     const clean = {};
     for (const [key, value] of Object.entries(body.progress).slice(0, 100)) {
@@ -56,8 +62,8 @@ export async function onRequestPost({ request, env }) {
       INSERT INTO kv_course_progress (user_id, course_id, progress_json, updated_at)
       VALUES (?, ?, ?, ?)
       ON CONFLICT(user_id, course_id) DO UPDATE SET progress_json = excluded.progress_json, updated_at = excluded.updated_at
-    `).bind(user.id, 'intro-trading', JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
-    await syncLearningRewards(env, user.id, clean);
+    `).bind(user.id, courseId, JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
+    if (courseId === 'intro-trading') await syncLearningRewards(env, user.id, clean);
     return json({ ok: true, progress: clean });
   } catch (error) {
     const message = String(error?.message || 'Не удалось сохранить прогресс.');
