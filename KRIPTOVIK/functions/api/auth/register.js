@@ -6,7 +6,7 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request);
     const login = normalizeLogin(body.login);
     const password = String(body.password || '');
-    const name = String(body.name || '').trim().slice(0, 40);
+    const name = String(body.name || '').trim().slice(0, 40);\n    const referralCode = String(body.ref || '').trim().toLowerCase().slice(0, 40);
     if (!validLogin(login)) return json({ ok: false, error: 'Логин должен содержать 3–24 символа: латинские буквы, цифры, точку, дефис или подчёркивание.' }, 400);
     if (password.length < 8 || password.length > 128) return json({ ok: false, error: 'Пароль должен содержать от 8 до 128 символов.' }, 400);
 
