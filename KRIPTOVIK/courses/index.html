@@ -176,7 +176,7 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 <body>
 <header><div class="hdr-bg"></div><div class="nav">
 <div class="brand-box"><a href="../index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
-<ul class="menu"><li><a href="../courses/index.html" class="act">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#all">Все курсы</a><a href="../courses/index.html#tuda">ТУДА-СЮДА</a></div></li>
+<ul class="menu"><li><a href="../courses/index.html" class="act">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#crypto">Крипта</a><a href="../courses/index.html#forex">Форекс</a><a href="../courses/index.html#algo">Алготрейдинг</a><a href="../courses/index.html#psy">Психология</a></div></li>
 <li><a href="../shop/index.html">Магазин <span>▾</span></a><div class="drop"><a href="../shop/index.html#bots">Торговые боты</a><a href="../shop/index.html#ind">Индикаторы</a><a href="../shop/index.html#tariffs">Тарифы</a></div></li>
 <li><a href="../mentors/index.html">Наставники <span>▾</span></a><div class="drop"><a href="../mentors/index.html?mentor=kr">KRIPTOVIK</a><a href="../mentors/index.html?mentor=baz">Александр Базылев</a><a href="../mentors/index.html?mentor=gaz">Марат Газизов</a></div></li>
 <li><a href="../index.html#onfin">OnFin <span>▾</span></a><div class="drop"><a href="https://secure.onfin.group/auth/signin" target="_blank" rel="noopener noreferrer">Вход</a><a href="https://secure.onfin.group/trading?referral=KRIPTOVIK&amp;lang=ru" target="_blank" rel="noopener noreferrer">Регистрация</a></div></li></ul>
@@ -187,10 +187,10 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 <section class="stage">
   <div class="wrap">
     <div class="c-tabs">
-      <button class="c-tab act" id="tab-crypto" onclick="setCat('crypto')"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7931A"/><text x="12" y="16.5" text-anchor="middle" fill="#FFF" font-weight="900" font-size="13">₿</text></svg> Криптовалюты</button>
-      <button class="c-tab" id="tab-forex" onclick="setCat('forex')">💱 Форекс и Золото</button>
-      <button class="c-tab" id="tab-algo" onclick="setCat('algo')">🤖 Алготрейдинг MT5</button>
-      <button class="c-tab" id="tab-psy" onclick="setCat('psy')">📚 Психология трейдинга</button>
+      <button class="c-tab act" id="tab-crypto" onclick="setCat('crypto')"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7931A"/><text x="12" y="16.5" text-anchor="middle" fill="#FFF" font-weight="900" font-size="13">₿</text></svg> Крипта</button>
+      <button class="c-tab" id="tab-forex" onclick="setCat('forex')">💱 Форекс</button>
+      <button class="c-tab" id="tab-algo" onclick="setCat('algo')">🤖 Алготрейдинг</button>
+      <button class="c-tab" id="tab-psy" onclick="setCat('psy')">📚 Психология</button>
     </div>
     <div class="shelf" id="shelf"></div>
   </div>
@@ -213,8 +213,8 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 const INTRO={courseId:'intro-trading',tag:'Старт с нуля',cls:'grn',p:'Бесплатно',ps:'Доступ после регистрации',t:'ВВОДНОЕ ОБУЧЕНИЕ',s:'Знакомство с основами финансовых рынков, торговой платформой MetaTrader 5 и первыми принципами анализа и управления риском.',g:'🎓 Бесплатный старт в KRIPTOVIK',l:['Знакомство с торговой платформой MetaTrader 5','Почему цена растёт и падает','Технический, свечной и фундаментальный анализ','Знакомство с паттернами','Стратегия и индикаторы','Практика и дисциплина']};
 const CRYPTO_EVERYDAY={courseId:'crypto-everyday',tag:'Бесплатный курс',cls:'grn',p:'Бесплатно',ps:'Доступ после регистрации',t:'КРИПТА В ПОВСЕДНЕВНОЙ ЖИЗНИ',s:'Научись правильно зарегистрироваться и пройти верификацию в Antarctic Wallet, а затем оплачивать покупки криптовалютой по поддерживаемому QR-сценарию через СБП.',g:'📲 Antarctic Wallet · 6 уроков и итоговый тест',l:['Как устроена оплата криптовалютой','Регистрация в Antarctic Wallet','Верификация: документы и безопасность','Оплата покупок по QR-коду через СБП','Где можно платить: магазины и онлайн','Комиссии, безопасность и решение проблем']};
 const DB={
-  crypto:[INTRO,CRYPTO_EVERYDAY],
-  forex:[],
+  crypto:[CRYPTO_EVERYDAY],
+  forex:[INTRO],
   algo:[],
   psy:[]
 };
@@ -265,7 +265,7 @@ function setCat(cat){
         <h2>${x.t}</h2>
         <p>${x.s}</p>
         <div class="gift">${x.g}</div>
-        <ul class="course-card-lessons">${x.l.map(lesson=>'<li>'+lesson+'</li>').join('')}</ul>
+        
       </div>
       <div class="b-side">
         <div class="price">${x.p}<span>${x.ps}</span></div>
@@ -293,6 +293,7 @@ function renderLearningChoice(){
   document.getElementById('mBody').innerHTML=`
     <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag ${x.cls}">${x.tag}</span></div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open')">✕</button></div>
     <p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
+    <div class="m-sec" style="margin:16px 0"><h4>Программа курса</h4><ul class="course-card-lessons" style="margin-top:10px">${x.l.map(lesson=>"<li>"+lesson+"</li>").join("")}</ul></div>
     <div class="m-sec" style="margin:16px 0">
       <h4>Как хочешь обучаться?</h4>
       <div class="m-grid" style="margin:0">
@@ -439,7 +440,6 @@ async function send(){const input=document.getElementById('ci'),body=document.ge
 // Deep links из выпадающего меню: якорь выбирает корректную вкладку каталога.
 function categoryFromHash(){
   const hash=(location.hash||'').replace(/^#/,'').toLowerCase();
-  if(hash==='tuda') return 'forex';
   if(hash==='all'||!hash) return 'crypto';
   return ['crypto','forex','algo','psy'].includes(hash) ? hash : 'crypto';
 }
