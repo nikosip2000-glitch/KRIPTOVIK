@@ -209,11 +209,11 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
 });
 async function finishAuthNavigation(){
   const pendingCourse=new URLSearchParams(location.search).get('course');
-  if(pendingCourse==='intro-trading'){
+  if(['intro-trading','crypto-everyday'].includes(pendingCourse)){
     const response=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:pendingCourse})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось оформить доступ к курсу.');
-    location.href='/cabinet/#courses';
+    location.href=pendingCourse==='crypto-everyday'?'/cabinet/?course=crypto-everyday':'/cabinet/#courses';
     return;
   }
   location.href='/cabinet/';
