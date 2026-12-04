@@ -4,7 +4,7 @@ const OWNER='nikosip2000';
 
 async function ensureTable(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_reviews (
-  id TEXT PRIMARY KEY,user_id TEXT NOT NULL,review_type TEXT NOT NULL CHECK(review_type IN ('text','video')),
+  id TEXT PRIMARY KEY,user_id TEXT NOT NULL,review_type TEXT NOT NULL CHECK(review_type='text'),
   content TEXT,media_key TEXT,media_type TEXT,created_at INTEGER NOT NULL,
   FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
  )`).run();
@@ -13,15 +13,14 @@ function author(row){return {id:row.user_id,name:row.full_name||row.display_name
 function item(row){return {id:row.id,type:row.review_type,text:row.content||'',videoUrl:row.media_key?'/api/reviews/media?id='+encodeURIComponent(row.id):'',author:author(row),createdAt:row.created_at};}
 async function list(env){
  const r=await env.DB.prepare(`SELECT r.id,r.user_id,r.review_type,r.content,r.media_key,r.media_type,r.created_at,u.login,u.display_name,u.full_name,u.avatar_data
- FROM kv_reviews r JOIN kv_users u ON u.id=r.user_id ORDER BY r.created_at DESC LIMIT 200`).all();
+ FROM kv_reviews r JOIN kv_users u ON u.id=r.user_id WHERE r.review_type='text' ORDER BY r.created_at DESC LIMIT 200`).all();
  return (r.results||[]).map(item);
 }
 export async function onRequestGet({env}){
- try{if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);await ensureTable(env);return json({ok:true,reviews:await list(env),videoEnabled:!!env.REVIEWS_MEDIA});}
+ try{if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);await ensureTable(env);return json({ok:true,reviews:await list(env)});}
  catch(e){return json({ok:false,error:String(e?.message||'Не удалось загрузить отзывы.')},500);}
 }
 export async function onRequestPost({request,env}){
- let key=null;
  try{
   if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
   const user=await currentUser(request,env);if(!user)return json({ok:false,error:'Войдите в аккаунт, чтобы оставить отзыв.'},401);
@@ -33,7 +32,7 @@ export async function onRequestPost({request,env}){
   const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
   await env.DB.prepare("INSERT INTO kv_reviews(id,user_id,review_type,content,media_key,media_type,created_at) VALUES(?,?,'text',?,NULL,NULL,?)").bind(id,user.id,text,now).run();
   return json({ok:true,review:(await list(env)).find(x=>x.id===id)});
- }catch(e){if(key&&env.REVIEWS_MEDIA)try{await env.REVIEWS_MEDIA.delete(key)}catch{}return json({ok:false,error:String(e?.message||'Не удалось сохранить отзыв.')},500);}
+ }catch(e){return json({ok:false,error:String(e?.message||'Не удалось сохранить отзыв.')},500);}
 }
 export async function onRequestDelete({request,env}){
  try{
