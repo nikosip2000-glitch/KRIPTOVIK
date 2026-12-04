@@ -1,22 +1,3 @@
 /* Стили и анимации учебных схем вводного курса */
 
 .course-visual{margin:18px 0 22px;padding:12px;border:1px solid #f5b02744;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#f5b02716,transparent 70%),#0a0a0e;overflow:hidden}.course-visual svg{display:block;width:100%;height:auto;max-height:230px}.course-visual figcaption{text-align:center;color:#92929d;font-size:11px;margin-top:8px}.cv-panel{fill:#15151b;stroke:#393943}.cv-grid{stroke:#34343d;stroke-width:1}.cv-gold{fill:none;stroke:#f5b027;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.cv-green{fill:none;stroke:#57d69a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.cv-red{fill:none;stroke:#ff7777;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.cv-label{fill:#b9b9c1;font:12px system-ui}.cv-pulse{animation:cvPulse 2s ease-in-out infinite}.cv-draw{stroke-dasharray:900;stroke-dashoffset:900;animation:cvDraw 3.2s ease-out forwards}@keyframes cvDraw{to{stroke-dashoffset:0}}.cv-move{stroke-dasharray:8 8;animation:cvMove 3s linear infinite}.cv-candle{transform-box:fill-box;transform-origin:center bottom;animation:cvCandle 2s ease-in-out infinite alternate}.cv-float{animation:cvFloat 2.5s ease-in-out infinite}.cv-step{animation:cvFloat 2.5s ease-in-out infinite}.cv-step:nth-child(2){animation-delay:.3s}.cv-step:nth-child(3){animation-delay:.6s}.cv-step:nth-child(4){animation-delay:.9s}@keyframes cvPulse{50%{opacity:.3}}@keyframes cvMove{to{stroke-dashoffset:-32}}@keyframes cvCandle{to{transform:scaleY(.7);opacity:.7}}@keyframes cvFloat{50%{transform:translateY(-5px)}}.course-quiz-intro,.course-quiz-result{padding:15px;border:1px solid #f5b02744;border-radius:13px;background:#f5b0270b;line-height:1.6}.course-question{margin:14px 0;padding:15px;border:1px solid #303039;border-radius:13px;background:#101015}.course-question h3{margin:0 0 12px;font-size:15px;line-height:1.5}.course-answer{display:flex;gap:10px;padding:10px;margin:7px 0;border:1px solid #303039;border-radius:10px;background:#15151b;color:#ddd;cursor:pointer;line-height:1.4}.course-answer:has(input:checked){border-color:#f5b027;background:#f5b02712}.course-answer input{accent-color:#f5b027;margin-top:3px}.course-answer-note{font-size:12px;color:#a9a7b0;margin:7px 0 0 27px;line-height:1.5}.course-answer.correct{border-color:#57d69a;background:#57d69a12}.course-answer.wrong{border-color:#ff7777;background:#ff777712}.course-quiz-result.pass{border-color:#57d69a;background:#57d69a0c}.course-quiz-result.fail{border-color:#ff7777;background:#ff77770c}.course-quiz-result b{font-size:18px}@media(prefers-reduced-motion:reduce){.course-visual *{animation:none!important}}@media(max-width:520px){.course-visual{padding:7px}.course-question{padding:12px}}
-
-
-/* Обучающие визуализации курса: терминал, реальные графические модели и торговый план */
-.course-visual.cv-terminal{padding:14px;background:#090c11;border-color:#39424e}
-.course-visual.cv-terminal svg{max-height:none}
-.cv-terminal-candles{animation:terminalCandles 3.8s ease-in-out infinite alternate;transform-origin:center}
-@keyframes terminalCandles{to{opacity:.82}}
-.cv-pattern-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.cv-pattern-grid section{min-width:0;padding:10px;border:1px solid #34343d;border-radius:10px;background:#111116}
-.cv-pattern-grid section>b{display:block;color:#ffe066;font-size:13px;margin:0 0 5px}
-.cv-pattern-grid svg{width:100%;height:auto;max-height:none}
-.cv-pattern-grid small{display:block;color:#a9a7b0;font-size:11px;line-height:1.45;margin-top:6px}
-.cv-note{fill:#a9a7b0;font:10px system-ui}
-.cv-level{stroke:#ff7777;stroke-width:2;stroke-dasharray:6 5;fill:none}
-.cv-break{stroke-dasharray:7 6;animation:cvMove 1.5s linear infinite}
-.cv-plan-pulse{animation:cvPulse 1.4s ease-in-out infinite}
-.cv-plan-lab svg{max-height:none}
-@media(max-width:760px){.cv-pattern-grid{grid-template-columns:1fr}.cv-pattern-grid svg{max-width:420px;margin:auto}.course-visual.cv-terminal{padding:6px}.course-visual.cv-terminal svg{min-width:620px}.course-visual.cv-terminal{overflow-x:auto}}
-@media(prefers-reduced-motion:reduce){.cv-terminal-candles,.cv-break,.cv-plan-pulse{animation:none!important}}
