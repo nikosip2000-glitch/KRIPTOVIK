@@ -1,6 +1,201 @@
 import { json, currentUser } from '../auth/_utils.js';
 
-const FILE_BASE64 = 'Ly8rLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tKwovL3wgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBNb21lbnR1bU1hc3Rlci5tcTUKLy98ICAgICAgICAgICAgICAgICAgICAgICAgTW9tZW50dW0gTWFzdGVyIC0gTVQ1IHNpZ25hbCBpbmRpY2F0b3IKLy8rLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tKwojcHJvcGVydHkgY29weXJpZ2h0ICJLUklQVE9WSUsiCiNwcm9wZXJ0eSB2ZXJzaW9uICAgIjEuMDAiCiNwcm9wZXJ0eSBkZXNjcmlwdGlvbiAiRU1BIGNyb3Nzb3ZlciArIFJTSSBjb25maXJtYXRpb24gc2lnbmFscyIKI3Byb3BlcnR5IGluZGljYXRvcl9jaGFydF93aW5kb3cKI3Byb3BlcnR5IGluZGljYXRvcl9idWZmZXJzIDIKI3Byb3BlcnR5IGluZGljYXRvcl9wbG90cyAgIDIKCiNwcm9wZXJ0eSBpbmRpY2F0b3JfbGFiZWwxICAiQlVZIgojcHJvcGVydHkgaW5kaWNhdG9yX3R5cGUxICAgRFJBV19BUlJPVwojcHJvcGVydHkgaW5kaWNhdG9yX2NvbG9yMSAgY2xyTGltZUdyZWVuCiNwcm9wZXJ0eSBpbmRpY2F0b3Jfd2lkdGgxICAyCgojcHJvcGVydHkgaW5kaWNhdG9yX2xhYmVsMiAgIlNFTEwiCiNwcm9wZXJ0eSBpbmRpY2F0b3JfdHlwZTIgICBEUkFXX0FSUk9XCiNwcm9wZXJ0eSBpbmRpY2F0b3JfY29sb3IyICBjbHJUb21hdG8KI3Byb3BlcnR5IGluZGljYXRvcl93aWR0aDIgIDIKCmlucHV0IGludCAgICAgIEZhc3RFTUFQZXJpb2QgICAgICAgPSA5OyAgICAgICAgICAvLyBGYXN0IEVNQQppbnB1dCBpbnQgICAgICBTbG93RU1BUGVyaW9kICAgICAgID0gMjE7ICAgICAgICAgLy8gU2xvdyBFTUEKaW5wdXQgaW50ICAgICAgUlNJUGVyaW9kICAgICAgICAgICA9IDE0OyAgICAgICAgIC8vIFJTSSBwZXJpb2QKaW5wdXQgZG91YmxlICAgQnV5UlNJTGV2ZWwgICAgICAgICA9IDU1LjA7ICAgICAgIC8vIFJTSSBjb25maXJtYXRpb24gZm9yIEJVWQppbnB1dCBkb3VibGUgICBTZWxsUlNJTGV2ZWwgICAgICAgID0gNDUuMDsgICAgICAgLy8gUlNJIGNvbmZpcm1hdGlvbiBmb3IgU0VMTAppbnB1dCBpbnQgICAgICBBVFJQZXJpb2QgICAgICAgICAgID0gMTQ7ICAgICAgICAgLy8gQVRSIHBlcmlvZCBmb3IgYXJyb3cgc3BhY2luZwppbnB1dCBkb3VibGUgICBBcnJvd0FUUkRpc3RhbmNlICAgID0gMC4yNTsgICAgICAgLy8gQXJyb3cgZGlzdGFuY2UgZnJvbSBjYW5kbGUgKEFUUikKaW5wdXQgYm9vbCAgICAgRW5hYmxlUG9wdXBBbGVydCAgICA9IHRydWU7ICAgICAgIC8vIFBvcHVwIGFsZXJ0CmlucHV0IGJvb2wgICAgIEVuYWJsZVNvdW5kQWxlcnQgICAgPSB0cnVlOyAgICAgICAvLyBTb3VuZCBhbGVydAppbnB1dCBzdHJpbmcgICBTb3VuZEZpbGUgICAgICAgICAgID0gImFsZXJ0LndhdiI7Ly8gU291bmQgZmlsZSBpbiB0ZXJtaW5hbCBTb3VuZHMgZm9sZGVyCgpkb3VibGUgQnV5QnVmZmVyW107CmRvdWJsZSBTZWxsQnVmZmVyW107CgppbnQgZmFzdEVNQUhhbmRsZSA9IElOVkFMSURfSEFORExFOwppbnQgc2xvd0VNQUhhbmRsZSA9IElOVkFMSURfSEFORExFOwppbnQgcnNpSGFuZGxlICAgICA9IElOVkFMSURfSEFORExFOwppbnQgYXRySGFuZGxlICAgICA9IElOVkFMSURfSEFORExFOwoKZGF0ZXRpbWUgbGFzdEFsZXJ0QmFyVGltZSA9IDA7CmJvb2wgZmlyc3RDYWxjdWxhdGlvbiA9IHRydWU7CgovLystLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tKQppbnQgT25Jbml0KCkKewogICBpZihGYXN0RU1BUGVyaW9kIDwgMSB8fCBTbG93RU1BUGVyaW9kIDwgMiB8fAogICAgICBGYXN0RU1BUGVyaW9kID49IFNsb3dFTUFQZXJpb2QgfHwKICAgICAgUlNJUGVyaW9kIDwgMiB8fCBBVFJQZXJpb2QgPCAxIHx8CiAgICAgIEJ1eVJTSUxldmVsIDw9IFNlbGxSU0lMZXZlbCB8fAogICAgICBCdXlSU0lMZXZlbCA+IDEwMC4wIHx8IFNlbGxSU0lMZXZlbCA8IDAuMCkKICAgewogICAgICBQcmludCgiTW9tZW50dW0gTWFzdGVyOiBpbnZhbGlkIGlucHV0IHBhcmFtZXRlcnMuIik7CiAgICAgIHJldHVybihJTklUX1BBUkFNRVRFUlNfSU5DT1JSRUNUKTsKICAgfQoKICAgU2V0SW5kZXhCdWZmZXIoMCwgQnV5QnVmZmVyLCBJTkRJQ0FUT1JfREFUQSk7CiAgIFNldEluZGV4QnVmZmVyKDEsIFNlbGxCdWZmZXIsIElORElDQVRPUl9EQVRBKTsKCiAgIEFycmF5U2V0QXNTZXJpZXMoQnV5QnVmZmVyLCBmYWxzZSk7CiAgIEFycmF5U2V0QXNTZXJpZXMoU2VsbEJ1ZmZlciwgZmFsc2UpOwoKICAgUGxvdEluZGV4U2V0SW50ZWdlcigwLCBQTE9UX0FSUk9XLCAyMzMpOyAvLyBVcCBhcnJvdwogICBQbG90SW5kZXhTZXRJbnRlZ2VyKDEsIFBMT1RfQVJST1csIDIzNCk7IC8vIERvd24gYXJyb3cKICAgUGxvdEluZGV4U2V0RG91YmxlKDAsIFBMT1RfRU1QVFlfVkFMVUUsIEVNUFRZX1ZBTFVFKTsKICAgUGxvdEluZGV4U2V0RG91YmxlKDEsIFBMT1RfRU1QVFlfVkFMVUUsIEVNUFRZX1ZBTFVFKTsKCiAgIEluZGljYXRvclNldFN0cmluZyhJTkRJQ0FUT1JfU0hPUlROQU1FLCJNb21lbnR1bSBNYXN0ZXIiKTsKCiAgIGZhc3RFTUFIYW5kbGUgPSBpTUEoX1N5bWJvbCwgX1BlcmlvZCwgRmFzdEVNQVBlcmlvZCwgMCwgTU9ERV9FTUEsIFBSSUNFX0NMT1NFKTsKICAgc2xvd0VNQUhhbmRsZSA9IGlNQShfU3ltYm9sLCBfUGVyaW9kLCBTbG93RU1BUGVyaW9kLCAwLCBNT0RFX0VNQSwgUFJJQ0VfQ0xPU0UpOwogICByc2lIYW5kbGUgICAgID0gaVJTSShfU3ltYm9sLCBfUGVyaW9kLCBSU0lQZXJpb2QsIFBSSUNFX0NMT1NFKTsKICAgYXRySGFuZGxlICAgICA9IGlBVFIoX1N5bWJvbCwgX1BlcmlvZCwgQVRSUGVyaW9kKTsKCiAgIGlmKGZhc3RFTUFIYW5kbGUgPT0gSU5WQUxJRF9IQU5ETEUgfHwKICAgICAgc2xvd0VNQUhhbmRsZSA9PSBJTlZBTElEX0hBTkRMRSB8fAogICAgICByc2lIYW5kbGUgPT0gSU5WQUxJRF9IQU5ETEUgfHwKICAgICAgYXRySGFuZGxlID09IElOVkFMSURfSEFORExFKQogICB7CiAgICAgIFByaW50KCJNb21lbnR1bSBNYXN0ZXI6IGZhaWxlZCB0byBjcmVhdGUgaW5kaWNhdG9yIGhhbmRsZXMuIEVycm9yOiAiLCBHZXRMYXN0RXJyb3IoKSk7CiAgICAgIHJldHVybihJTklUX0ZBSUxFRCk7CiAgIH0KCiAgIHJldHVybihJTklUX1NVQ0NFRURFRCk7Cn0KCi8vKy0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSsKdm9pZCBPbkRlaW5pdChjb25zdCBpbnQgcmVhc29uKQp7CiAgIGlmKGZhc3RFTUFIYW5kbGUgIT0gSU5WQUxJRF9IQU5ETEUpIEluZGljYXRvclJlbGVhc2UoZmFzdEVNQUFIYW5kbGUpOwogICBpZihzbG93RU1B SGFuZGxlICE9IElOVkFMSURfSEFORExFKSBJbmRpY2F0b3JSZWxlYXNlKHNsb3dFTUFoYW5kbGUpOwogICBpZihyc2lIYW5kbGUgICAgICE9IElOVkFMSURfSEFORExFKSBJbmRpY2F0b3JSZWxlYXNlKHJzaUhhbmRsZSk7CiAgIGlmKGF0ckhhbmRsZSAgICAgIT0gSU5WQUxJRF9IQU5ETEUpIEluZGljYXRvclJlbGVhc2UoYXRySGFuZGxlKTsKfQoKLy8rLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSsKaW50IE9uQ2FsY3VsYXRlKGNvbnN0IGludCByYXRlc190b3RhbCwKICAgICAgICAgICAgICAgIGNvbnN0IGludCBwcmV2X2NhbGN1bGF0ZWQsCiAgICAgICAgICAgICAgICBjb25zdCBkYXRldGltZSAmdGltZVtdLAogICAgICAgICAgICAgICAgY29uc3QgZG91YmxlICZvcGVuW10sCiAgICAgICAgICAgICAgICBjb25zdCBkb3VibGUgJmhpZ2hbW1lb10sCiAgICAgICAgICAgICAgICBjb25zdCBkb3VibGUgJmxvd1tdLAogICAgICAgICAgICAgICAgY29uc3QgZG91YmxlICZjbG9zZVtdLAogICAgICAgICAgICAgICAgY29uc3QgbG9uZyAmdGlja192b2x1bWVbXSwKICAgICAgICAgICAgICAgIGNvbnN0IGxvbmcgJnZvbHVtZVtdLAogICAgICAgICAgICAgICAgY29uc3QgaW50ICZzcHJlYWRbXSkKewogICBpbnQgd2FybXVwID0gTWF0aE1heChTbG93RU1BUGVyaW9kLCBNYXRoTWF4KFJTSVBlcmlvZCwgQVRSUGVyaW9kKSkgKyAyOwogICBpZihyYXRlc190b3RhbCA8PSB3YXJtdXApCiAgICAgIHJldHVybihwcmV2X2NhbGN1bGF0ZWQpOwoKICAgLy8gVXNlIGNocm9ub2xvZ2ljYWwgaW5kZXhpbmcgY29uc2lzdGVudGx5OiBpbmRleCAwIGlzIHRoZSBvbGRlc3QgYmFyLgogICBBcnJheVNldEFzU2VyaWVzKHRpbWUsIGZhbHNlKTsKICAgQXJyYXlTZXRBc1NlcmllcyhoaWdoLCBmYWxzZSk7CiAgIEFycmF5U2V0QXNTZXJpZXMobG93LCBmYWxzZSk7CgogICBkb3VibGUgZmFzdEVNQVtdLCBzbG93RU1BW10sIHJzaVtdLCBhdHJbXTsKICAgQXJyYXlSZXNpemUoZmFzdEVNQSwgcmF0ZXNfdG90YWwpOwogICBBcnJheVJlc2l6ZShzbG93RU1BLCByYXRlc190b3RhbCk7CiAgIEFycmF5UmVzaXplKHJzaSwgcmF0ZXNfdG90YWwpOwogICBBcnJheVJlc2l6ZShhdHIsIHJhdGVzX3RvdGFsKTsKCiAgIEFycmF5U2V0QXNTZXJpZXMoZmFzdEVNQSwgZmFsc2UpOwogICBBcnJheVNldEFzU2VyaWVzKHNsb3dFTUEsIGZhbHNlKTsKICAgQXJyYXlTZXRBc1NTZXJpZXMocnNpLCBmYWxzZSk7CiAgIEFycmF5U2V0QXNTZXJpZXMoYXRyLCBmYWxzZSk7CgogICBpZihDb3B5QnVmZmVyKGZhc3RFTUFIYW5kbGUsIDAsIDAsIHJhdGVzX3RvdGFsLCBmYXN0RU1BKSA8PSAwIHx8CiAgICAgIENvcHlCdWZmZXIoc2xvd0VNQUhhbmRsZSwgMCwgMCwgcmF0ZXNfdG90YWwsIHNsb3dFTUEpIDw9IDAgfHwKICAgICAgQ29weUJ1ZmZlcihyc2lIYW5kbGUsICAgICAwLCAwLCByYXRlc190b3RhbCwgcnNpKSAgICAgPD0gMCB8fAogICAgICBDb3B5QnVmZmVyKGF0ckhhbmRsZSwgICAgIDAsIDAsIHJhdGVzX3RvdGFsLCBhdHIpICAgICA8PSAwKQogICB7CiAgICAgIHJldHVybihwcmV2X2NhbGN1bGF0ZWQpOwogICB9CgogICBpbnQgc3RhcnQ7CiAgIGlmKHByZXZfY2FsY3VsYXRlZCA9PSAwKQogICB7CiAgICAgIEFycmF5SW5pdGlhbGl6ZShCdXlCdWZmZXIsIEVNUFRZX1ZBTFVFKTsKICAgICAgQXJyYXlJbml0aWFsaXplKFNlbGxCdWZmZXIsIEVNUFRZX1ZBTFVFKTsKICAgICAgc3RhcnQgPSB3YXJtdXA7CiAgIH0KICAgZWxzZQogICB7CiAgICAgIHN0YXJ0ID0gTWF0aE1heCh3YXJtdXAsIHByZXZfY2FsY3VsYXRlZCAtIDIpOwogICB9CgogICAvLyBOZXZlciBjcmVhdGUgYSBzaWduYWwgb24gdGhlIHN0aWxsLWZvcm1pbmcgY2FuZGxlLgogICBpbnQgbGFzdENsb3NlZEJhciA9IHJhdGVzX3RvdGFsIC0gMjsKCiAgIGZvcihpbnQgaSA9IHN0YXJ0OyBpIDw9IGxhc3RDbG9zZWRCYXI7IGkrKykKICAgewogICAgICBCdXlCdWZmZXJbaV0gID0gRU1QVFlfVkFMVUU7CiAgICAgIFNlbGxCdWZmZXJbaV0gPSBFTVBUWV9WQUxVRTsKCiAgICAgIGJvb2wgYnVsbGlzaENyb3NzID0gKGZhc3RFTUFbaV0gPiBzbG93RU1BW2ldICYmIGZhc3RFTUFbaS0xXSA8PSBzbG93RU1BW2ktMV0pOwogICAgICBib29sIGJlYXJpc2hDcm9zcyA9IChmYXN0RU1BW2ldIDwgc2xvd0VNQVtpXSAmJiBmYXN0RU1BW2ktMV0gPj0gc2xvd0VNQVtpLTFdKTsKCiAgICAgIGRvdWJsZSBvZmZzZXQgPSBNYXRoTWF4KGF0cltpXSAqIEFycm93QVRSRGlzdGFuY2UsIF9Qb2ludCAqIDEwLjApOwoKICAgICAgaWYoYnVsbGlzaENyb3NzICYmIHJzaVtpXSA+PSBCdXlSU0lMZXZlbCkKICAgICAgICAgQnV5QnVmZmVyW2ldID0gbG93W2ldIC0gb2Zmc2V0OwoKICAgICAgaWYoYmVhcmlzaENyb3NzICYmIHJzaVtpXSA8PSBTZWxsUlNJTGV2ZWwpCiAgICAgICAgIFNlbGxCdWZmZXJbaV0gPSBoaWdoW2ldICsgb2Zmc2V0OwogICB9CgogICAvLyBPbiBpbml0aWFsIGF0dGFjaG1lbnQsIHNob3cgaGlzdG9yaWNhbCBhcnJvd3MgYnV0IGRvIG5vdCBwbGF5IGFuIG9sZCBhbGVydC4KICAgaWYoZmlyc3RDYWxjdWxhdGlvbikKICAgewogICAgICBsYXN0QWxlcnRCYXJUaW1lID0gdGltZVtsYXN0Q2xvc2VkQmFyXTsKICAgICAgZmlyc3RDYWxjdWxhdGlvbiA9IGZhbHNlOwogICB9CiAgIGVsc2UgaWYodGltZVtsYXN0Q2xvc2VkQmFyXSAhPSBsYXN0QWxlcnRCYXJUaW1lKQogICB7CiAgICAgIGlmKEJ1eUJ1ZmZlcltsYXN0Q2xvc2VkQmFyXSAhPSBFTVBUWV9WQUxVRSkKICAgICAgewogICAgICAgICBzdHJpbmcgbWVzc2FnZSA9IFN0cmluZ0Zvcm1hdCgiTW9tZW50dW0gTWFzdGVyOiBCVVkgJXMsICVzIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgX1N5bWJvbCwgRW51bVRvU3RyaW5nKF9QZXJpb2QpKTsKICAgICAgICAgaWYoRW5hYmxlUG9wdXBBbGVydCkgQWxlcnQobWVzc2FnZSk7CiAgICAgICAgaWYoRW5hYmxlU291bmRBbGVydCkgUGxheVNvdW5kKFNvdW5kRmlsZSk7CiAgICAgIH0KICAgICAgZWxzZSBpZihTZWxsQnVmZmVyW2xhc3RDbG9zZWRCYXJdICE9IEVNUFRZX1ZBTFVFKQogICAgICB7CiAgICAgICAgIHN0cmluZyBtZXNzYWdlID0gU3RyaW5nRm9ybWF0KCJNb21lbnR1bSBNYXN0ZXI6IFNFTExfJXMsICVzIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIF9TeW1ib2wsIEVudW1Ub1N0cmluZyhfUGVyaW9kKSk7CiAgICAgICAgaWYoRW5hYmxlUG9wdXBBbGVydCkgQWxlcnQobWVzc2FnZSk7CiAgICAgICAgaWYoRW5hYmxlU291bmRBbGVydCkgUGxheVNvdW5kKFNvdW5kRmlsZSk7CiAgICAgIH0KCiAgICAgIGxhc3RBbGVydEJhclRpbWUgPSB0aW1lW2xhc3RDbG9zZWRCYXJdOwogICB9CgogICByZXR1cm4ocmF0ZXNfdG90YWwpOwp9Ci8vKy0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tKwo=';
+const FILE_TEXT = String.raw`//+------------------------------------------------------------------+
+//|                                                   MomentumMaster.mq5
+//|                        Momentum Master - MT5 signal indicator
+//+------------------------------------------------------------------+
+#property copyright "KRIPTOVIK"
+#property version   "1.00"
+#property description "EMA crossover + RSI confirmation signals"
+#property indicator_chart_window
+#property indicator_buffers 2
+#property indicator_plots   2
+
+#property indicator_label1  "BUY"
+#property indicator_type1   DRAW_ARROW
+#property indicator_color1  clrLimeGreen
+#property indicator_width1  2
+
+#property indicator_label2  "SELL"
+#property indicator_type2   DRAW_ARROW
+#property indicator_color2  clrTomato
+#property indicator_width2  2
+
+input int      FastEMAPeriod       = 9;          // Fast EMA
+input int      SlowEMAPeriod       = 21;         // Slow EMA
+input int      RSIPeriod           = 14;         // RSI period
+input double   BuyRSILevel         = 55.0;       // RSI confirmation for BUY
+input double   SellRSILevel        = 45.0;       // RSI confirmation for SELL
+input int      ATRPeriod           = 14;         // ATR period for arrow spacing
+input double   ArrowATRDistance    = 0.25;       // Arrow distance from candle (ATR)
+input bool     EnablePopupAlert    = true;       // Popup alert
+input bool     EnableSoundAlert    = true;       // Sound alert
+input string   SoundFile           = "alert.wav";// Sound file in terminal Sounds folder
+
+double BuyBuffer[];
+double SellBuffer[];
+
+int fastEMAHandle = INVALID_HANDLE;
+int slowEMAHandle = INVALID_HANDLE;
+int rsiHandle     = INVALID_HANDLE;
+int atrHandle     = INVALID_HANDLE;
+
+datetime lastAlertBarTime = 0;
+bool firstCalculation = true;
+
+//+------------------------------------------------------------------+
+int OnInit()
+{
+   if(FastEMAPeriod < 1 || SlowEMAPeriod < 2 ||
+      FastEMAPeriod >= SlowEMAPeriod ||
+      RSIPeriod < 2 || ATRPeriod < 1 ||
+      BuyRSILevel <= SellRSILevel ||
+      BuyRSILevel > 100.0 || SellRSILevel < 0.0)
+   {
+      Print("Momentum Master: invalid input parameters.");
+      return(INIT_PARAMETERS_INCORRECT);
+   }
+
+   SetIndexBuffer(0, BuyBuffer, INDICATOR_DATA);
+   SetIndexBuffer(1, SellBuffer, INDICATOR_DATA);
+
+   ArraySetAsSeries(BuyBuffer, false);
+   ArraySetAsSeries(SellBuffer, false);
+
+   PlotIndexSetInteger(0, PLOT_ARROW, 233); // Up arrow
+   PlotIndexSetInteger(1, PLOT_ARROW, 234); // Down arrow
+   PlotIndexSetDouble(0, PLOT_EMPTY_VALUE, EMPTY_VALUE);
+   PlotIndexSetDouble(1, PLOT_EMPTY_VALUE, EMPTY_VALUE);
+
+   IndicatorSetString(INDICATOR_SHORTNAME, "Momentum Master");
+
+   fastEMAHandle = iMA(_Symbol, _Period, FastEMAPeriod, 0, MODE_EMA, PRICE_CLOSE);
+   slowEMAHandle = iMA(_Symbol, _Period, SlowEMAPeriod, 0, MODE_EMA, PRICE_CLOSE);
+   rsiHandle     = iRSI(_Symbol, _Period, RSIPeriod, PRICE_CLOSE);
+   atrHandle     = iATR(_Symbol, _Period, ATRPeriod);
+
+   if(fastEMAHandle == INVALID_HANDLE ||
+      slowEMAHandle == INVALID_HANDLE ||
+      rsiHandle == INVALID_HANDLE ||
+      atrHandle == INVALID_HANDLE)
+   {
+      Print("Momentum Master: failed to create indicator handles. Error: ", GetLastError());
+      return(INIT_FAILED);
+   }
+
+   return(INIT_SUCCEEDED);
+}
+
+//+------------------------------------------------------------------+
+void OnDeinit(const int reason)
+{
+   if(fastEMAHandle != INVALID_HANDLE) IndicatorRelease(fastEMAHandle);
+   if(slowEMAHandle != INVALID_HANDLE) IndicatorRelease(slowEMAHandle);
+   if(rsiHandle     != INVALID_HANDLE) IndicatorRelease(rsiHandle);
+   if(atrHandle     != INVALID_HANDLE) IndicatorRelease(atrHandle);
+}
+
+//+------------------------------------------------------------------+
+int OnCalculate(const int rates_total,
+                const int prev_calculated,
+                const datetime &time[],
+                const double &open[],
+                const double &high[],
+                const double &low[],
+                const double &close[],
+                const long &tick_volume[],
+                const long &volume[],
+                const int &spread[])
+{
+   int warmup = MathMax(SlowEMAPeriod, MathMax(RSIPeriod, ATRPeriod)) + 2;
+   if(rates_total <= warmup)
+      return(0);
+
+   // Use chronological indexing consistently: index 0 is the oldest bar.
+   ArraySetAsSeries(time, false);
+   ArraySetAsSeries(high, false);
+   ArraySetAsSeries(low, false);
+
+   double fastEMA[], slowEMA[], rsi[], atr[];
+   ArrayResize(fastEMA, rates_total);
+   ArrayResize(slowEMA, rates_total);
+   ArrayResize(rsi, rates_total);
+   ArrayResize(atr, rates_total);
+
+   ArraySetAsSeries(fastEMA, false);
+   ArraySetAsSeries(slowEMA, false);
+   ArraySetAsSeries(rsi, false);
+   ArraySetAsSeries(atr, false);
+
+   if(CopyBuffer(fastEMAHandle, 0, 0, rates_total, fastEMA) <= 0 ||
+      CopyBuffer(slowEMAHandle, 0, 0, rates_total, slowEMA) <= 0 ||
+      CopyBuffer(rsiHandle,     0, 0, rates_total, rsi)     <= 0 ||
+      CopyBuffer(atrHandle,     0, 0, rates_total, atr)     <= 0)
+   {
+      return(prev_calculated);
+   }
+
+   int start;
+   if(prev_calculated == 0)
+   {
+      ArrayInitialize(BuyBuffer, EMPTY_VALUE);
+      ArrayInitialize(SellBuffer, EMPTY_VALUE);
+      start = warmup;
+   }
+   else
+   {
+      start = MathMax(warmup, prev_calculated - 2);
+   }
+
+   // Never create a signal on the still-forming candle.
+   int lastClosedBar = rates_total - 2;
+
+   for(int i = start; i <= lastClosedBar; i++)
+   {
+      BuyBuffer[i]  = EMPTY_VALUE;
+      SellBuffer[i] = EMPTY_VALUE;
+
+      bool bullishCross = (fastEMA[i] > slowEMA[i] && fastEMA[i-1] <= slowEMA[i-1]);
+      bool bearishCross = (fastEMA[i] < slowEMA[i] && fastEMA[i-1] >= slowEMA[i-1]);
+
+      double offset = MathMax(atr[i] * ArrowATRDistance, _Point * 10.0);
+
+      if(bullishCross && rsi[i] >= BuyRSILevel)
+         BuyBuffer[i] = low[i] - offset;
+
+      if(bearishCross && rsi[i] <= SellRSILevel)
+         SellBuffer[i] = high[i] + offset;
+   }
+
+   // On initial attachment, show historical arrows but do not play an old alert.
+   if(firstCalculation)
+   {
+      lastAlertBarTime = time[lastClosedBar];
+      firstCalculation = false;
+   }
+   else if(time[lastClosedBar] != lastAlertBarTime)
+   {
+      if(BuyBuffer[lastClosedBar] != EMPTY_VALUE)
+      {
+         string message = StringFormat("Momentum Master: BUY %s, %s",
+                                       _Symbol, EnumToString(_Period));
+         if(EnablePopupAlert) Alert(message);
+         if(EnableSoundAlert) PlaySound(SoundFile);
+      }
+      else if(SellBuffer[lastClosedBar] != EMPTY_VALUE)
+      {
+         string message = StringFormat("Momentum Master: SELL %s, %s",
+                                       _Symbol, EnumToString(_Period));
+         if(EnablePopupAlert) Alert(message);
+         if(EnableSoundAlert) PlaySound(SoundFile);
+      }
+
+      lastAlertBarTime = time[lastClosedBar];
+   }
+
+   return(rates_total);
+}
+//+------------------------------------------------------------------+`;
 const ITEM_ID = 'indicator-momentum-master';
 const ITEM_TITLE = 'MOMENTUM MASTER';
 
@@ -38,7 +233,7 @@ export async function onRequestGet({request,env}) {
     await ensureAccessTable(env);
     const grant=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type='indicator' AND item_id=? AND status='active' LIMIT 1").bind(user.id,ITEM_ID).first();
     if(!grant)return json({ok:false,error:'Сначала получите бесплатный индикатор в магазине.'},403);
-    const binary=Uint8Array.from(atob(FILE_BASE64),c=>c.charCodeAt(0));
+    const binary=new TextEncoder().encode(FILE_TEXT);
     return new Response(binary,{
       status:200,
       headers:{
