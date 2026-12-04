@@ -472,7 +472,7 @@ function openAdminCrmDetail(id){
  list.classList.add('hidden');root.classList.remove('hidden');window.scrollTo(0,0);
 }
 function closeAdminCrmDetail(){document.getElementById('adminCrmDetail')?.classList.add('hidden');document.getElementById('adminCrmCards')?.classList.remove('hidden');}
-function syncCrmType(el){const box=el.closest('.crm-edit-grid'),s=box.querySelector('.crm-status-select');if(el.value==='manager')s.value='Новичок';else if(s.value==='Менеджер')s.value='Новичок';}
+function syncCrmType(el){const box=el.closest('.crm-edit-grid'),s=box.querySelector('.crm-status-select');if(el.value==='manager')s.value='Новичок';}
 async function saveCrmUser(btn){
  if(btn.dataset.saving==='1')return;
  const card=btn.closest('.crm-user-card');if(!card){alert('Не найдена карточка редактирования. Обнови страницу и попробуй снова.');return;}
