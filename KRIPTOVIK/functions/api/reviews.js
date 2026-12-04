@@ -19,7 +19,7 @@ async function list(env){
  return (r.results||[]).map(item);
 }
 export async function onRequestGet({env}){
- try{if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);await ensureTable(env);return json({ok:true,reviews:await list(env)});}
+ try{if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);await ensureTable(env);return json({ok:true,reviews:await list(env),videoEnabled:!!env.REVIEWS_MEDIA});}
  catch(e){return json({ok:false,error:String(e?.message||'Не удалось загрузить отзывы.')},500);}
 }
 export async function onRequestPost({request,env}){
