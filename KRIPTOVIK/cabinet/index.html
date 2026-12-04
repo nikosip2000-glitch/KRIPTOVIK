@@ -314,7 +314,7 @@ body.course-focus .course-work-layout{margin:0 auto!important;max-width:1320px!i
   <div id="myCoursesList" aria-live="polite"><div class="panel empty"><div class="big">⏳</div><h3>Загружаем твои курсы…</h3><p>Секунду, проверяем доступы.</p></div></div>
 </div>
 <div id="courseWorkspace" class="hidden" aria-live="polite">
-  <div class="course-work-head"><button class="ghost" type="button" onclick="showCourseLibrary()">← Назад к моим курсам</button><span class="pill">ОБУЧЕНИЕ В ЛИЧНОМ КАБИНЕТЕ</span></div>
+  <div class="course-work-head"><button class="ghost course-return-link" type="button" onclick="showCourseLibrary()">← Назад к моим курсам</button><div class="course-school-brand" aria-label="KRIPTOVIK"><img src="/cabinet/logo.png" alt=""><strong>KRIPTOVIK</strong><img src="/cabinet/logo.png" alt=""></div></div>
   <div class="course-work-hero"><div class="course-work-kicker">КУРС KRIPTOVIK</div><h2>Вводное обучение</h2><p>Короткий и понятный путь от знакомства с платформой до собственной торговой системы и первых самостоятельных результатов.</p><div class="course-progress-head"><b>Твой прогресс</b><strong id="courseProgressPercent">0%</strong></div><div class="course-card-progress"><i id="courseProgressBar" style="width:0%"></i></div><small id="courseProgressCount">0 из 7 этапов завершено (6 уроков + тест)</small></div>
   <div class="course-work-layout">
     <nav class="course-step-nav" id="courseStepNav" aria-label="Этапы курса"></nav>
@@ -413,7 +413,12 @@ await loadAccountCourseProgress();activeCourseStep=KR_COURSE_STEPS.findIndex((_,
 function mountCourseFixedChrome(){
  if(!document.body.classList.contains('course-focus'))return;
  const account=document.querySelector('.topright');
- if(account){account.style.display='flex';account.style.visibility='visible';account.style.opacity='1';}
+ const head=document.querySelector('#courseWorkspace .course-work-head');
+ if(account&&head){
+  account.style.display='flex';account.style.visibility='visible';account.style.opacity='1';
+  account.classList.add('course-account');
+  if(account.parentElement!==head)head.appendChild(account);
+ }
 }
 function openCabinetCourse(){
   location.href='/cabinet/?course=intro-trading';
@@ -467,3 +472,23 @@ async function send(){
 async function logout(){try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'})}finally{location.href='/login/'}}document.getElementById('logoutMenu').onclick=logout;document.getElementById('logout2').onclick=logout;
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const u=data.user||data;const displayName=u.fullName||u.name||u.display_name||'Пользователь';const login=u.login||u.username||'';document.getElementById('settingLogin').value=login;document.getElementById('settingFullName').value=u.fullName||u.name||'';document.getElementById('settingPhone').value=u.phone||'';document.getElementById('welcomeName').textContent=displayName;document.getElementById('userName').textContent=displayName;document.getElementById('userStatus').textContent=u.status||'Новичок';setAvatar(u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'');const status=u.status||'Новичок';const launchCourse=new URLSearchParams(location.search).get('course');if(launchCourse==='intro-trading'){document.body.classList.add('course-focus');showPage('courses');mountCourseFixedChrome();loadCabinetCourseWorkspace();requestAnimationFrame(mountCourseFixedChrome)}else{const p=location.hash.slice(1);if(labels[p])showPage(p);else showPage('profile')}}catch(e){location.replace('/login/')}})();
 </script></body></html>
+
+<style id="course-only-header-polish">
+body.course-focus .course-work-head{display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;min-height:58px!important;margin:0 0 16px!important;padding:0!important;overflow:visible!important}
+body.course-focus .course-school-brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;pointer-events:none}
+body.course-focus .course-school-brand img{width:32px;height:32px;object-fit:contain}
+body.course-focus .course-school-brand strong{font-size:clamp(18px,2vw,23px);font-weight:850;letter-spacing:2.4px;background:linear-gradient(90deg,#ffe58a,#f5b027,#ffe58a);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.course-focus .course-work-head>.course-account{position:static!important;inset:auto!important;transform:none!important;z-index:3!important;margin-left:auto!important;padding:4px 8px!important;gap:9px!important}
+body.course-focus .course-account .avatar{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;border:2px solid #f5b027!important;box-shadow:0 0 0 3px #f5b02720,0 5px 18px #0008!important}
+body.course-focus .course-work-hero{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;margin:0 0 16px!important;min-height:0!important}
+body.course-focus .course-work-layout{margin-top:0!important}
+@media(max-width:700px){
+ body.course-focus .course-work-head{min-height:52px!important;gap:6px!important}
+ body.course-focus .course-school-brand{gap:5px}
+ body.course-focus .course-school-brand img{width:22px;height:22px}
+ body.course-focus .course-school-brand strong{font-size:14px;letter-spacing:1px}
+ body.course-focus .course-account .avatar{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+ body.course-focus .course-account .user-meta{display:none!important}
+ body.course-focus .course-return-link{position:static!important;font-size:10px!important;padding:7px 8px!important;white-space:nowrap}
+}
+</style>
