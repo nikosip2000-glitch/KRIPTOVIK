@@ -246,11 +246,13 @@ function openP(cat,i){
   document.body.classList.add('modal-open');
   document.getElementById('mBody').innerHTML=`
     <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">✕</button></div>
-    <p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
+    ${cat==='ind'
+      ? '<p style="color:#d1d5db;font-size:16px;line-height:1.6;margin:18px 0 26px">Momentum Master — сигнальный стрелочный индикатор для MetaTrader 5. Показывает на графике потенциальные точки BUY и SELL, помогая ориентироваться в моментах для входа в сделку.</p><div class="pills" style="margin-bottom:26px"><span class="pill"><b>BUY</b> — сигнал на покупку</span><span class="pill"><b>SELL</b> — сигнал на продажу</span></div>'
+      : `<p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
     <div class="m-grid">
       <div class="m-sec"><h4>Ключевые возможности и логика</h4><ol class="m-ol">${x.l.map(li=>`<li>${li}</li>`).join('')}</ol></div>
       <div class="m-sec"><h4>Что входит в комплект</h4><ol class="m-ol">${x.inc.map(li=>`<li>${li}</li>`).join('')}</ol></div>
-    </div>
+    </div>`}
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
       <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><a href="../login/index.html" class="btn-g" style="padding:12px 26px">${cat==='ind'?'Получить бесплатно →':`Оформить за ${x.p} →`}</a></div>
