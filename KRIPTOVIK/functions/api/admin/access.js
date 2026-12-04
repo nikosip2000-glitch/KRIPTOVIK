@@ -97,8 +97,12 @@ export async function onRequestPost({request,env}) {
     await env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
       VALUES(?,?,?,?,?,'active',?,?,?)`).bind(grantId,userId,type,id,title,auth.user.id,now,now).run();
     if(type==='course') {
-      await env.DB.prepare(`INSERT INTO kv_course_access(user_id,course_id,course_title,access_type,created_at)
-        VALUES(?,?,?,?,?) ON CONFLICT(user_id,course_id) DO UPDATE SET course_title=excluded.course_title,access_type='manual',created_at=excluded.created_at`)
+      const existingCourse=await env.DB.prepare('SELECT access_type FROM kv_course_access WHERE user_id=? AND course_id=? LIMIT 1').bind(userId,id).first();
+      if(existingCourse) {
+        await env.DB.prepare("UPDATE kv_access_grants SET status='revoked',updated_at=? WHERE id=?").bind(now,grantId).run();
+        return json({ok:false,error:'У клиента уже есть доступ к этому курсу.'},409);
+      }
+      await env.DB.prepare('INSERT INTO kv_course_access(user_id,course_id,course_title,access_type,created_at) VALUES(?,?,?,?,?)')
         .bind(userId,id,title,'manual',now).run();
     }
     return json({ok:true,grant:{id:grantId,itemType:type,itemId:id,title,status:'active',grantedAt:now}},201);
@@ -115,7 +119,7 @@ export async function onRequestDelete({request,env}) {
     const now=Math.floor(Date.now()/1000);
     await env.DB.prepare("UPDATE kv_access_grants SET status='revoked',updated_at=? WHERE id=?").bind(now,grantId).run();
     if(grant.item_type==='course') {
-      await env.DB.prepare('DELETE FROM kv_course_access WHERE user_id=? AND course_id=?').bind(grant.user_id,grant.item_id).run();
+      await env.DB.prepare('DELETE FROM kv_course_access WHERE user_id=? AND course_id=? AND access_type='manual'').bind(grant.user_id,grant.item_id).run();
     }
     return json({ok:true,revokedId:grantId});
   } catch(error) { return json({ok:false,error:String(error?.message||'Не удалось отозвать доступ.')},500); }
