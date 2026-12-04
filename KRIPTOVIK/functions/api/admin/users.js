@@ -21,7 +21,7 @@ async function userDetails(env, rows) {
     try {
       const p=await env.DB.prepare('SELECT progress_json, updated_at FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(row.id,'intro-trading').first();
       progress=JSON.parse(p?.progress_json||'{}');
-      if(p) courses.push({courseId:'intro-trading',title:'Вводное обучение',progress:Object.values(progress).filter(Boolean).length,total:7,percent:Math.round(Object.values(progress).filter(Boolean).length/7*100),updatedAt:p.updated_at});
+      if(p) courses.push({courseId:'intro-trading',title:'Вводное обучение',progress:Object.keys(progress).filter(k=>/^\d+-0$/.test(k)&&progress[k]===true).length,total:7,percent:Math.round(Object.keys(progress).filter(k=>/^\d+-0$/.test(k)&&progress[k]===true).length/7*100),updatedAt:p.updated_at});
     } catch {}
     users.push({
       id:row.id,login:row.login,name:row.full_name||row.display_name||row.login,fullName:row.full_name||'',phone:row.phone||'',
@@ -78,7 +78,7 @@ export async function onRequestDelete({request,env}) {
     const auth=await requireOwner(request,env); if(auth.error)return auth.error;
     const body=await readJson(request),id=String(body.id||'').trim();
     if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
-    const target=await env.DB.prepare('SELECT id,login,account_type FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
+    const target=await env.DB.prepare('SELECT id,login,account_type,role FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
     if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
     if(String(target.login).toLowerCase()===OWNER||target.role==='admin')return json({ok:false,error:'Удаление владельца и администраторов запрещено.'},403);
     if(target.account_type==='manager'){
