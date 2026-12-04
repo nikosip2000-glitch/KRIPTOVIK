@@ -474,7 +474,7 @@ try{
  if(!course)throw new Error('Для этого аккаунта пока нет доступа к курсу. Открой каталог и нажми «Начать обучение».');
  if(activeCourseId==='crypto-everyday'||activeCourseId==='walt-wallet'){
   const isWalt=activeCourseId==='walt-wallet',courseFolder=isWalt?'walt-wallet':'crypto-everyday',loadedFlag=isWalt?'__waltWalletLoaded':'__cryptoEverydayLoaded';
-  if(window.__cryptoEverydayLoaded!==true){
+  if(window[loadedFlag]!==true){
    await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/courses/'+courseFolder+'/content.js';script.onload=()=>{window[loadedFlag]=true;resolve();};script.onerror=()=>reject(new Error('Не удалось загрузить учебные материалы курса.'));document.head.appendChild(script);});
   }
   document.querySelector('.course-work-hero h2').textContent=isWalt?'WALT — КРИПТОПОРТФЕЛЬ':'Плати криптой';
