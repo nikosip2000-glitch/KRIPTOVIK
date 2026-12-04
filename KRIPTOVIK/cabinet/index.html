@@ -473,7 +473,25 @@ function openAdminCrmDetail(id){
 }
 function closeAdminCrmDetail(){document.getElementById('adminCrmDetail')?.classList.add('hidden');document.getElementById('adminCrmCards')?.classList.remove('hidden');}
 function syncCrmType(el){const box=el.closest('.crm-edit-grid'),s=box.querySelector('.crm-status-select');if(el.value==='manager')s.value='Менеджер';else if(s.value==='Менеджер')s.value='Новичок';}
-async function saveCrmUser(btn){const card=btn.closest('.crm-user-card'),id=card.dataset.id||card.querySelector('.crm-delete')?.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];if(!id){alert('Не удалось определить аккаунт.');return;}const type=card.querySelector('.crm-type').value,status=card.querySelector('.crm-status-select').value,managerId=card.querySelector('.crm-manager').value,achievements=[...card.querySelectorAll('.crm-achievements input:checked')].map(x=>x.value);btn.disabled=true;try{const r=await fetch('/api/admin/users',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,accountType:type,status,managerId,fullName:card.querySelector('.crm-name').value,phone:card.querySelector('.crm-phone').value,achievements})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка сохранения');closeAdminCrmDetail();await loadAdminUsers();alert('Изменения сохранены.');}catch(e){alert(e.message||'Не удалось сохранить');btn.disabled=false;}}
+async function saveCrmUser(btn){
+ if(btn.dataset.saving==='1')return;
+ const card=btn.closest('.crm-user-card');if(!card){alert('Не найдена карточка редактирования. Обнови страницу и попробуй снова.');return;}
+ const id=String(card.dataset.id||'').trim();
+ const get=(selector)=>card.querySelector(selector);
+ const name=get('.crm-name'),phone=get('.crm-phone'),type=get('.crm-type'),status=get('.crm-status-select'),manager=get('.crm-manager');
+ if(!id||!name||!phone||!type||!status||!manager){alert('Не удалось прочитать поля карточки. Обнови страницу через Ctrl + F5.');return;}
+ const achievements=[...card.querySelectorAll('.crm-achievements input:checked')].map(x=>x.value);
+ const payload={id,accountType:type.value,status:status.value,managerId:manager.value,fullName:name.value,phone:phone.value,achievements};
+ const original=btn.textContent;btn.dataset.saving='1';btn.disabled=true;btn.textContent='Сохраняем…';
+ try{
+  const r=await fetch('/api/admin/users',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+  const raw=await r.text();let d={};try{d=JSON.parse(raw)}catch{}
+  if(!r.ok||!d.ok)throw new Error(d.error||('Сервер вернул ошибку '+r.status+(raw?' · '+raw.slice(0,180):'')));
+  closeAdminCrmDetail();await loadAdminUsers();
+  alert('Изменения сохранены.');
+ }catch(e){alert('Не удалось сохранить изменения: '+(e.message||'Неизвестная ошибка'));}
+ finally{btn.dataset.saving='0';btn.disabled=false;btn.textContent=original;}
+}
 async function deleteCrmUser(id,name){if(!confirm('Удалить аккаунт «'+name+'»? Действие необратимо.'))return;try{const r=await fetch('/api/admin/users',{method:'DELETE',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка удаления');closeAdminCrmDetail();await loadAdminUsers();}catch(e){alert(e.message||'Не удалось удалить аккаунт');}}
 function copyManagerReferral(code){const url=location.origin+'/login/?ref='+encodeURIComponent(code);navigator.clipboard?.writeText(url).then(()=>alert('Реферальная ссылка скопирована:\\n'+url)).catch(()=>prompt('Скопируй ссылку:',url));}
 async function loadManagerClients(){const msg=document.getElementById('managerMessage');if(!msg||!isManager)return;msg.textContent='Загружаем закреплённых клиентов…';try{const r=await fetch('/api/manager/clients',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить клиентов');managerCRMClients=d.clients||[];const url=location.origin+'/login/?ref='+encodeURIComponent(d.manager?.referralCode||d.manager?.login||'');document.getElementById('managerReferral').innerHTML='<b>Ваша реферальная ссылка</b><p>Отправляйте её новым клиентам — после регистрации они автоматически появятся в вашем списке.</p><div class="manager-ref-link"><input readonly value="'+escapeAdminText(url)+'"><button class="goldbtn" onclick="copyManagerReferral(\''+escapeAdminText(d.manager?.referralCode||d.manager?.login||'')+'\')">Копировать</button></div>';msg.textContent='Ваших клиентов: '+managerCRMClients.length;renderManagerClients();}catch(e){msg.textContent=e.message||'Ошибка загрузки';}}
