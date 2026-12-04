@@ -3,14 +3,26 @@ import { json, readJson, currentUser } from '../auth/_utils.js';
 async function ensureProgressTable(env) {
   await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS kv_course_progress (
-      user_id TEXT NOT NULL,
-      course_id TEXT NOT NULL,
-      progress_json TEXT NOT NULL DEFAULT '{}',
-      updated_at INTEGER NOT NULL,
+      user_id TEXT NOT NULL, course_id TEXT NOT NULL,
+      progress_json TEXT NOT NULL DEFAULT '{}', updated_at INTEGER NOT NULL,
       PRIMARY KEY (user_id, course_id),
       FOREIGN KEY (user_id) REFERENCES kv_users(id) ON DELETE CASCADE
     )
   `).run();
+}
+
+async function syncLearningRewards(env, userId, progress) {
+  const firstLesson = progress['0-0'] === true;
+  const completed = Array.from({ length: 7 }, (_, i) => progress[i + '-0'] === true).every(Boolean);
+  const row = await env.DB.prepare('SELECT status, achievements_json FROM kv_users WHERE id = ? LIMIT 1').bind(userId).first();
+  if (!row) return;
+  let achievements = [];
+  try { const parsed = JSON.parse(row.achievements_json || '[]'); if (Array.isArray(parsed)) achievements = parsed; } catch {}
+  if (firstLesson && !achievements.includes('first-step')) achievements.push('first-step');
+  if (completed && !achievements.includes('intro-graduate')) achievements.push('intro-graduate');
+  const status = completed && (row.status || 'Новичок') === 'Новичок' ? 'Ученик' : (row.status || 'Новичок');
+  await env.DB.prepare('UPDATE kv_users SET status = ?, achievements_json = ? WHERE id = ?')
+    .bind(status, JSON.stringify(achievements), userId).run();
 }
 
 export async function onRequestGet({ request, env }) {
@@ -45,8 +57,11 @@ export async function onRequestPost({ request, env }) {
       VALUES (?, ?, ?, ?)
       ON CONFLICT(user_id, course_id) DO UPDATE SET progress_json = excluded.progress_json, updated_at = excluded.updated_at
     `).bind(user.id, 'intro-trading', JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
+    await syncLearningRewards(env, user.id, clean);
     return json({ ok: true, progress: clean });
   } catch (error) {
-    return json({ ok: false, error: String(error?.message || 'Не удалось сохранить прогресс.') }, 500);
+    const message = String(error?.message || 'Не удалось сохранить прогресс.');
+    if (/no such column/i.test(message)) return json({ ok: false, error: 'Обновите структуру профиля: выполните миграцию 0007 в D1.' }, 503);
+    return json({ ok: false, error: message }, 500);
   }
 }
