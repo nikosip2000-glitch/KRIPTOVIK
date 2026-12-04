@@ -119,7 +119,7 @@ export async function onRequestDelete({request,env}) {
     const now=Math.floor(Date.now()/1000);
     await env.DB.prepare("UPDATE kv_access_grants SET status='revoked',updated_at=? WHERE id=?").bind(now,grantId).run();
     if(grant.item_type==='course') {
-      await env.DB.prepare("DELETE FROM kv_course_access WHERE user_id=? AND course_id=? AND access_type='manual'").bind(grant.user_id,grant.item_id).run();
+      await env.DB.prepare('DELETE FROM kv_course_access WHERE user_id=? AND course_id=? AND access_type='manual'').bind(grant.user_id,grant.item_id).run();
     }
     return json({ok:true,revokedId:grantId});
   } catch(error) { return json({ok:false,error:String(error?.message||'Не удалось отозвать доступ.')},500); }
