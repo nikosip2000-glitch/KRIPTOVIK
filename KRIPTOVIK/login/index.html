@@ -199,7 +199,7 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
   btn.disabled=true;btn.textContent=mode==='reg'?'Создаём аккаунт…':'Входим…';mBox.style.display='none';
   try{
     if(mode==='reg'){
-      await authRequest('/api/auth/register',{login,password,name:document.getElementById('uName').value.trim()});
+      await authRequest('/api/auth/register',{login,password,name:document.getElementById('uName').value.trim(),ref:new URLSearchParams(location.search).get('ref')||''});
     }else{
       await authRequest('/api/auth/login',{login,password});
     }
