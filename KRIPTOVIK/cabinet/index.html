@@ -495,7 +495,11 @@ body.course-focus .course-work-layout{margin-top:0!important}
 }
 </style>
 <style id="course-top-spacing-fix">
-body.course-focus .main{padding-top:8px!important}
-body.course-focus .course-work-head{margin-bottom:5px!important;min-height:0!important}
-body.course-focus .course-work-layout{margin-top:0!important}
+body.course-focus .main{width:100%!important;max-width:none!important;padding:8px 14px 40px!important}
+body.course-focus .course-work-head{margin:0 0 5px!important;min-height:0!important}
+body.course-focus .course-work-layout{width:100%!important;max-width:none!important;margin:0!important}
+@media(max-width:700px){
+ body.course-focus .main{padding:8px 9px 32px!important}
+ body.course-focus .course-work-layout{width:100%!important}
+}
 </style>
