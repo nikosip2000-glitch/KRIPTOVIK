@@ -230,7 +230,7 @@ function setTab(cat){
         <div class="price">${x.p}<span>${x.ps}</span></div>
         <div class="b-btns">
           <button class="btn-o" onclick="openP('${cat}',${i})">Подробнее</button>
-          <a href="../login/index.html" class="btn-g">${cat==='ind'?'Получить бесплатно':'Оформить'}</a>
+          <button type="button" class="btn-g" onclick="getMomentumMaster(event)">${cat==='ind'?'Получить бесплатно':'Оформить'}</button>
         </div>
       </div>
     </div>`).join('');
@@ -255,7 +255,7 @@ function openP(cat,i){
     </div>`}
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
-      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><a href="../login/index.html" class="btn-g" style="padding:12px 26px">${cat==='ind'?'Получить бесплатно →':`Оформить за ${x.p} →`}</a></div>
+      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" onclick="getMomentumMaster(event)">${cat==='ind'?'Получить бесплатно →':`Оформить за ${x.p} →`}</button></div>
     </div>`;
   document.getElementById('mod').classList.add('open');
   wink();
@@ -286,6 +286,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[
 bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chat.classList.contains('open')?closeChat():openChat();}});
 async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
+async function getMomentumMaster(event){
+ if(event)event.preventDefault();
+ const buttons=[...document.querySelectorAll('button[onclick="getMomentumMaster(event)"]')];
+ buttons.forEach(b=>{b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='Оформляем…';});
+ try{
+  const response=await fetch('/api/indicators/momentum-master',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json'}});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){location.href='../login/';return;}
+  if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось получить индикатор.');
+  location.href='../cabinet/#purchases';
+ }catch(error){alert(error.message||'Не удалось получить индикатор.');buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.oldText||'Получить бесплатно';});}
+}
 const openHash=()=>setTab((location.hash||'#bots').slice(1));openHash();window.addEventListener('hashchange',openHash);
 </script>
 
