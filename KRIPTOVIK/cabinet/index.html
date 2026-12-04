@@ -465,8 +465,8 @@ try{
   if(window.__cryptoEverydayLoaded!==true){
    await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/courses/crypto-everyday/content.js';script.onload=()=>{window.__cryptoEverydayLoaded=true;resolve();};script.onerror=()=>reject(new Error('Не удалось загрузить учебные материалы курса.'));document.head.appendChild(script);});
   }
-  document.querySelector('.course-work-hero h2').textContent='Крипта в повседневной жизни: покупки, кошелёк и торговля';
-  document.querySelector('.course-work-hero p').textContent='Практический курс: как оплачивать покупки криптовалютой, пользоваться Antarctic Wallet и изучить возможности Telegram-кошелька Walt.';
+  document.querySelector('.course-work-hero h2').textContent='Крипта в повседневной жизни: Antarctic Wallet';
+  document.querySelector('.course-work-hero p').textContent='Практический курс: регистрация, верификация и оплата покупок криптовалютой по QR-коду через СБП с помощью Antarctic Wallet.';
  }else{
   document.querySelector('.course-work-hero h2').textContent='Вводное обучение';
   document.querySelector('.course-work-hero p').textContent='Короткий и понятный путь от знакомства с платформой до собственной торговой системы и первых самостоятельных результатов.';
