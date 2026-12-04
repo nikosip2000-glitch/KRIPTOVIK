@@ -1,69 +1,91 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
 
-const STATUSES = ['Новичок', 'Ученик', 'Мастер', 'Трейдер', 'Аналитик', 'Менеджер'];
+const STATUSES = ['Новичок', 'Ученик', 'Мастер', 'Трейдер', 'Аналитик'];
 const ACHIEVEMENTS = new Set(['first-step','intro-graduate','market-observer','risk-guardian','strategy-builder','terminal-explorer','indicator-reader','active-member']);
+const OWNER = 'nikosip2000';
 
 async function requireOwner(request, env) {
-  if (!env.DB) return { error: json({ ok: false, error: 'База данных не подключена.' }, 503) };
+  if (!env.DB) return { error: json({ ok:false,error:'База данных не подключена.' },503) };
   const user = await currentUser(request, env);
-  if (!user) return { error: json({ ok: false, error: 'Необходима авторизация.' }, 401) };
-  if (user.role !== 'admin' || String(user.login).toLowerCase() !== 'nikosip2000') return { error: json({ ok: false, error: 'Недостаточно прав.' }, 403) };
+  if (!user) return { error: json({ ok:false,error:'Необходима авторизация.' },401) };
+  if (user.role !== 'admin' || String(user.login).toLowerCase() !== OWNER) return { error: json({ ok:false,error:'Недостаточно прав.' },403) };
   return { user };
 }
-
-export async function onRequestGet({ request, env }) {
-  try {
-    const auth = await requireOwner(request, env);
-    if (auth.error) return auth.error;
-    const result = await env.DB.prepare(
-      `SELECT id, login, display_name, full_name, phone, role, created_at,
-              account_type, status, achievements_json
-         FROM kv_users ORDER BY created_at DESC`
-    ).all();
-    const users = (result.results || []).map(row => ({
-      id: row.id, login: row.login, name: row.full_name || row.display_name || row.login,
-      phone: row.phone || '', accountType: row.account_type || 'client',
-      status: row.status || 'Новичок', achievements: parseAchievements(row.achievements_json),
-      createdAt: new Date(Number(row.created_at) * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Moscow' })
-    }));
-    return json({ ok: true, users });
-  } catch (error) {
-    const message = String(error?.message || 'Не удалось загрузить пользователей.');
-    if (/no such column/i.test(message)) return json({ ok: false, error: 'Примените миграции профиля 0002, 0003 и новую миграцию 0007 в D1.' }, 503);
-    return json({ ok: false, error: message }, 500);
-  }
-}
-
-export async function onRequestPost({ request, env }) {
-  try {
-    const auth = await requireOwner(request, env);
-    if (auth.error) return auth.error;
-    const body = await readJson(request);
-    const id = String(body.id || '').trim();
-    if (!id) return json({ ok: false, error: 'Не указан пользователь.' }, 400);
-    const target = await env.DB.prepare('SELECT id, login FROM kv_users WHERE id = ? LIMIT 1').bind(id).first();
-    if (!target) return json({ ok: false, error: 'Пользователь не найден.' }, 404);
-    if (String(target.login).toLowerCase() === 'nikosip2000') return json({ ok: false, error: 'Настройки владельца защищены.' }, 403);
-
-    const accountType = body.accountType === 'manager' ? 'manager' : body.accountType === 'client' ? 'client' : '';
-    if (!accountType) return json({ ok: false, error: 'Выберите тип аккаунта.' }, 400);
-    const status = String(body.status || '');
-    if (!STATUSES.includes(status)) return json({ ok: false, error: 'Недопустимый статус.' }, 400);
-    if (accountType === 'manager' && status !== 'Менеджер') return json({ ok: false, error: 'Для менеджера должен быть установлен статус «Менеджер».' }, 400);
-    if (accountType === 'client' && status === 'Менеджер') return json({ ok: false, error: 'Статус «Менеджер» доступен только типу аккаунта «Менеджер».' }, 400);
-    const achievements = Array.isArray(body.achievements) ? [...new Set(body.achievements.filter(x => ACHIEVEMENTS.has(x)))] : [];
-    await env.DB.prepare(
-      'UPDATE kv_users SET account_type = ?, status = ?, achievements_json = ? WHERE id = ?'
-    ).bind(accountType, status, JSON.stringify(achievements), id).run();
-    return json({ ok: true, user: { id, accountType, status, achievements } });
-  } catch (error) {
-    const message = String(error?.message || 'Не удалось сохранить пользователя.');
-    if (/no such column/i.test(message)) return json({ ok: false, error: 'Сначала примените миграцию 0007 в D1.' }, 503);
-    return json({ ok: false, error: message }, 500);
-  }
-}
-
 function parseAchievements(value) {
-  try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.filter(x => ACHIEVEMENTS.has(x)) : []; }
-  catch { return []; }
+  try { const a=JSON.parse(value||'[]'); return Array.isArray(a)?a.filter(x=>ACHIEVEMENTS.has(x)):[]; } catch { return []; }
+}
+async function userDetails(env, rows) {
+  const users=[];
+  for (const row of rows) {
+    let progress={}; let courses=[];
+    try {
+      const p=await env.DB.prepare('SELECT progress_json, updated_at FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(row.id,'intro-trading').first();
+      progress=JSON.parse(p?.progress_json||'{}');
+      if(p) courses.push({courseId:'intro-trading',title:'Вводное обучение',progress:Object.values(progress).filter(Boolean).length,total:7,percent:Math.round(Object.values(progress).filter(Boolean).length/7*100),updatedAt:p.updated_at});
+    } catch {}
+    users.push({
+      id:row.id,login:row.login,name:row.full_name||row.display_name||row.login,fullName:row.full_name||'',phone:row.phone||'',
+      accountType:row.account_type||'client',status:row.status||'Новичок',achievements:parseAchievements(row.achievements_json),
+      managerId:row.manager_id||'',managerName:row.manager_name||'',referralCode:row.referral_code||'',
+      createdAt:new Date(Number(row.created_at)*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}),
+      courses,progress
+    });
+  }
+  return users;
+}
+export async function onRequestGet({request,env}) {
+  try {
+    const auth=await requireOwner(request,env); if(auth.error)return auth.error;
+    const result=await env.DB.prepare(`SELECT u.id,u.login,u.display_name,u.full_name,u.phone,u.role,u.created_at,u.account_type,u.status,u.achievements_json,u.manager_id,u.referral_code,m.full_name AS manager_name
+      FROM kv_users u LEFT JOIN kv_users m ON m.id=u.manager_id ORDER BY u.created_at DESC`).all();
+    return json({ok:true,users:await userDetails(env,result.results||[])});
+  } catch(error) { return json({ok:false,error:String(error?.message||'Не удалось загрузить пользователей.')},500); }
+}
+export async function onRequestPost({request,env}) {
+  try {
+    const auth=await requireOwner(request,env); if(auth.error)return auth.error;
+    const body=await readJson(request), id=String(body.id||'').trim();
+    if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
+    const target=await env.DB.prepare('SELECT id,login,account_type FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
+    if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
+    if(String(target.login).toLowerCase()===OWNER)return json({ok:false,error:'Настройки владельца защищены.'},403);
+    const accountType=body.accountType==='manager'?'manager':body.accountType==='client'?'client':'';
+    if(!accountType)return json({ok:false,error:'Выберите тип аккаунта.'},400);
+    const status=accountType==='manager'?'Менеджер':String(body.status||'Новичок');
+    if(accountType==='client'&&!STATUSES.includes(status))return json({ok:false,error:'Недопустимый статус.'},400);
+    let managerId=null;
+    if(accountType==='client'&&body.managerId){
+      managerId=String(body.managerId);
+      const manager=await env.DB.prepare("SELECT id FROM kv_users WHERE id=? AND account_type='manager' AND role='user' LIMIT 1").bind(managerId).first();
+      if(!manager)return json({ok:false,error:'Выбранный менеджер не найден.'},400);
+    }
+    const achievements=Array.isArray(body.achievements)?[...new Set(body.achievements.filter(x=>ACHIEVEMENTS.has(x)))]:parseAchievements((await env.DB.prepare('SELECT achievements_json FROM kv_users WHERE id=?').bind(id).first())?.achievements_json);
+    const fullName=body.fullName===undefined?undefined:String(body.fullName).trim().slice(0,100);
+    const phone=body.phone===undefined?undefined:String(body.phone).trim().slice(0,40);
+    const referralCode=accountType==='manager'?(String(target.login).toLowerCase().replace(/[^a-z0-9._-]/g,'')||crypto.randomUUID().slice(0,8)):null;
+    if(fullName!==undefined&&phone!==undefined){
+      await env.DB.prepare('UPDATE kv_users SET account_type=?,status=?,achievements_json=?,manager_id=?,full_name=?,phone=?,referral_code=? WHERE id=?')
+        .bind(accountType,status,JSON.stringify(achievements),managerId,fullName,phone,referralCode,id).run();
+    } else {
+      await env.DB.prepare('UPDATE kv_users SET account_type=?,status=?,achievements_json=?,manager_id=?,referral_code=? WHERE id=?')
+        .bind(accountType,status,JSON.stringify(achievements),managerId,referralCode,id).run();
+    }
+    return json({ok:true,user:{id,accountType,status,achievements,managerId,referralCode}});
+  } catch(error) { return json({ok:false,error:String(error?.message||'Не удалось сохранить пользователя.')},500); }
+}
+export async function onRequestDelete({request,env}) {
+  try {
+    const auth=await requireOwner(request,env); if(auth.error)return auth.error;
+    const body=await readJson(request),id=String(body.id||'').trim();
+    if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
+    const target=await env.DB.prepare('SELECT id,login,account_type FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
+    if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
+    if(String(target.login).toLowerCase()===OWNER||target.role==='admin')return json({ok:false,error:'Удаление владельца и администраторов запрещено.'},403);
+    if(target.account_type==='manager'){
+      await env.DB.prepare('UPDATE kv_users SET manager_id=NULL WHERE manager_id=?').bind(id).run();
+    }
+    await env.DB.prepare('DELETE FROM kv_sessions WHERE user_id=?').bind(id).run();
+    await env.DB.prepare('DELETE FROM kv_users WHERE id=?').bind(id).run();
+    return json({ok:true,deletedId:id});
+  } catch(error) { return json({ok:false,error:String(error?.message||'Не удалось удалить аккаунт.')},500); }
 }
