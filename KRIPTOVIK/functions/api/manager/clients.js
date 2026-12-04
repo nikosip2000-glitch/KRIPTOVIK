@@ -16,6 +16,8 @@ export async function onRequestGet({request,env}) {
       try{const p=await env.DB.prepare('SELECT progress_json,updated_at FROM kv_course_progress WHERE user_id=? AND course_id=? LIMIT 1').bind(row.id,'intro-trading').first();progress=JSON.parse(p?.progress_json||'{}');updatedAt=p?.updated_at||null;}catch{}
       let achievements=[];try{const a=JSON.parse(row.achievements_json||'[]');if(Array.isArray(a))achievements=a;}catch{}
       const done=Object.keys(progress).filter(k=>/^\d+-0$/.test(k)&&progress[k]===true).length;
+      const grants=await env.DB.prepare("SELECT item_type,item_title FROM kv_access_grants WHERE user_id=? AND status='active' ORDER BY created_at DESC").bind(row.id).all();
+      const access=(grants.results||[]).map(x=>({itemType:x.item_type,title:x.item_title}));
       clients.push({id:row.id,login:row.login,name:row.full_name||row.display_name||row.login,phone:row.phone||'',status:row.status||'Новичок',achievements,createdAt:new Date(Number(row.created_at)*1000).toLocaleDateString('ru-RU'),course:{title:'Вводное обучение',done,total:7,percent:Math.round(done/7*100),updatedAt},access});
     }
     return json({ok:true,manager:{id:manager.id,login:manager.login,referralCode:own?.referral_code||manager.login},clients});
