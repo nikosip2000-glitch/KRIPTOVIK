@@ -226,7 +226,7 @@ body.course-focus .topright{top:16px!important;right:clamp(16px,3vw,42px)!import
 body.course-focus .topright .avatar{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;font-size:17px!important}
 body.course-focus .topright .user-name{font-size:13px!important}
 body.course-focus .topright .user-status{font-size:10px!important}
-body.course-focus .course-work-layout{display:grid!important;grid-template-columns:245px minmax(0,1fr)!important;gap:22px!important;align-items:start!important;margin:108px auto 0!important;max-width:1320px!important}
+body.course-focus .course-work-layout{display:grid!important;grid-template-columns:245px minmax(0,1fr)!important;gap:22px!important;align-items:start!important;margin:108px auto 0!important;width:100%!important;max-width:none!important}
 body.course-focus .course-step-nav{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;overflow:visible!important;padding:0!important;position:sticky!important;top:26px!important}
 body.course-focus .course-step-btn,body.course-focus .course-step-btn.active{width:100%!important;max-width:none!important;min-width:0!important;min-height:62px!important;height:auto!important;flex:initial!important;justify-content:flex-start!important;padding:11px 13px!important;border-radius:13px!important;background:rgba(18,18,24,.92)!important;border:1px solid #2a2a33!important;white-space:normal!important;overflow:visible!important}
 body.course-focus .course-step-btn.active{border-color:#d99a25!important;background:linear-gradient(110deg,#f5b02720,#f5b02708)!important;box-shadow:0 0 0 1px #f5b02718,0 8px 24px #0005!important}
@@ -236,7 +236,7 @@ body.course-focus .course-step-btn small{display:block!important;font-size:10px!
 body.course-focus .course-step-btn.active b{color:#ffe7a0!important}
 body.course-focus .course-step-btn.completed .num{background:#57d69a!important;color:#07130e!important}
 body.course-focus .course-step-btn.completed b{color:#75dfad!important}
-body.course-focus .course-step-content{min-height:620px!important;padding:clamp(22px,3.2vw,42px)!important;border:1px solid #2a2a33!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(22,22,29,.98),rgba(13,13,18,.98))!important;box-shadow:0 24px 70px #0005!important;max-width:980px!important}
+body.course-focus .course-step-content{min-height:620px!important;padding:clamp(22px,3.2vw,42px)!important;border:1px solid #2a2a33!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(22,22,29,.98),rgba(13,13,18,.98))!important;box-shadow:0 24px 70px #0005!important;width:100%!important;max-width:none!important}
 body.course-focus .course-step-content>.pill{display:inline-flex!important;margin-bottom:12px!important;padding:7px 11px!important;letter-spacing:1px!important;font-size:10px!important}
 body.course-focus .course-step-content h2{font-size:clamp(27px,3.2vw,38px)!important;line-height:1.15!important;letter-spacing:-.8px!important;margin:10px 0 16px!important;color:#fff!important}
 body.course-focus .course-step-content>p{font-size:15px!important;line-height:1.85!important;color:#c9c7ce!important;max-width:780px!important}
@@ -313,7 +313,7 @@ body.course-focus .course-work-hero{display:grid!important;position:relative!imp
 body.course-focus .course-work-hero *{animation:none!important;transition:none!important;transform:none!important}
 body.course-focus .course-work-hero h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 body.course-focus .course-work-head{display:flex!important;position:static!important;inset:auto!important;margin:0 0 14px!important}
-body.course-focus .course-work-layout{margin:0 auto!important;max-width:1320px!important}
+body.course-focus .course-work-layout{margin:0!important;width:100%!important;max-width:none!important}
 @media(max-width:700px){
  body.course-focus .top{margin-bottom:12px!important}
  body.course-focus .topright{padding:4px!important}
@@ -465,7 +465,7 @@ try{
   if(window.__cryptoEverydayLoaded!==true){
    await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/courses/crypto-everyday/content.js';script.onload=()=>{window.__cryptoEverydayLoaded=true;resolve();};script.onerror=()=>reject(new Error('Не удалось загрузить учебные материалы курса.'));document.head.appendChild(script);});
   }
-  document.querySelector('.course-work-hero h2').textContent='Крипта в повседневной жизни: Antarctic Wallet';
+  document.querySelector('.course-work-hero h2').textContent='Плати криптой';
   document.querySelector('.course-work-hero p').textContent='Практический курс: регистрация, верификация и оплата покупок криптовалютой по QR-коду через СБП с помощью Antarctic Wallet.';
  }else{
   document.querySelector('.course-work-hero h2').textContent='Вводное обучение';
