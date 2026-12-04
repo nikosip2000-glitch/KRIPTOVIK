@@ -414,6 +414,15 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 @media(max-width:900px){.faq-grid{grid-template-columns:1fr}}
 </style>
 
+<style>
+.reviews-section{padding:48px 0 12px}.reviews-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.reviews-head p{max-width:560px;color:#c5c5ce;line-height:1.55;font-size:14px}.reviews-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.review-card{background:linear-gradient(180deg,#15151d,#0b0b10);border:1px solid var(--bdr);border-radius:16px;padding:18px;min-width:0}.review-author{display:flex;align-items:center;gap:11px;margin-bottom:13px}.review-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,#ffe28a,#a86a08);display:grid;place-items:center;color:#17120a;font-weight:900;overflow:hidden;flex-shrink:0}.review-avatar img{width:100%;height:100%;object-fit:cover}.review-author b{display:block}.review-author small{color:#9696a2;font-size:11px}.review-text{white-space:pre-wrap;overflow-wrap:anywhere;color:#e5e7eb;line-height:1.65}.review-video{width:100%;max-height:440px;border-radius:11px;background:#000}.review-form{margin:24px 0 0;padding:22px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px}.review-form h3{font-size:20px;margin-bottom:8px}.review-form p{color:#a1a1aa;font-size:13px;margin-bottom:14px}.review-mode{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}.review-mode label{padding:9px 13px;border:1px solid var(--bdr);border-radius:9px;cursor:pointer}.review-form textarea,.review-form input[type=file]{width:100%;background:#09090d;border:1px solid #48404a;border-radius:9px;color:#fff;padding:12px;font:inherit}.review-form textarea{min-height:120px;resize:vertical}.review-form .btn-g{border:0;cursor:pointer;margin-top:12px}.review-status{font-size:13px;color:#ffe066;margin-top:10px;min-height:18px}.review-login{margin-top:22px;padding:18px;border:1px solid var(--bdr);border-radius:13px;color:#ddd;background:#111}.review-empty{color:#999;padding:18px;border:1px dashed var(--bdr);border-radius:12px;grid-column:1/-1}
+@media(max-width:700px){.reviews-grid{grid-template-columns:1fr}.reviews-head{display:block}.reviews-head p{margin-top:10px}.review-form{padding:16px}}
+</style>
+<section class="sec reviews-section" id="reviews"><div class="wrap">
+ <div class="reviews-head"><div><div class="kicker">ГОЛОС НАШЕГО СООБЩЕСТВА</div><h2>ОТЗЫВЫ <span class="gold">УЧАСТНИКОВ</span></h2></div><p>Реальный опыт и впечатления участников KRIPTOVIK. Каждый отзыв публикуется сразу после отправки зарегистрированным пользователем.</p></div>
+ <div id="publicReviews" class="reviews-grid"><div class="review-empty">Загружаем отзывы…</div></div>
+ <div id="reviewComposer"></div>
+</div></section>
 <section class="sec" id="faq"><div class="wrap">
   <div class="m-head">
     <div><div class="kicker">ОТВЕТЫ ПО СУЩЕСТВУ • БЕЗ ЗАГАДОК</div><h2>ЧАСТЫЕ <span class="gold">ВОПРОСЫ</span></h2></div>
@@ -502,6 +511,32 @@ bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.cla
 async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
 (async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)return;const data=await response.json(),u=data.user||data;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.name||u.display_name||u.login||'Пользователь';document.getElementById('homeLogin').style.display='none';document.getElementById('homeAccount').style.display='flex';document.getElementById('homeAccountName').textContent=name;document.getElementById('homeAccountStatus').textContent=u.status||'Новичок';const avatar=document.getElementById('homeAccountAvatar');if(u.avatarData||u.avatar_data){const img=document.createElement('img');img.src=u.avatarData||u.avatar_data;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}catch(e){}})();
+
+async function loadPublicReviews(){
+ const root=document.getElementById('publicReviews');if(!root)return;
+ try{
+  const r=await fetch('/api/reviews',{cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка загрузки');
+  if(!d.reviews?.length){root.innerHTML='<div class="review-empty">Пока отзывов нет. Стань первым, кто поделится впечатлениями!</div>';return;}
+  root.innerHTML=d.reviews.map(x=>'<article class="review-card"><div class="review-author"><div class="review-avatar">'+(x.author.avatar?'<img src="'+x.author.avatar+'" alt="">':(x.author.name||'K').trim().charAt(0).toUpperCase())+'</div><div><b>'+reviewEsc(x.author.name)+'</b><small>'+new Date(x.createdAt*1000).toLocaleDateString('ru-RU')+'</small></div></div>'+(x.type==='video'?'<video class="review-video" controls preload="metadata" src="'+x.videoUrl+'"></video>':'<div class="review-text">'+reviewEsc(x.text)+'</div>')+'</article>').join('');
+ }catch(e){root.innerHTML='<div class="review-empty">Не удалось загрузить отзывы. Попробуй обновить страницу.</div>';}
+}
+function reviewEsc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function setupReviewComposer(){
+ const root=document.getElementById('reviewComposer');if(!root)return;
+ try{
+  const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}),d=await r.json(),u=d.user||null;
+  if(!u){root.innerHTML='<div class="review-login">Чтобы оставить отзыв, <a href="login/index.html" style="color:var(--g1);font-weight:800">войдите или зарегистрируйтесь</a>.</div>';return;}
+  root.innerHTML='<form class="review-form" id="reviewForm"><h3>Поделись своим отзывом</h3><p>Выбери один формат: текст или видео. Отзыв сразу появится на сайте.</p><div class="review-mode"><label><input type="radio" name="reviewMode" value="text" checked> Текст</label><label><input type="radio" name="reviewMode" value="video"> Видео</label></div><textarea id="reviewText" maxlength="2000" placeholder="Напиши, что тебе понравилось в KRIPTOVIK…"></textarea><div id="reviewVideoWrap" hidden><input id="reviewVideo" type="file" accept="video/mp4,video/webm,video/quicktime"><small style="display:block;color:#999;margin-top:7px">MP4, WebM или MOV, до 50 МБ.</small></div><button class="btn-g" type="submit">Опубликовать отзыв</button><div class="review-status" id="reviewStatus" role="status"></div></form>';
+  const form=document.getElementById('reviewForm'),txt=document.getElementById('reviewText'),video=document.getElementById('reviewVideo'),wrap=document.getElementById('reviewVideoWrap');
+  form.querySelectorAll('input[name="reviewMode"]').forEach(el=>el.addEventListener('change',()=>{const isVideo=el.value==='video'&&el.checked;txt.hidden=isVideo;wrap.hidden=!isVideo;txt.value='';video.value='';}));
+  form.addEventListener('submit',async e=>{e.preventDefault();const mode=form.querySelector('input[name="reviewMode"]:checked').value,fd=new FormData();if(mode==='text')fd.set('text',txt.value.trim());else if(video.files[0])fd.set('video',video.files[0]);else{document.getElementById('reviewStatus').textContent='Выбери видеофайл.';return;}
+   const status=document.getElementById('reviewStatus'),btn=form.querySelector('button[type=submit]');btn.disabled=true;status.textContent='Публикуем…';
+   try{const resp=await fetch('/api/reviews',{method:'POST',credentials:'same-origin',body:fd}),out=await resp.json();if(!resp.ok||!out.ok)throw new Error(out.error||'Не удалось опубликовать отзыв.');status.textContent='Отзыв опубликован!';txt.value='';video.value='';await loadPublicReviews();}catch(err){status.textContent=err.message||'Ошибка публикации.';}finally{btn.disabled=false;}
+  });
+ }catch(e){root.innerHTML='<div class="review-login">Войдите в аккаунт, чтобы оставить отзыв.</div>';}
+}
+loadPublicReviews();setupReviewComposer();
+
 </script>
 </body>
 </html>
