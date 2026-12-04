@@ -310,10 +310,7 @@ function renderLearningChoice(){
         </div>
       </div>
     </div>
-    <div class="m-foot">
-      <div class="price">${x.p}<span>${x.ps}</span></div>
-      <button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button>
-    </div>`;
+`;
 }
 function renderLearningSubscreen(title,body){
   const x=currentIntroCourse;
@@ -322,7 +319,6 @@ function renderLearningSubscreen(title,body){
     ${body}
     <div class="m-foot">
       <button class="btn-o" onclick="backToLearningChoice()">← Назад</button>
-      <button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button>
     </div>`;
 }
 function backToLearningChoice(){
