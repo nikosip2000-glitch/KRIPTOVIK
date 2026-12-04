@@ -1,4 +1,4 @@
-import { json, currentUser, readJson } from '../auth/_utils.js';
+import { json, currentUser, readJson, randomToken } from '../auth/_utils.js';
 
 const STATUSES = ['Новичок', 'Ученик', 'Мастер', 'Трейдер', 'Аналитик'];
 const ACHIEVEMENTS = new Set(['first-step','intro-graduate','market-observer','risk-guardian','strategy-builder','terminal-explorer','indicator-reader','active-member']);
@@ -46,7 +46,7 @@ export async function onRequestPost({request,env}) {
     const auth=await requireOwner(request,env); if(auth.error)return auth.error;
     const body=await readJson(request), id=String(body.id||'').trim();
     if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
-    const target=await env.DB.prepare('SELECT id,login,account_type,role FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
+    const target=await env.DB.prepare('SELECT id,login,account_type,role,referral_code FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
     if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
     if(String(target.login).toLowerCase()===OWNER)return json({ok:false,error:'Настройки владельца защищены.'},403);
     const accountType=body.accountType==='manager'?'manager':body.accountType==='client'?'client':'';
@@ -62,7 +62,7 @@ export async function onRequestPost({request,env}) {
     const achievements=Array.isArray(body.achievements)?[...new Set(body.achievements.filter(x=>ACHIEVEMENTS.has(x)))]:parseAchievements((await env.DB.prepare('SELECT achievements_json FROM kv_users WHERE id=?').bind(id).first())?.achievements_json);
     const fullName=body.fullName===undefined?undefined:String(body.fullName).trim().slice(0,100);
     const phone=body.phone===undefined?undefined:String(body.phone).trim().slice(0,40);
-    const referralCode=accountType==='manager'?(String(target.login).toLowerCase().replace(/[^a-z0-9._-]/g,'')||crypto.randomUUID().slice(0,8)):null;
+    const referralCode=accountType==='manager'?(target.referral_code||randomToken()):null;
     if(fullName!==undefined&&phone!==undefined){
       await env.DB.prepare('UPDATE kv_users SET account_type=?,status=?,achievements_json=?,manager_id=?,full_name=?,phone=?,referral_code=? WHERE id=?')
         .bind(accountType,status,JSON.stringify(achievements),managerId,fullName,phone,referralCode,id).run();
