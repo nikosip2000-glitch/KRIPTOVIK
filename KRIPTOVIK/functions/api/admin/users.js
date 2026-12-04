@@ -14,10 +14,12 @@ async function requireOwner(request, env) {
 function parseAchievements(value) {
   try { const a=JSON.parse(value||'[]'); return Array.isArray(a)?a.filter(x=>ACHIEVEMENTS.has(x)):[]; } catch { return []; }
 }
+async function ensureAccessTable(env) { await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_access_grants (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,item_type TEXT NOT NULL,item_id TEXT NOT NULL,item_title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active',granted_by TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run(); }
 async function userDetails(env, rows) {
   const users=[];
   for (const row of rows) {
-    let progress={}; let courses=[];
+    let progress={}; let courses=[]; let access=[];
+    try { const g=await env.DB.prepare("SELECT id,item_type,item_id,item_title,status,created_at FROM kv_access_grants WHERE user_id=? ORDER BY created_at DESC").bind(row.id).all(); access=(g.results||[]).map(x=>({id:x.id,itemType:x.item_type,itemId:x.item_id,title:x.item_title,status:x.status,grantedAt:x.created_at})); } catch {}
     try {
       const p=await env.DB.prepare('SELECT progress_json, updated_at FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(row.id,'intro-trading').first();
       progress=JSON.parse(p?.progress_json||'{}');
@@ -28,7 +30,7 @@ async function userDetails(env, rows) {
       accountType:row.account_type||'client',status:String(row.login||'').toLowerCase()===OWNER?'Колян':(row.account_type==='manager'?'Новичок':(row.status||'Новичок')),achievements:parseAchievements(row.achievements_json),
       managerId:row.manager_id||'',managerName:row.manager_name||'',referralCode:row.referral_code||'',
       createdAt:new Date(Number(row.created_at)*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}),
-      courses,progress
+      courses,progress,access
     });
   }
   return users;
@@ -36,6 +38,7 @@ async function userDetails(env, rows) {
 export async function onRequestGet({request,env}) {
   try {
     const auth=await requireOwner(request,env); if(auth.error)return auth.error;
+    await ensureAccessTable(env);
     const result=await env.DB.prepare(`SELECT u.id,u.login,u.display_name,u.full_name,u.phone,u.role,u.created_at,u.account_type,u.status,u.achievements_json,u.manager_id,u.referral_code,m.full_name AS manager_name
       FROM kv_users u LEFT JOIN kv_users m ON m.id=u.manager_id ORDER BY u.created_at DESC`).all();
     return json({ok:true,users:await userDetails(env,result.results||[])});
