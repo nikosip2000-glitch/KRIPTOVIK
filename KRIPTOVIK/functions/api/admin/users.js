@@ -25,7 +25,7 @@ async function userDetails(env, rows) {
     } catch {}
     users.push({
       id:row.id,login:row.login,name:row.full_name||row.display_name||row.login,fullName:row.full_name||'',phone:row.phone||'',
-      accountType:row.account_type||'client',status:row.status||'Новичок',achievements:parseAchievements(row.achievements_json),
+      accountType:row.account_type||'client',status:String(row.login||'').toLowerCase()===OWNER?'Колян':(row.status||'Новичок'),achievements:parseAchievements(row.achievements_json),
       managerId:row.manager_id||'',managerName:row.manager_name||'',referralCode:row.referral_code||'',
       createdAt:new Date(Number(row.created_at)*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}),
       courses,progress
