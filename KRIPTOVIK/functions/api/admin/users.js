@@ -19,7 +19,18 @@ async function userDetails(env, rows) {
   const users=[];
   for (const row of rows) {
     let progress={}; let courses=[]; let access=[];
+    let availableAccess=[];
     try { const g=await env.DB.prepare("SELECT id,item_type,item_id,item_title,status,created_at FROM kv_access_grants WHERE user_id=? ORDER BY created_at DESC").bind(row.id).all(); access=(g.results||[]).map(x=>({id:x.id,itemType:x.item_type,itemId:x.item_id,title:x.item_title,status:x.status,grantedAt:x.created_at})); } catch {}
+    try {
+      const ca=await env.DB.prepare('SELECT course_id,course_title,access_type,created_at FROM kv_course_access WHERE user_id=? ORDER BY created_at DESC').bind(row.id).all();
+      availableAccess=(ca.results||[]).map(x=>({itemType:'course',itemId:x.course_id,title:x.course_title,source:x.course_id==='intro-trading'?'Вводное обучение':(x.access_type==='manual'?'Выдано владельцем':'Доступ к курсу'),grantedAt:x.created_at}));
+    } catch {}
+    for(const grant of access.filter(x=>x.status==='active')){
+      const key=grant.itemType+':'+grant.itemId;
+      const found=availableAccess.find(x=>x.itemType+':'+x.itemId===key);
+      if(found){found.source='Выдано владельцем';found.grantId=grant.id;}
+      else availableAccess.push({...grant,source:'Выдано владельцем',grantId:grant.id});
+    }
     try {
       const p=await env.DB.prepare('SELECT progress_json, updated_at FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(row.id,'intro-trading').first();
       progress=JSON.parse(p?.progress_json||'{}');
@@ -30,7 +41,7 @@ async function userDetails(env, rows) {
       accountType:row.account_type||'client',status:String(row.login||'').toLowerCase()===OWNER?'Колян':(row.account_type==='manager'?'Новичок':(row.status||'Новичок')),achievements:parseAchievements(row.achievements_json),
       managerId:row.manager_id||'',managerName:row.manager_name||'',referralCode:row.referral_code||'',
       createdAt:new Date(Number(row.created_at)*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}),
-      courses,progress,access
+      courses,progress,access,availableAccess
     });
   }
   return users;
