@@ -46,7 +46,7 @@ export async function onRequestPost({request,env}) {
     const auth=await requireOwner(request,env); if(auth.error)return auth.error;
     const body=await readJson(request), id=String(body.id||'').trim();
     if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
-    const target=await env.DB.prepare('SELECT id,login,account_type FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
+    const target=await env.DB.prepare('SELECT id,login,account_type,role FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
     if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
     if(String(target.login).toLowerCase()===OWNER)return json({ok:false,error:'Настройки владельца защищены.'},403);
     const accountType=body.accountType==='manager'?'manager':body.accountType==='client'?'client':'';
