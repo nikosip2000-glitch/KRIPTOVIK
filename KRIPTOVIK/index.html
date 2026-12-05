@@ -457,11 +457,16 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 </div></footer>
 <style>
 .bot.fly{position:fixed!important;bottom:26px;right:26px;z-index:99;box-shadow:0 10px 28px #000,0 0 20px #f5b02766}
-.chat{position:fixed;bottom:92px;right:26px;width:320px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}
+.chat{position:fixed;bottom:92px;right:26px;width:320px;height:290px;display:flex;flex-direction:column;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--bdr);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:width .28s,height .28s,opacity .28s,transform .28s,visibility .28s cubic-bezier(.16,1,.3,1)}
 .chat.open{opacity:1;visibility:visible;transform:none}
-.chat-h{padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}
-.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer}
-.chat-b{padding:14px;height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.chat.expanded{width:min(50vw,720px);height:50vh}
+.chat-h{flex:0 0 auto;padding:13px 16px;background:#101016;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--g1)}
+.chat-actions{display:flex;align-items:center;gap:12px}
+.chat-h button{background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer;line-height:1;padding:2px}
+.chat-h button:hover{color:var(--g1)}
+.chat-b{padding:14px;flex:1;min-height:0;height:210px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.chat-b::-webkit-scrollbar{display:none}
+@media(max-width:640px){.chat.expanded{width:calc(100vw - 24px);height:50vh}}
 .msg{padding:9px 12px;border-radius:10px;max-width:85%;line-height:1.4}
 .msg.ai{background:#191922;border:1px solid var(--bdr);color:#e5e7eb;align-self:flex-start}
 .msg.u{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1a1100;font-weight:700;align-self:flex-end}
@@ -471,7 +476,7 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 </style>
 
 <div class="chat" id="chat">
-  <div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><button onclick="closeChat()">✕</button></div>
+  <div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><div class="chat-actions"><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
   <div class="chat-b" id="cb"><div class="msg ai">ЁУЁУЁУ, дружище! Я ИИ-помощник KRIPTOVIK. Спрашивай, что хочешь!)</div></div>
   <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
 </div>
@@ -492,7 +497,8 @@ function moveBot(toFly){
   anim=bot.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.65}px,${dy*.65-70}px) rotate(${toFly?10:-10}deg) scale(1.1)`},{transform:'translate(0,0) rotate(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'});
   anim.onfinish=()=>bot.classList.remove('moving','smile');
 }
-function closeChat(){chat.classList.remove('open');pinned=false;moveBot(window.scrollY>60);}
+function toggleChatSize(){const expanded=chat.classList.toggle('expanded'),control=document.getElementById('chatResize');control.textContent=expanded?'❐':'□';control.title=expanded?'Уменьшить чат':'Увеличить чат';control.setAttribute('aria-label',control.title);}
+function closeChat(){chat.classList.remove('open','expanded');const control=document.getElementById('chatResize');if(control){control.textContent='□';control.title='Увеличить чат';control.setAttribute('aria-label',control.title);}pinned=false;moveBot(window.scrollY>60);}
 function openChat(){pinned=true;if(!flying)moveBot(true);chat.classList.add('open');}
 window.addEventListener('scroll',()=>{if(chat.classList.contains('open'))return;moveBot(window.scrollY>60);},{passive:true});
 window.addEventListener('resize',()=>{if(!chat.classList.contains('open'))moveBot(window.scrollY>60);});
