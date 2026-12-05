@@ -36,7 +36,7 @@ body.collapsed .side{width:82px;padding-inline:12px}body.collapsed .brand b,body
 
 .chat{position:fixed;bottom:92px;right:26px;width:320px;background:linear-gradient(180deg,#14141a,#0b0b0f);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 45px #000,0 0 25px #f5b02722;z-index:98;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.95);transition:.28s cubic-bezier(.16,1,.3,1)}
 .chat.open{opacity:1;visibility:visible;transform:none}
-@media(max-width:520px){.bot-slot{right:16px;bottom:16px}.chat{right:16px;bottom:78px}}
+.chat{display:flex;flex-direction:column;height:290px;transition:width .28s,height .28s,opacity .28s,transform .28s,visibility .28s}.chat.expanded{width:min(50vw,720px);height:50vh}.chat-b{flex:1;min-height:0;height:auto;overflow-y:auto;scrollbar-width:none}.chat-b::-webkit-scrollbar{display:none}.chat-actions{display:flex;align-items:center;gap:12px}.chat-h button{padding:2px}.chat-f{flex:0 0 auto}@media(max-width:640px){.chat.expanded{width:calc(100vw - 24px);height:50vh}}@media(max-width:520px){.bot-slot{right:16px;bottom:16px}.chat{right:16px;bottom:78px}}
 
 /* Account badge sits opposite the page title and scrolls naturally with the document. */
 .headingrow>.topright{position:static!important;inset:auto!important;transform:none!important;animation:none!important;transition:none!important;z-index:2!important;}
@@ -373,8 +373,8 @@ body.course-focus .course-work-layout{margin:0!important;width:100%!important;ma
 
 <div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-помощника"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div>
 <div class="chat" id="chat">
-  <div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><button onclick="closeChat()">✕</button></div>
-  <div class="chat-b" id="cb"><div class="msg ai">ЁУЁУЁУ, дружище! Я ИИ-помощник KRIPTOVIK. Спрашивай, что хочешь!)</div></div>
+  <div class="chat-h"><span>KORESH</span><div class="chat-actions"><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
+  <div class="chat-b" id="cb"><div class="msg ai">ЁУЁУЁУ! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Привет, Незнакомец! Спрашивай, что хочешь!)</div></div>
   <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
 </div>
 </main></div>
@@ -704,7 +704,8 @@ document.getElementById('profileForm').addEventListener('submit',async e=>{e.pre
 
 const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
 let look=false,tOut,pinned=false;
-function closeChat(){chat.classList.remove('open');pinned=false;}
+function toggleChatSize(){const expanded=chat.classList.toggle('expanded'),control=document.getElementById('chatResize');control.textContent=expanded?'❐':'□';control.title=expanded?'Уменьшить чат':'Увеличить чат';control.setAttribute('aria-label',control.title);}
+function closeChat(){chat.classList.remove('open','expanded');const control=document.getElementById('chatResize');if(control){control.textContent='□';control.title='Увеличить чат';control.setAttribute('aria-label',control.title);}pinned=false;}
 function openChat(){pinned=true;chat.classList.add('open');}
 document.addEventListener('mousemove',e=>{if(look)return;pupils.forEach(p=>{const r=p.parentElement.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.5,Math.hypot(dx,dy)/15);p.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px))`;});});
 document.addEventListener('mouseover',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t)bot.classList.add('smile');});
@@ -713,21 +714,20 @@ function reactToInteraction(){look=true;pupils.forEach(p=>p.style.transform='tra
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;reactToInteraction();});
 bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();reactToInteraction();chat.classList.contains('open')?closeChat():openChat();});
 bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reactToInteraction();chat.classList.contains('open')?closeChat():openChat();}});
+window.koreshVisitorName='Незнакомец';
 async function send(){
- const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');
- const text=input.value.trim();if(!text||send.busy)return;
- send.busy=true;btn.disabled=true;btn.textContent='…';
- const user=document.createElement('div');user.className='msg u';user.textContent=text;body.appendChild(user);input.value='';
- const pending=document.createElement('div');pending.className='msg ai';pending.textContent='Думаю…';body.appendChild(pending);body.scrollTop=body.scrollHeight;
- try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!res.ok)throw new Error('API unavailable');const data=await res.json();pending.textContent=data.reply||'Не получилось сформировать ответ.';}
- catch(err){pending.textContent='Пока AI-ответы не подключены к серверу. Сайт открыт как статические файлы. Запусти backend из папки «backend» и открой сайт через локальный сервер — тогда менеджер сможет отвечать свободно.';}
- finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}
+  const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');
+  const message=input.value.trim();if(!message||send.busy)return;
+  const history=[...body.querySelectorAll('.msg')].slice(-10).map(el=>({role:el.classList.contains('u')?'user':'assistant',content:el.textContent.trim()})).filter(x=>x.content);
+  send.busy=true;btn.disabled=true;btn.textContent='…';
+  const user=document.createElement('div');user.className='msg u';user.textContent=message;body.appendChild(user);input.value='';
+  const pending=document.createElement('div');pending.className='msg ai';pending.textContent='Думаю…';body.appendChild(pending);body.scrollTop=body.scrollHeight;
+  try{const res=await fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,userName:window.koreshVisitorName||'Незнакомец'})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Не удалось связаться с ИИ.');pending.textContent=data.reply||'Не получилось сформировать ответ.';}
+  catch(err){pending.textContent=err.message||'Сейчас не удалось связаться с ИИ. Попробуй ещё раз.';}
+  finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}
 }
-
-
-
 async function logout(){try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'})}finally{location.href='/login/'}}document.getElementById('logoutMenu').onclick=logout;document.getElementById('logout2').onclick=logout;
-(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const u=data.user||data;isAdmin=u.role==='admin'&&String(u.login||'').toLowerCase()==='nikosip2000';isManager=u.accountType==='manager'&&!isAdmin;const adminNav=document.getElementById('adminNav');if(adminNav)adminNav.classList.toggle('hidden',!isAdmin);const managerNav=document.getElementById('managerNav');if(managerNav)managerNav.classList.toggle('hidden',!isManager);const displayName=u.fullName||u.name||u.display_name||'Пользователь';const login=u.login||u.username||'';document.getElementById('settingLogin').value=login;document.getElementById('settingFullName').value=u.fullName||u.name||'';document.getElementById('settingPhone').value=u.phone||'';document.getElementById('welcomeName').textContent=displayName;document.getElementById('userName').textContent=displayName;document.getElementById('userStatus').textContent=u.status||'Новичок';setAvatar(u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'');const status=u.status||'Новичок';document.getElementById('status').textContent=status;const launchCourse=new URLSearchParams(location.search).get('course');if(['intro-trading','crypto-everyday','walt-wallet'].includes(launchCourse)){activeCourseId=launchCourse;document.body.classList.add('course-focus');showPage('courses');mountCourseFixedChrome();loadCabinetCourseWorkspace();requestAnimationFrame(mountCourseFixedChrome)}else if(isManager){showPage('manager')}else{const p=location.hash.slice(1);if(labels[p])showPage(p);else showPage('profile')}}catch(e){location.replace('/login/')}})();
+(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const u=data.user||data;isAdmin=u.role==='admin'&&String(u.login||'').toLowerCase()==='nikosip2000';isManager=u.accountType==='manager'&&!isAdmin;const adminNav=document.getElementById('adminNav');if(adminNav)adminNav.classList.toggle('hidden',!isAdmin);const managerNav=document.getElementById('managerNav');if(managerNav)managerNav.classList.toggle('hidden',!isManager);const displayName=u.fullName||u.name||u.display_name||u.login||u.username||'Пользователь';window.koreshVisitorName=displayName;const chatWelcome=document.querySelector('#cb .msg.ai');if(chatWelcome)chatWelcome.textContent='ЁУЁУЁУ! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Привет, '+displayName+'! Спрашивай, что хочешь!)';const login=u.login||u.username||'';document.getElementById('settingLogin').value=login;document.getElementById('settingFullName').value=u.fullName||u.name||'';document.getElementById('settingPhone').value=u.phone||'';document.getElementById('welcomeName').textContent=displayName;document.getElementById('userName').textContent=displayName;document.getElementById('userStatus').textContent=u.status||'Новичок';setAvatar(u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'');const status=u.status||'Новичок';document.getElementById('status').textContent=status;const launchCourse=new URLSearchParams(location.search).get('course');if(['intro-trading','crypto-everyday','walt-wallet'].includes(launchCourse)){activeCourseId=launchCourse;document.body.classList.add('course-focus');showPage('courses');mountCourseFixedChrome();loadCabinetCourseWorkspace();requestAnimationFrame(mountCourseFixedChrome)}else if(isManager){showPage('manager')}else{const p=location.hash.slice(1);if(labels[p])showPage(p);else showPage('profile')}}catch(e){location.replace('/login/')}})();
 </script></body></html>
 
 <style id="course-only-header-polish">
