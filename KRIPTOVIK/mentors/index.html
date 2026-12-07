@@ -214,6 +214,16 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 </style>
+
+<style id="koresh-unified-chat">
+.chat{display:flex!important;flex-direction:column!important;width:min(460px,calc(100vw - 32px))!important;height:min(62vh,600px)!important;max-width:none!important;min-height:360px!important;}
+.chat.expanded{width:min(680px,calc(100vw - 32px))!important;height:min(78vh,780px)!important;}
+.chat-h{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;}
+.chat-actions{display:flex;align-items:center;gap:12px}
+.chat-b{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;}
+.chat-f{flex:0 0 auto!important;}
+@media(max-width:640px){.chat{right:12px!important;bottom:78px!important;width:calc(100vw - 24px)!important;height:56vh!important;min-height:300px!important}.chat.expanded{width:calc(100vw - 24px)!important;height:78vh!important}}
+</style>
 </head>
 <body>
 
@@ -305,8 +315,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 </div>
 
 <div class="chat" id="chat">
-  <div class="chat-h"><span>KRIPTOVIK AI-МЕНЕДЖЕР</span><button onclick="closeChat()">✕</button></div>
-  <div class="chat-b" id="cb"><div class="msg ai">ЁУ! Подсказать по наставникам KRIPTOVIK, Александру Базылеву или Марату Газизову?</div></div>
+  <div class="chat-h"><span>KORESH</span><div class="chat-actions"><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
+  <div class="chat-b" id="cb"><div class="msg ai">ЁУЁУЁУ, Незнакомец! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)</div></div>
   <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
 </div>
 
@@ -448,7 +458,7 @@ document.addEventListener('mouseover',e=>{const t=e.target.closest('a,button,inp
 document.addEventListener('mouseout',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(t&&!t.contains(e.relatedTarget)&&!chat.classList.contains('open'))bot.classList.remove('smile');});
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[role=button],.m-card,.box,.card,#bot');if(!t)return;look=true;pupils.forEach(p=>p.style.transform='translate(-50%,-50%)');bot.classList.add('smile');if(re){re.classList.remove('wink');void re.offsetWidth;re.classList.add('wink');}clearTimeout(tOut);tOut=setTimeout(()=>look=false,850);});
 bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chat.classList.contains('open')?closeChat():openChat();}});
-async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});if(!r.ok)throw new Error('API unavailable');const d=await r.json();p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent='AI-ответы пока не подключены. Чтобы менеджер мог свободно общаться, запусти сервер из папки backend, настрой ключ API в .env и открывай сайт через localhost или серверный домен.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
+async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;const history=[...body.querySelectorAll('.msg')].slice(-10).map(el=>({role:el.classList.contains('u')?'user':'assistant',content:el.textContent.trim()})).filter(x=>x.content);send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,userName:window.koreshVisitorName||'Незнакомец'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Не удалось связаться с ИИ.');p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent=e.message||'Сейчас не удалось связаться с ИИ. Попробуй ещё раз.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
 const startMentor=new URLSearchParams(location.search).get('mentor');setM(MENTORS[startMentor]?startMentor:'kr');
 </script>
@@ -459,6 +469,12 @@ const startMentor=new URLSearchParams(location.search).get('mentor');setM(MENTOR
 
 <script>
 (()=>{const curtain=document.getElementById('mentorTransition');if(!curtain)return;window.setTimeout(()=>curtain.remove(),4500)})();
+</script>
+<script>function toggleChatSize(){const chat=document.getElementById('chat'),expanded=chat.classList.toggle('expanded'),control=document.getElementById('chatResize');control.textContent=expanded?'❐':'□';control.title=expanded?'Уменьшить чат':'Увеличить чат';control.setAttribute('aria-label',control.title);}</script>
+
+<script id="koresh-identity">
+window.koreshVisitorName='Незнакомец';
+(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u)return;const name=String(u.fullName||u.full_name||u.displayName||u.display_name||u.name||u.login||u.username||'').trim();if(!name)return;window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';}catch(e){}})();
 </script>
 </body>
 </html>
