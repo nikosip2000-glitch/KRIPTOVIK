@@ -111,6 +111,22 @@ body.study-active #studyPage{display:block;animation:studyPageIn .45s ease both}
 @media(max-width:900px){.study-workspace{grid-template-columns:1fr}.study-sidebar{position:relative;top:auto;max-height:none}.study-sidebar .study-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.study-main .study-hero{min-height:190px}.study-chart{opacity:.38}}
 @media(max-width:560px){#studyPage{padding:14px 0 35px}.study-topbar{align-items:flex-start}.study-topbar strong{font-size:14px}.study-top-actions{width:100%}.study-top-actions button{flex:1}.study-sidebar{padding:12px}.study-sidebar .study-modules{grid-template-columns:1fr 1fr}.study-sidebar .study-module{padding:10px}.study-sidebar .study-module b{font-size:11px}.study-sidebar .study-module small{font-size:10px}.study-main .study-hero{padding:19px;min-height:210px}.study-hero h2{font-size:24px;max-width:100%}.study-hero p{max-width:100%;font-size:13px}.study-chart{right:12px;bottom:10px;opacity:.2}.study-main .study-stats{gap:6px}.study-main .study-stat{padding:9px}.study-main .study-stat b{font-size:18px}.study-main .study-stat span{font-size:10px}.study-content{padding:15px;min-height:360px}.study-content p{font-size:14px}.study-actions>*{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){#studyPage *,#studyPage *:before,#studyPage *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Full-screen golden wave transition into Courses */
+.course-transition{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:auto;background:radial-gradient(ellipse at 50% 55%,#241707 0%,#090806 46%,#030304 100%);animation:ctCurtain 2.45s cubic-bezier(.76,0,.24,1) forwards}
+.course-transition:before{content:"";position:absolute;inset:-20%;opacity:.62;background-image:radial-gradient(circle,#ffe9a1 0 1px,transparent 1.8px),radial-gradient(circle,#f5b027 0 1px,transparent 2px);background-size:83px 91px,137px 121px;background-position:12px 20px,48px 67px;animation:ctSpark 2.1s ease-out both}
+.course-transition__wave{position:absolute;left:-32%;width:164%;height:62vh;bottom:-72vh;border-radius:48% 52% 0 0 / 18% 22% 0 0;background:linear-gradient(180deg,#fff3bd 0%,#ffe066 3%,#f5b027 9%,#a85e05 22%,#251303 55%,transparent 78%);border-top:3px solid #fff3bd;box-shadow:0 -8px 26px #ffe066aa,0 -28px 90px #f5a40088,inset 0 18px 30px #fff0a655;transform:rotate(-7deg);animation:ctWave 2.05s cubic-bezier(.65,0,.35,1) forwards}
+.course-transition__wave:after{content:"";position:absolute;left:0;right:0;top:7px;height:7px;background:linear-gradient(90deg,transparent,#fff8d8 22%,#fff 48%,#ffe066 72%,transparent);filter:blur(4px);opacity:.9}
+.course-transition__wave--two{height:48vh;bottom:-78vh;transform:rotate(8deg);opacity:.82;animation:ctWaveTwo 2.15s cubic-bezier(.65,0,.35,1) .08s forwards;background:linear-gradient(180deg,#fff8d9 0%,#ffe066 4%,#e99512 13%,#8c4d04 28%,#170e05 62%,transparent 82%);box-shadow:0 -7px 22px #ffe066aa,0 -24px 75px #f5a40077}
+.course-transition__glint{position:absolute;left:-20%;top:48%;width:140%;height:2px;background:linear-gradient(90deg,transparent,#ffe9a1 25%,#fff 50%,#ffe066 72%,transparent);box-shadow:0 0 18px 5px #f5b02799;transform:rotate(-9deg);animation:ctGlint 1.55s ease-out .25s both}
+.course-transition__label{position:absolute;left:0;right:0;top:44%;text-align:center;color:#ffe7a0;font-size:clamp(13px,1.5vw,19px);font-weight:800;letter-spacing:.42em;text-shadow:0 0 22px #f5b027;animation:ctLabel 1.35s ease both}
+@keyframes ctWave{0%{bottom:-76vh}38%{bottom:-9vh}70%{bottom:14vh}100%{bottom:115vh}}
+@keyframes ctWaveTwo{0%{bottom:-82vh}42%{bottom:2vh}74%{bottom:22vh}100%{bottom:125vh}}
+@keyframes ctGlint{0%{opacity:0;transform:translateY(45vh) rotate(-9deg)}35%{opacity:1}100%{opacity:0;transform:translateY(-55vh) rotate(-9deg)}}
+@keyframes ctSpark{0%{opacity:0;transform:scale(.92)}35%{opacity:.85}100%{opacity:0;transform:scale(1.12)}}
+@keyframes ctLabel{0%,100%{opacity:0;transform:translateY(12px);filter:blur(5px)}25%,72%{opacity:1;transform:none;filter:none}}
+@keyframes ctCurtain{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.course-transition{display:none!important}}
 </style>
 <style>
 /* Shared master header — identical across all pages */
@@ -190,6 +206,13 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 }
 </style></head>
 <body>
+<div class="course-transition" id="courseTransition" aria-hidden="true">
+  <div class="course-transition__wave"></div>
+  <div class="course-transition__wave course-transition__wave--two"></div>
+  <div class="course-transition__glint"></div>
+  <div class="course-transition__label">KRIPTOVIK · КУРСЫ</div>
+</div>
+
 <header><div class="hdr-bg"></div><div class="nav">
 <div class="brand-box"><a href="../index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
 <ul class="menu"><li><a href="../courses/index.html" class="act">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#crypto">Крипта</a><a href="../courses/index.html#forex">Форекс</a><a href="../courses/index.html#algo">Алготрейдинг</a><a href="../courses/index.html#psy">Психология</a></div></li>
@@ -498,6 +521,10 @@ if(new URLSearchParams(location.search).get('study')==='1'){
 
 <script>
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.displayName||u.name||u.display_name||u.login||'Пользователь';const login=document.getElementById('siteLogin'),account=document.getElementById('siteAccount');if(login)login.style.display='none';if(account)account.style.display='flex';const nameEl=document.getElementById('siteAccountName'),statusEl=document.getElementById('siteAccountStatus'),avatar=document.getElementById('siteAccountAvatar');if(nameEl)nameEl.textContent=name;if(statusEl)statusEl.textContent=u.status||'Новичок';if(avatar){const src=u.avatarData||u.avatar_data||'';if(src){const img=document.createElement('img');img.src=src;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}}catch(e){}})();
+</script>
+
+<script>
+(()=>{const curtain=document.getElementById('courseTransition');if(!curtain)return;curtain.addEventListener('animationend',event=>{if(event.animationName==='ctCurtain')curtain.remove()});window.setTimeout(()=>curtain.remove(),3000)})();
 </script>
 </body>
 </html>
