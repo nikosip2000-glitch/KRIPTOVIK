@@ -1,5 +1,5 @@
 import { currentUser } from './auth/_utils.js';
-import { KORESH_COURSE_KNOWLEDGE } from './koresh/course-knowledge.js';
+import { KORESH_COURSE_KNOWLEDGE } from '../_shared/koresh-course-knowledge.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
