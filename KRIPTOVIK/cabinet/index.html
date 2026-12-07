@@ -489,7 +489,7 @@ try{
  if(!course)throw new Error('Для этого аккаунта пока нет доступа к курсу. Открой каталог и нажми «Начать обучение».');
  const courseFiles={
   'crypto-everyday':['crypto-everyday','__cryptoEverydayLoaded','Плати криптой','Практический курс: регистрация, верификация и оплата покупок криптовалютой по QR-коду через СБП с помощью Antarctic Wallet.'],
-  'walt-wallet':['walt-wallet','__waltWalletLoaded','WALT — КРИПТОПОРТФЕЛЬ','Практический курс по кошельку Walt в Telegram: криптопортфель, P2P, Earn, DeFi, фьючерсы, бонусная программа и безопасность.'],
+  'walt-wallet':['walt-wallet','__waltWalletLoaded','WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА','Практический курс по кошельку Walt в Telegram: криптопортфель, P2P, Earn, DeFi, фьючерсы, бонусная программа и безопасность.'],
   'crypto-basics':['crypto-basics','__cryptoBasicsLoaded','КРИПТОБАЗА','Основы криптовалют, блокчейна, Bitcoin, Ethereum и токенов — коротко и по делу.'],
   'crypto-market':['crypto-market','__cryptoMarketLoaded','КАК РАБОТАЕТ КРИПТОРЫНОК','Изучаем биржи, спрос и предложение, движение цены, ликвидность, новости и рыночные циклы.'],
   'crypto-wallets':['crypto-wallets','__cryptoWalletsLoaded','КОШЕЛЬКИ И БЕЗОПАСНОСТЬ','Как хранить крипту, проверять переводы и защищать кошелёк от ошибок и мошенников.']
@@ -706,7 +706,8 @@ async function loadMyCourses(){
   const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
   if(response.status===401){root.innerHTML='<div class="course-access-empty"><div class="big">🔐</div><h3>Нужно войти в аккаунт</h3><p>Авторизуйся, чтобы увидеть свои курсы.</p><a class="goldbtn" href="/login/" style="display:inline-block;text-decoration:none">Войти</a></div>';return;}
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось загрузить список курсов.');
-  const courses=data.courses||[];
+  const courseOrder=['crypto-basics','crypto-everyday','walt-wallet','crypto-market','crypto-wallets'];
+  const courses=(data.courses||[]).slice().sort((a,b)=>{const ai=courseOrder.indexOf(a.courseId),bi=courseOrder.indexOf(b.courseId);if(ai<0&&bi<0)return 0;if(ai<0)return 1;if(bi<0)return -1;return ai-bi;});
   if(!courses.length){root.innerHTML='<div class="course-access-empty"><div class="big">📚</div><h3>Пока здесь пусто</h3><p>Выбери курс в каталоге. Бесплатные курсы можно открыть прямо из каталога.</p><a href="/courses/" class="goldbtn" style="display:inline-block;text-decoration:none">Выбрать обучение</a></div>';return;}
   const progressByCourse={};
   await Promise.all(courses.map(async course=>{try{const pr=await fetch('/api/courses/progress?courseId='+encodeURIComponent(course.courseId),{credentials:'same-origin',cache:'no-store'});if(pr.ok){const pd=await pr.json();progressByCourse[course.courseId]=pd.progress||{};}}catch(e){progressByCourse[course.courseId]={};}}));
