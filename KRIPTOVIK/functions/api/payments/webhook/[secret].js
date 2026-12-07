@@ -9,17 +9,16 @@ async function validSignature(token,raw,signature){
 }
 async function ensureTables(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_access_grants(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,item_type TEXT NOT NULL,item_id TEXT NOT NULL,item_title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active',granted_by TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
- await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_payment_orders(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,item_type TEXT NOT NULL,item_id TEXT NOT NULL,item_title TEXT NOT NULL,amount TEXT NOT NULL,fiat TEXT NOT NULL,status TEXT NOT NULL,invoice_id TEXT UNIQUE,pay_url TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,paid_at INTEGER,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
+ await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_course_access(user_id TEXT NOT NULL,course_id TEXT NOT NULL,course_title TEXT NOT NULL,access_type TEXT NOT NULL DEFAULT 'self-study',created_at INTEGER NOT NULL,PRIMARY KEY(user_id,course_id),FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
 }
 export async function onRequestPost({request,env,params}){
  try{
   if(!env.DB||!env.CRYPTOPAY_API_TOKEN)return json({ok:false,error:'Payment service is not configured.'},503);
-  const pathSecret=String(env.CRYPTOPAY_WEBHOOK_PATH||'');
-  if(!pathSecret||!params?.secret||!safeEqual(String(params.secret),pathSecret))return json({ok:false},404);
+  const secret=String(env.CRYPTOPAY_WEBHOOK_PATH||'');
+  if(!secret||!params?.secret||!safeEqual(String(params.secret),secret))return json({ok:false},404);
   const raw=await request.text(),signature=request.headers.get('crypto-pay-api-signature')||'';
   if(!await validSignature(env.CRYPTOPAY_API_TOKEN,raw,signature))return json({ok:false,error:'Invalid signature.'},401);
-  const update=JSON.parse(raw);
-  if(update.update_type!=='invoice_paid')return json({ok:true,ignored:true});
+  const update=JSON.parse(raw);if(update.update_type!=='invoice_paid')return json({ok:true,ignored:true});
   const invoice=update.payload||{},invoiceId=String(invoice.invoice_id||'');
   if(!invoiceId||invoice.status!=='paid')return json({ok:false,error:'Invalid invoice payload.'},400);
   await ensureTables(env);
@@ -27,16 +26,23 @@ export async function onRequestPost({request,env,params}){
   if(!order)return json({ok:true,ignored:true});
   let payload={};try{payload=JSON.parse(invoice.payload||'{}')}catch{}
   if(payload.order_id!==order.id||payload.user_id!==order.user_id||payload.product_id!==order.item_id)return json({ok:false,error:'Invoice payload mismatch.'},400);
-  const supportedAssets=['USDT','TON','BTC','ETH','LTC','BNB','TRX','USDC'];
-  if(invoice.currency_type!=='fiat'||invoice.fiat!=='USD'||Number(invoice.amount)!==Number(order.amount)||!supportedAssets.includes(String(invoice.paid_asset||'').toUpperCase()))return json({ok:false,error:'Invoice amount or asset mismatch.'},400);
+  const assets=['USDT','TON','BTC','ETH','LTC','BNB','TRX','USDC'];
+  if(invoice.currency_type!=='fiat'||invoice.fiat!=='USD'||Number(invoice.amount)!==Number(order.amount)||!assets.includes(String(invoice.paid_asset||'').toUpperCase()))return json({ok:false,error:'Invoice amount or asset mismatch.'},400);
   const now=Math.floor(Date.now()/1000);
-  await env.DB.batch([
-   env.DB.prepare("UPDATE kv_payment_orders SET status='paid',paid_at=COALESCE(paid_at,?),updated_at=? WHERE invoice_id=? AND status IN ('creating','pending','paid')").bind(now,now,invoiceId),
-   env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
-    SELECT ?,user_id,item_type,item_id,item_title,'active','cryptopay',?,? FROM kv_payment_orders o
-    WHERE o.invoice_id=? AND o.status='paid'
-    AND NOT EXISTS(SELECT 1 FROM kv_access_grants g WHERE g.user_id=o.user_id AND g.item_type=o.item_type AND g.item_id=o.item_id AND g.status='active')`).bind(crypto.randomUUID(),now,now,invoiceId)
-  ]);
+  await env.DB.prepare("UPDATE kv_payment_orders SET status='paid',paid_at=COALESCE(paid_at,?),updated_at=? WHERE invoice_id=? AND status IN ('creating','pending','paid')").bind(now,now,invoiceId).run();
+  if(order.item_type==='course'){
+   const titles={"walt-wallet":"WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА","crypto-market":"КАК РАБОТАЕТ КРИПТОРЫНОК","crypto-wallets":"КОШЕЛЬКИ И БЕЗОПАСНОСТЬ","forex-basics":"ФОРЕКС С НУЛЯ","forex-mt5":"ФОРЕКС В MT5","gold-basics":"ЗОЛОТО: ОСНОВЫ ТОРГОВЛИ","gold-tuda-suda":"ТУДА-СЮДА","algo-mt5":"СОВЕТНИКИ В MT5","algo-strategies":"СТРАТЕГИИ И НАСТРОЙКИ РОБОТОВ","algo-testing":"ТЕСТИРОВАНИЕ РОБОТОВ В MT5","algo-multibot":"MULTIBOT — ФЛАГМАН KRIPTOVIK + MULTIBOT В ПОДАРОК"};
+   const title=titles[order.item_id];if(!title)return json({ok:false,error:'Unknown paid course.'},400);
+   await env.DB.prepare("INSERT OR IGNORE INTO kv_course_access(user_id,course_id,course_title,access_type,created_at) VALUES(?,?,?,'purchased',?)").bind(order.user_id,order.item_id,title,now).run();
+   if(order.item_id==='algo-multibot'){
+    await env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
+     SELECT ?,?,'robot','robot-multibot','MULTIBOT','active','cryptopay',?,?
+     WHERE NOT EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type='robot' AND item_id='robot-multibot' AND status='active')`).bind(crypto.randomUUID(),order.user_id,now,now,order.user_id).run();
+   }
+  }
+  await env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
+   SELECT ?,user_id,item_type,item_id,item_title,'active','cryptopay',?,? FROM kv_payment_orders o WHERE o.invoice_id=? AND o.status='paid'
+   AND NOT EXISTS(SELECT 1 FROM kv_access_grants g WHERE g.user_id=o.user_id AND g.item_type=o.item_type AND g.item_id=o.item_id AND g.status='active')`).bind(crypto.randomUUID(),now,now,invoiceId).run();
   return json({ok:true,paid:true});
  }catch(error){return json({ok:false,error:String(error?.message||'Webhook processing failed.')},500);}
 }
