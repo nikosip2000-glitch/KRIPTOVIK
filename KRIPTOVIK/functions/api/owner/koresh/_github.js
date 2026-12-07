@@ -33,7 +33,7 @@ export async function githubRequest(env, path, options = {}) {
   try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
   if (!response.ok) {
     const status = response.status === 401 || response.status === 403 ? 502 : response.status;
-    return { error: json({ ok: false, error: 'GitHub API: ' + String(data.message || response.statusText || 'ошибка запроса').slice(0, 240) }, status) };
+    return { status: response.status, error: json({ ok: false, error: 'GitHub API: ' + String(data.message || response.statusText || 'ошибка запроса').slice(0, 240) }, status) };
   }
   return { data };
 }
