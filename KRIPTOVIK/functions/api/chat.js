@@ -1,4 +1,5 @@
 import { currentUser } from './auth/_utils.js';
+import { KORESH_COURSE_KNOWLEDGE } from './koresh/course-knowledge.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
@@ -85,7 +86,13 @@ export async function onRequestPost({ request, env }) {
     ? String(sessionUser.full_name || sessionUser.display_name || sessionUser.login || 'Пользователь').trim().slice(0, 80)
     : 'Незнакомец';
 
-  const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+  const messages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    {
+      role: 'system',
+      content: 'УЧЕБНАЯ БАЗА KRIPTOVIK — ТРИ КРИПТОКУРСА. Ты изучил все перечисленные уроки и итоговые тесты. Используй эти материалы как точный источник при ответах. Если пользователь задаёт вопрос из теста, назови правильный ответ и коротко объясни почему. Не угадывай: если вопрос отличается от тестового, ответь по содержанию уроков. Объясняй простыми словами, без воды, при необходимости приводи один понятный пример. Не утверждай, что пользователь прошёл курс или тест.\n' + JSON.stringify(KORESH_COURSE_KNOWLEDGE)
+    }
+  ];
 
   let storedHistory = clientHistory;
   if (sessionUser && env.DB) {
