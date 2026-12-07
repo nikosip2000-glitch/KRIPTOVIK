@@ -25,7 +25,7 @@ async function syncLearningRewards(env, userId, progress) {
     .bind(status, JSON.stringify(achievements), userId).run();
 }
 
-function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return ['intro-trading', 'crypto-everyday', 'walt-wallet'].includes(id) ? id : null; }
+function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return ['intro-trading', 'crypto-everyday', 'walt-wallet', 'crypto-basics', 'crypto-market', 'crypto-wallets'].includes(id) ? id : null; }
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
     const body = await readJson(request);
-    const courseId = ['intro-trading', 'crypto-everyday', 'walt-wallet'].includes(String(body.courseId || 'intro-trading')) ? String(body.courseId || 'intro-trading') : null;
+    const courseId = ['intro-trading', 'crypto-everyday', 'walt-wallet', 'crypto-basics', 'crypto-market', 'crypto-wallets'].includes(String(body.courseId || 'intro-trading')) ? String(body.courseId || 'intro-trading') : null;
     if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
     if (!body.progress || typeof body.progress !== 'object' || Array.isArray(body.progress)) return json({ ok: false, error: 'Некорректный прогресс.' }, 400);
     const clean = {};
