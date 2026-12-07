@@ -1,6 +1,6 @@
 import { json, readJson } from '../../auth/_utils.js';
 import { requireOwner, sameOrigin, auditOwnerAction } from './_auth.js';
-import { REPO, BASE_BRANCH, validProjectPath, githubRequest, decodeGithubFile } from './_github.js';
+import { REPO, BASE_BRANCH, validProjectPath, isEditablePath, githubRequest, decodeGithubFile } from './_github.js';
 
 function parseModelJson(value) {
   let text = String(value || '').trim();
@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
     if (tree.error) return tree.error;
     if (tree.data.truncated) return json({ ok: false, error: 'Слишком большой проект для автоматического анализа. Выбери конкретный файл в редакторе.' }, 413);
     const paths = (tree.data.tree || [])
-      .filter(x => x.type === 'blob' && validProjectPath(x.path))
+      .filter(x => x.type === 'blob' && validProjectPath(x.path) && isEditablePath(x.path))
       .map(x => x.path)
       .slice(0, 500);
     if (!paths.length) return json({ ok: false, error: 'Не удалось получить список файлов проекта.' }, 502);
