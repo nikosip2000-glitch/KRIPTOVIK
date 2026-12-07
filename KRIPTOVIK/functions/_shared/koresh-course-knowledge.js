@@ -810,7 +810,6 @@ export const KORESH_COURSE_KNOWLEDGE = {
       }
     ]
   },
-{
   "АЛГОТРЕЙДИНГ С НУЛЯ": {
     "lessons": [
       {
@@ -1541,5 +1540,4 @@ export const KORESH_COURSE_KNOWLEDGE = {
       }
     ]
   }
-}
 };
