@@ -3,7 +3,11 @@ import { requireOwner, sameOrigin, auditOwnerAction } from './_auth.js';
 import { REPO, BASE_BRANCH, validProjectPath, isEditablePath, githubRequest, decodeGithubFile } from './_github.js';
 
 function parseModelJson(value) {
-  if (value && typeof value === 'object') {\n    if (value.response && typeof value.response === 'object') return value.response;\n    if (typeof value.response === 'string') return parseModelJson(value.response);\n    return value;\n  }
+  if (value && typeof value === 'object') {
+    if (value.response && typeof value.response === 'object') return value.response;
+    if (typeof value.response === 'string') return parseModelJson(value.response);
+    return value;
+  }
   let text = String(value || '').trim();
   text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   try { return JSON.parse(text); } catch {}
