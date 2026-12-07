@@ -27,7 +27,8 @@ export async function onRequestPost({request,env,params}){
   if(!order)return json({ok:true,ignored:true});
   let payload={};try{payload=JSON.parse(invoice.payload||'{}')}catch{}
   if(payload.order_id!==order.id||payload.user_id!==order.user_id||payload.product_id!==order.item_id)return json({ok:false,error:'Invoice payload mismatch.'},400);
-  if(invoice.currency_type!=='fiat'||invoice.fiat!=='USD'||Number(invoice.amount)!==Number(order.amount)||invoice.paid_asset!=='JET')return json({ok:false,error:'Invoice amount or asset mismatch.'},400);
+  const supportedAssets=['USDT','TON','BTC','ETH','LTC','BNB','TRX','USDC'];
+  if(invoice.currency_type!=='fiat'||invoice.fiat!=='USD'||Number(invoice.amount)!==Number(order.amount)||!supportedAssets.includes(String(invoice.paid_asset||'').toUpperCase()))return json({ok:false,error:'Invoice amount or asset mismatch.'},400);
   const now=Math.floor(Date.now()/1000);
   await env.DB.batch([
    env.DB.prepare("UPDATE kv_payment_orders SET status='paid',paid_at=COALESCE(paid_at,?),updated_at=? WHERE invoice_id=? AND status IN ('creating','pending','paid')").bind(now,now,invoiceId),
