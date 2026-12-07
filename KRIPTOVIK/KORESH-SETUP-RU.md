@@ -37,7 +37,7 @@
 - `GET /api/owner/koresh/repo` — список файлов; `?path=KRIPTOVIK/...` — содержимое файла.
 - `POST /api/owner/koresh/plan` — AI-анализ задачи и подготовка предложения.
 - `GET/POST/PATCH /api/owner/koresh/changes` — список, создание и подтверждение предложений.
-- `GET/POST/DELETE /api/owner/koresh/memory` — личная память владельца.
+- `GET/POST/DELETE /api/owner/koresh/memory` — личная память владельца.\n- `GET/POST/DELETE /api/koresh/memory` — память текущего зарегистрированного пользователя.
 
 ## Как пользоваться
 
