@@ -4,7 +4,7 @@ export const REPO = 'nikosip2000-glitch/KRIPTOVIK';
 export const BASE_BRANCH = 'main';
 const API = 'https://api.github.com';
 
-export function validProjectPath(value) {
+export function isEditablePath(value) {\n  return /\\.(html?|css|js|mjs|json|sql|md|txt|xml|svg|ya?ml|toml|webmanifest|csv)$/i.test(String(value || ''));\n}\n\nexport function validProjectPath(value) {
   const path = String(value || '').replace(/^\/+/, '');
   if (!path.startsWith('KRIPTOVIK/')) return null;
   if (path.includes('..') || path.includes('\\') || path.includes('//')) return null;
