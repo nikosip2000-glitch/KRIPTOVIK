@@ -34,6 +34,7 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request);
     const title = String(body?.title || 'Изменения KORESH').trim().slice(0, 120);
     const input = Array.isArray(body?.changes) ? body.changes : [];
+    if (JSON.stringify(input).length > 1000000) return json({ ok: false, error: 'Пакет изменений превышает 1 МБ.' }, 413);
     if (!input.length || input.length > 10) return json({ ok: false, error: 'Можно подготовить от 1 до 10 файлов за раз.' }, 400);
 
     const changes = [];
@@ -71,6 +72,7 @@ export async function onRequestPatch({ request, env }) {
     const auth = await requireOwner(request, env);
     if (auth.response) return auth.response;
     const body = await readJson(request);
+    if (body?.approved !== true) return json({ ok: false, error: 'Для отправки изменений требуется явное подтверждение владельца.' }, 400);
     const id = String(body?.id || '');
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ ok: false, error: 'Некорректный ID изменения.' }, 400);
     await ensureChangesTable(env);
@@ -82,15 +84,20 @@ export async function onRequestPatch({ request, env }) {
     const changes = JSON.parse(proposal.changes_json || '[]');
     const base = await githubRequest(env, '/repos/' + REPO + '/git/ref/heads/' + BASE_BRANCH);
     if (base.error) return base.error;
-    const branchName = 'koresh/approved-' + id.slice(0, 8);
+    const branchName = 'koresh-approved-' + id.slice(0, 8);
     const ref = await githubRequest(env, '/repos/' + REPO + '/git/refs', {
       method: 'POST',
       body: JSON.stringify({ ref: 'refs/heads/' + branchName, sha: base.data.object.sha })
     });
     if (ref.error && ref.status !== 422) return ref.error;
     if (ref.error && ref.status === 422) {
-      const existing = await githubRequest(env, '/repos/' + REPO + '/git/ref/heads/' + branchName);
-      if (existing.error) return existing.error;
+      const removed = await githubRequest(env, '/repos/' + REPO + '/git/refs/heads/' + branchName, { method: 'DELETE' });
+      if (removed.error) return removed.error;
+      const recreated = await githubRequest(env, '/repos/' + REPO + '/git/refs', {
+        method: 'POST',
+        body: JSON.stringify({ ref: 'refs/heads/' + branchName, sha: base.data.object.sha })
+      });
+      if (recreated.error) return recreated.error;
     }
     await env.DB.prepare('UPDATE kv_koresh_change_proposals SET branch_name=?,updated_at=? WHERE id=?')
       .bind(branchName, Math.floor(Date.now()/1000), id).run();
