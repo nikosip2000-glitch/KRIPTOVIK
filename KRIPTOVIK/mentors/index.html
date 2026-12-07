@@ -160,8 +160,120 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 }
 @media(max-width:380px){.logo span{font-size:14px}.btn-g{padding:9px 11px}.site-account-meta{display:none}.kpi-row{grid-template-columns:1fr 1fr}}
 </style>
+
+<style>
+/* Golden portal transition into Mentors */
+.store-transition{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:auto;background:radial-gradient(ellipse at 50% 55%,#241707 0%,#090806 46%,#030304 100%);animation:ctCurtain 3.95s cubic-bezier(.76,0,.24,1) forwards}
+.store-transition__learning{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.store-transition__learning span{position:absolute;bottom:-90px;left:var(--x);font-size:clamp(25px,4vw,48px);opacity:0;filter:drop-shadow(0 0 12px #f5b02788);animation:ctLearnFloat var(--dur) ease-in-out var(--delay) infinite}.store-transition__learning span:nth-child(3n){font-size:clamp(32px,5vw,58px)}@keyframes ctLearnFloat{0%{transform:translate3d(0,0,0) rotate(-18deg) scale(.7);opacity:0}14%{opacity:.82}52%{transform:translate3d(35px,-48vh,0) rotate(14deg) scale(1)}86%{opacity:.72}100%{transform:translate3d(-20px,-112vh,0) rotate(-16deg) scale(1.12);opacity:0}}
+.store-transition__wave{position:absolute;left:50%;top:50%;width:34vmax;height:34vmax;max-width:90vw;max-height:90vw;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.08);opacity:0;background:radial-gradient(circle,transparent 42%,#ffe9a1 48%,#f5b027 51%,#9b5b08 55%,rgba(12,9,5,.96) 68%,#030304 76%);box-shadow:0 0 35px 12px #f5b02799,0 0 100px 35px #f5a40055;will-change:transform,opacity;animation:ctPortal 3.65s cubic-bezier(.16,.72,.24,1) forwards}
+.store-transition__wave--two{width:24vmax;height:24vmax;max-width:72vw;max-height:72vw;background:radial-gradient(circle,transparent 43%,#fff8d9 48%,#ffe066 51%,#bd7209 56%,rgba(12,9,5,.94) 70%,#030304 78%);box-shadow:0 0 24px 8px #ffe066aa,0 0 75px 28px #f5a40066;animation:ctPortal 3.45s cubic-bezier(.16,.72,.24,1) .12s forwards}
+.store-transition__glint{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff8d9;box-shadow:0 0 35px 18px #ffe066,0 0 100px 55px #f5a40099;transform:translate(-50%,-50%);animation:ctFlash 2.75s ease-out .25s both}
+.store-transition__label{position:absolute;left:0;right:0;top:44%;text-align:center;color:#ffe7a0;font-size:clamp(13px,1.5vw,19px);font-weight:800;letter-spacing:.42em;text-shadow:0 0 22px #f5b027;animation:ctLabel 1.35s ease both}
+@keyframes ctPortal{0%{opacity:0;transform:translate(-50%,-50%) scale(.08)}18%{opacity:1}78%{opacity:.96}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
+@keyframes ctFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+@keyframes ctSpark{0%{opacity:0;transform:scale(.92)}35%{opacity:.85}100%{opacity:0;transform:scale(1.12)}}
+@keyframes ctLabel{0%,100%{opacity:0;transform:translateY(12px);filter:blur(5px)}25%,72%{opacity:1;transform:none;filter:none}}
+@keyframes ctCurtain{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.store-transition{display:none!important}}
+
+/* Student cap and KR coin centerpiece */
+.store-transition__center{position:fixed;z-index:3;inset:0;width:auto;height:auto;transform:none;pointer-events:none}
+.store-transition__bag{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:clamp(150px,24vw,230px);height:auto;filter:drop-shadow(0 0 15px #f5b027aa) drop-shadow(0 0 42px #f5a40066);animation:ctCartGlow 1.1s ease-in-out infinite alternate}
+.store-transition__slogan{position:absolute;left:50%;top:calc(50% + clamp(82px,10vw,112px));transform:translateX(-50%);width:max-content;max-width:none;overflow:visible;text-align:center;color:#ffe066!important;-webkit-text-fill-color:#ffe066!important;background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;padding:0 .2em!important;border-radius:0!important;font-size:clamp(14px,1.8vw,20px);font-weight:1000;letter-spacing:.13em;text-shadow:0 0 10px #f5b027,0 0 26px #f5a400;white-space:nowrap}.store-transition__slogan span{display:inline-block;opacity:0;animation:ctSloganPop .48s cubic-bezier(.2,1.5,.4,1) forwards}.store-transition__slogan span:nth-child(1){animation-delay:.45s}.store-transition__slogan span:nth-child(2){animation-delay:.51s}.store-transition__slogan span:nth-child(3){animation-delay:.57s}.store-transition__slogan span:nth-child(4){animation-delay:.63s}.store-transition__slogan span:nth-child(5){animation-delay:.69s}.store-transition__slogan span:nth-child(6){animation-delay:.75s}.store-transition__slogan span:nth-child(7){animation-delay:.81s}.store-transition__slogan span:nth-child(8){animation-delay:.87s}.store-transition__slogan span:nth-child(9){animation-delay:.93s}.store-transition__slogan span:nth-child(10){animation-delay:.99s}.store-transition__slogan span:nth-child(11){animation-delay:1.05s}.store-transition__slogan span:nth-child(12){animation-delay:1.11s}.store-transition__slogan span:nth-child(13){animation-delay:1.17s}.store-transition__slogan span:nth-child(14){animation-delay:1.23s}.store-transition__slogan span:nth-child(15){animation-delay:1.29s}.store-transition__slogan span:nth-child(16){animation-delay:1.35s}.store-transition__slogan span:nth-child(17){animation-delay:1.41s}.store-transition__slogan span:nth-child(18){animation-delay:1.47s}.store-transition__slogan span:nth-child(19){animation-delay:1.53s;transform-origin:center center}.store-transition__slogan span:nth-child(19){animation-delay:1.53s}@keyframes ctSloganPop{0%{opacity:0;transform:translateY(17px) scale(.45) rotate(-12deg);filter:blur(5px)}65%{opacity:1;transform:translateY(-4px) scale(1.16) rotate(3deg);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0);filter:none}}
+.store-transition__coin{position:absolute;z-index:4;top:clamp(38px,7vh,68px);right:clamp(18px,4vw,48px);left:auto;width:clamp(108px,14vw,156px);height:clamp(108px,14vw,156px);perspective:900px;filter:drop-shadow(0 0 10px #ffe066) drop-shadow(0 0 28px #f5b027)}
+.store-transition__coin-jump{width:100%;height:100%;transform-style:preserve-3d;animation:ctCoinJump 3.3s ease-in-out 1 both}
+.store-transition__coin-spin{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:ctCoinSpin 3.3s linear 1 both}
+.store-transition__coin-edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,#ffe875,#8a6614);transform-style:preserve-3d}
+.store-transition__coin-edge:nth-child(1){transform:translateZ(-9px)}.store-transition__coin-edge:nth-child(2){transform:translateZ(-7.5px)}.store-transition__coin-edge:nth-child(3){transform:translateZ(-6px)}.store-transition__coin-edge:nth-child(4){transform:translateZ(-4.5px)}.store-transition__coin-edge:nth-child(5){transform:translateZ(-3px)}.store-transition__coin-edge:nth-child(6){transform:translateZ(-1.5px)}.store-transition__coin-edge:nth-child(7){transform:translateZ(0)}.store-transition__coin-edge:nth-child(8){transform:translateZ(1.5px)}.store-transition__coin-edge:nth-child(9){transform:translateZ(3px)}.store-transition__coin-edge:nth-child(10){transform:translateZ(4.5px)}.store-transition__coin-edge:nth-child(11){transform:translateZ(6px)}.store-transition__coin-edge:nth-child(12){transform:translateZ(7.5px)}.store-transition__coin-edge:nth-child(13){transform:translateZ(9px)}
+.store-transition__coin-face{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden}
+.store-transition__coin-front{transform:translateZ(10px)}.store-transition__coin-back{transform:rotateY(180deg) translateZ(10px)}
+.store-transition__coin-front svg,.store-transition__coin-back svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.store-transition__coin-kr{transform:translateZ(6px);filter:drop-shadow(0 3px 2px #01120c)}
+@keyframes ctCoinJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+@keyframes ctCoinSpin{to{transform:rotateY(360deg)}}
+@keyframes ctCartGlow{from{filter:drop-shadow(0 0 12px #f5b02777) drop-shadow(0 0 26px #f5a40044);transform:translate(-50%,-50%) scale(.97)}to{filter:drop-shadow(0 0 24px #ffe066) drop-shadow(0 0 58px #f5a400aa);transform:translate(-50%,-50%) scale(1.03)}}
+@media(max-width:600px){.store-transition__bag{width:46vw}.store-transition__coin{top:34px;right:16px;width:clamp(96px,24vw,128px);height:clamp(96px,24vw,128px)}}
+@media(prefers-reduced-motion:reduce){.store-transition__coin,.store-transition__bag{animation:none!important}}
+
+
+.mentor-transition__portraits{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;align-items:flex-start;justify-content:center;gap:clamp(10px,2.4vw,28px);width:min(88vw,650px);animation:mentorPortraitsIn .85s cubic-bezier(.2,1.3,.35,1) .18s both}
+.mentor-transition__person{width:clamp(82px,13vw,142px);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;opacity:0;animation:mentorPersonIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.mentor-transition__person:nth-child(1){animation-delay:.22s}.mentor-transition__person:nth-child(2){animation-delay:.38s}.mentor-transition__person:nth-child(3){animation-delay:.54s}
+.mentor-transition__person img{width:clamp(76px,11vw,124px);height:clamp(76px,11vw,124px);border-radius:50%;object-fit:cover;border:3px solid #ffe066;box-shadow:0 0 16px #f5b027aa,0 0 36px #f5a40055;background:#101016}
+.mentor-transition__person:first-child img{object-fit:contain;padding:8px;background:radial-gradient(circle,#17583e,#061d16)}
+.mentor-transition__person span{font-size:clamp(10px,1.2vw,14px);font-weight:900;color:#ffe7a0;text-shadow:0 0 12px #f5b027;white-space:nowrap}
+@keyframes mentorPortraitsIn{from{filter:blur(8px);transform:translate(-50%,-44%) scale(.82)}to{filter:none;transform:translate(-50%,-50%) scale(1)}}
+@keyframes mentorPersonIn{0%{opacity:0;transform:translateY(25px) scale(.72)}70%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{opacity:1;transform:none}}
+.store-transition__slogan{top:calc(48% + clamp(76px,11vw,112px));font-size:clamp(12px,1.55vw,18px);letter-spacing:.11em}
+@media(max-width:600px){.mentor-transition__portraits{top:46%;gap:7px;width:94vw}.mentor-transition__person{width:30vw}.mentor-transition__person img{width:clamp(68px,21vw,92px);height:clamp(68px,21vw,92px)}.mentor-transition__person span{font-size:10px}.store-transition__slogan{top:calc(46% + 94px);font-size:11px;letter-spacing:.06em}}
+@media(prefers-reduced-motion:reduce){.mentor-transition__person{animation:none!important;opacity:1!important}}
+
+</style>
 </head>
 <body>
+
+<div class="store-transition" id="mentorTransition" aria-hidden="true">
+  <div class="store-transition__wave"></div>
+  <div class="store-transition__wave store-transition__wave--two"></div>
+  <div class="store-transition__glint"></div>
+  <div class="store-transition__learning" aria-hidden="true"><span style="--x:5%;--dur:2.8s;--delay:.1s">🎓</span><span style="--x:17%;--dur:3.1s;--delay:.4s">📈</span><span style="--x:29%;--dur:2.7s;--delay:.2s">🤝</span><span style="--x:41%;--dur:3.2s;--delay:.6s">🧠</span><span style="--x:54%;--dur:2.9s;--delay:.3s">🏆</span><span style="--x:66%;--dur:3.3s;--delay:.5s">💹</span><span style="--x:78%;--dur:2.8s;--delay:.15s">🎯</span><span style="--x:90%;--dur:3s;--delay:.45s">📊</span><span style="--x:11%;--dur:3.4s;--delay:1s">⭐</span><span style="--x:72%;--dur:3.1s;--delay:.9s">💡</span></div>
+  <div class="store-transition__center">
+    <div class="store-transition__coin" role="img" aria-label="Золотая монета KR">
+      <div class="store-transition__coin-jump">
+        <div class="store-transition__coin-spin">
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+      <div class="store-transition__coin-edge"></div>
+          <div class="store-transition__coin-face store-transition__coin-front">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="ctCoinGold" x2="1" y2="1"><stop offset="0" stop-color="#ffe875"/><stop offset="1" stop-color="#9e7619"/></linearGradient>
+                <radialGradient id="ctCoinGreen" cx=".4" cy=".35"><stop offset="0" stop-color="#0f5c45"/><stop offset="1" stop-color="#04261c"/></radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="96" fill="url(#ctCoinGold)"/>
+              <circle cx="100" cy="100" r="78" fill="url(#ctCoinGreen)" stroke="#7a590c" stroke-width="2"/>
+            </svg>
+            <svg class="store-transition__coin-kr" viewBox="0 0 200 200" aria-hidden="true">
+              <text x="100" y="102" font-family="Georgia,serif" font-weight="bold" font-size="64" fill="url(#ctCoinGold)" text-anchor="middle" dominant-baseline="central">KR</text>
+            </svg>
+          </div>
+          <div class="store-transition__coin-face store-transition__coin-back">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="ctCoinGoldBack" x2="1" y2="1"><stop offset="0" stop-color="#ffe875"/><stop offset="1" stop-color="#9e7619"/></linearGradient>
+                <radialGradient id="ctCoinGreenBack" cx=".4" cy=".35"><stop offset="0" stop-color="#0f5c45"/><stop offset="1" stop-color="#04261c"/></radialGradient>
+                <pattern id="ctCoinPattern" width="44" height="44" patternUnits="userSpaceOnUse">
+                  <text x="11" y="16" font-family="sans-serif" font-size="11" font-weight="900" fill="#d4af37">ЁУ</text>
+                  <text x="33" y="38" font-family="sans-serif" font-size="11" font-weight="900" fill="#ffe875">ЁУ</text>
+                </pattern>
+              </defs>
+              <circle cx="100" cy="100" r="96" fill="url(#ctCoinGoldBack)"/>
+              <circle cx="100" cy="100" r="78" fill="url(#ctCoinGreenBack)" stroke="#7a590c" stroke-width="2"/>
+              <circle cx="100" cy="100" r="76" fill="url(#ctCoinPattern)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mentor-transition__portraits">
+      <div class="mentor-transition__person"><img src="logo.png" alt="KRIPTOVIK"><span>KRIPTOVIK</span></div>
+      <div class="mentor-transition__person"><img src="baz-photo.png" alt="Александр Базылев"><span>АЛЕКСАНДР БАЗЫЛЕВ</span></div>
+      <div class="mentor-transition__person"><img src="marat-photo.png" alt="Марат Газизов"><span>МАРАТ ГАЗИЗОВ</span></div>
+    </div>
+    <div class="store-transition__slogan" aria-label="НАСТАВНИКИ KRIPTOVIK"><span>Н</span><span>А</span><span>С</span><span>Т</span><span>А</span><span>В</span><span>Н</span><span>И</span><span>К</span><span>И</span><span>&nbsp;</span><span>K</span><span>R</span><span>I</span><span>P</span><span>T</span><span>O</span><span>V</span><span>I</span><span>K</span></div>
+  </div>
+</div>
+
 <header><div class="hdr-bg"></div><div class="nav">
 <div class="brand-box"><a href="../index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
 <ul class="menu"><li><a href="../courses/index.html">Курсы <span>▾</span></a><div class="drop"><a href="../courses/index.html#crypto">Крипта</a><a href="../courses/index.html#forex">Форекс</a><a href="../courses/index.html#algo">Алготрейдинг</a><a href="../courses/index.html#psy">Психология</a></div></li>
@@ -338,6 +450,10 @@ const startMentor=new URLSearchParams(location.search).get('mentor');setM(MENTOR
 
 <script>
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.displayName||u.name||u.display_name||u.login||'Пользователь';const login=document.getElementById('siteLogin'),account=document.getElementById('siteAccount');if(login)login.style.display='none';if(account)account.style.display='flex';const nameEl=document.getElementById('siteAccountName'),statusEl=document.getElementById('siteAccountStatus'),avatar=document.getElementById('siteAccountAvatar');if(nameEl)nameEl.textContent=name;if(statusEl)statusEl.textContent=u.status||'Новичок';if(avatar){const src=u.avatarData||u.avatar_data||'';if(src){const img=document.createElement('img');img.src=src;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}}catch(e){}})();
+</script>
+
+<script>
+(()=>{const curtain=document.getElementById('mentorTransition');if(!curtain)return;window.setTimeout(()=>curtain.remove(),4500)})();
 </script>
 </body>
 </html>
