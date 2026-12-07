@@ -208,21 +208,8 @@ async function ensureAccessTable(env) {
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_kv_access_user_status ON kv_access_grants(user_id,status)').run();
 }
 
-export async function onRequestPost({request,env}) {
-  try {
-    if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
-    const user=await currentUser(request,env);
-    if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
-    await ensureAccessTable(env);
-    const existing=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type='indicator' AND item_id=? AND status='active' LIMIT 1").bind(user.id,ITEM_ID).first();
-    if(existing)return json({ok:true,alreadyOwned:true});
-    const now=Math.floor(Date.now()/1000);
-    await env.DB.prepare("INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at) VALUES(?,?, 'indicator',?,?,'active',?,?,?)")
-      .bind(crypto.randomUUID(),user.id,ITEM_ID,ITEM_TITLE,user.id,now,now).run();
-    return json({ok:true,alreadyOwned:false},201);
-  } catch(error) {
-    return json({ok:false,error:String(error?.message||'Не удалось оформить доступ к индикатору.')},500);
-  }
+export async function onRequestPost() {
+  return json({ok:false,error:'Доступ к Momentum Master открывается только после подтверждения оплаты.'},405);
 }
 
 export async function onRequestGet({request,env}) {
