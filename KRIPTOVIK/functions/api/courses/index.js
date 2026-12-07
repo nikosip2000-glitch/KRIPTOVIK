@@ -1,6 +1,6 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
-const COURSES = { 'intro-trading': 'Вводное обучение', 'crypto-basics': 'КРИПТОБАЗА', 'crypto-everyday': 'Плати криптой', 'walt-wallet': 'WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА', 'crypto-market': 'КАК РАБОТАЕТ КРИПТОРЫНОК', 'crypto-wallets': 'КОШЕЛЬКИ И БЕЗОПАСНОСТЬ' , 'forex-basics': 'ФОРЕКС С НУЛЯ', 'forex-mt5': 'ФОРЕКС В MT5', 'gold-basics': 'ЗОЛОТО: ОСНОВЫ ТОРГОВЛИ', 'gold-tuda-suda': 'ТУДА-СЮДА' };
+const COURSES = { 'intro-trading': 'Вводное обучение', 'crypto-basics': 'КРИПТОБАЗА', 'crypto-everyday': 'Плати криптой', 'walt-wallet': 'WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА', 'crypto-market': 'КАК РАБОТАЕТ КРИПТОРЫНОК', 'crypto-wallets': 'КОШЕЛЬКИ И БЕЗОПАСНОСТЬ' , 'forex-basics': 'ФОРЕКС С НУЛЯ', 'forex-mt5': 'ФОРЕКС В MT5', 'gold-basics': 'ЗОЛОТО: ОСНОВЫ ТОРГОВЛИ', 'gold-tuda-suda': 'ТУДА-СЮДА' , 'algo-basics': 'АЛГОТРЕЙДИНГ С НУЛЯ', 'algo-mt5': 'СОВЕТНИКИ В MT5', 'algo-strategies': 'СТРАТЕГИИ И НАСТРОЙКИ РОБОТОВ', 'algo-testing': 'ТЕСТИРОВАНИЕ РОБОТОВ В MT5', 'algo-multibot': 'MULTIBOT — ФЛАГМАН KRIPTOVIK'};
 
 async function ensureCourseAccessTable(env) {
   await env.DB.prepare(`
