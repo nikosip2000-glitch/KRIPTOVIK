@@ -143,6 +143,16 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 </style>
+
+<style id="koresh-unified-chat">
+.chat{display:flex!important;flex-direction:column!important;width:min(460px,calc(100vw - 32px))!important;height:min(62vh,600px)!important;max-width:none!important;min-height:360px!important;}
+.chat.expanded{width:min(680px,calc(100vw - 32px))!important;height:min(78vh,780px)!important;}
+.chat-h{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;}
+.chat-actions{display:flex;align-items:center;gap:12px}
+.chat-b{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;}
+.chat-f{flex:0 0 auto!important;}
+@media(max-width:640px){.chat{right:12px!important;bottom:78px!important;width:calc(100vw - 24px)!important;height:56vh!important;min-height:300px!important}.chat.expanded{width:calc(100vw - 24px)!important;height:78vh!important}}
+</style>
 </head>
 <body>
 <header><div class="hdr-bg"></div><div class="nav">
@@ -481,7 +491,7 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 </style>
 
 <div class="chat" id="chat">
-  <div class="chat-h"><span>KORESH</span><div class="chat-actions"><button type="button" id="ownerEditorLink" style="display:none" title="Рабочее пространство владельца" aria-label="Рабочее пространство владельца" onclick="location.href='/owner/'">⚙</button><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
+  <div class="chat-h"><span>KORESH</span><div class="chat-actions"><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
   <div class="chat-b" id="cb"><div class="msg ai">ЁУЁУЁУ, Незнакомец! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)</div></div>
   <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
 </div>
@@ -519,8 +529,6 @@ window.koreshVisitorName='Незнакомец';
 
 
 
-
-(async()=>{try{const r=await fetch('/api/owner/koresh/status',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.mode==='owner'&&d.capabilities?.siteEditor){const b=document.getElementById('ownerEditorLink');if(b)b.style.display='inline-flex';}}catch(e){}})();
 </script>
 </body>
 </html>
