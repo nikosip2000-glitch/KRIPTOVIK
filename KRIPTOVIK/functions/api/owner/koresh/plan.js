@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
       if (Number(file.data.size || 0) > 40000) continue;
       const source = decodeGithubFile(file.data.content);
       totalBytes += source.length;
-      if (totalBytes > 90000) break;
+      if (totalBytes > 40000) break;
       sourceFiles.push({ path, content: source, sha: file.data.sha });
     }
     if (!sourceFiles.length) return json({ ok: false, error: 'Выбранные файлы слишком большие или недоступны для автоматического редактирования.' }, 413);
