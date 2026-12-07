@@ -236,6 +236,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 .chat-f{flex:0 0 auto!important;}
 @media(max-width:640px){.chat{right:12px!important;bottom:78px!important;width:calc(100vw - 24px)!important;height:56vh!important;min-height:300px!important}.chat.expanded{width:calc(100vw - 24px)!important;height:78vh!important}}
 </style>
+<style>
+#cryptoPayModal{position:fixed;inset:0;z-index:150;background:#000e;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;visibility:hidden;transition:.22s}
+#cryptoPayModal.open{opacity:1;visibility:visible}
+#cryptoPayModal .cp-card{width:min(760px,100%);height:min(820px,92vh);background:linear-gradient(180deg,#17171f,#09090d);border:1.5px solid #f5b027;border-radius:20px;box-shadow:0 24px 70px #000,0 0 36px #f5b02733;display:flex;flex-direction:column;overflow:hidden}
+#cryptoPayModal .cp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #f5b02744}
+#cryptoPayModal .cp-title{font-size:17px;font-weight:900;color:#ffe066}
+#cryptoPayModal .cp-close{width:36px;height:36px;border-radius:10px;border:1px solid #f5b02755;background:#17171f;color:#fff;font-size:20px;cursor:pointer}
+#cryptoPayModal .cp-status{padding:10px 16px;color:#e5e7eb;font-size:13px;text-align:center;line-height:1.45}
+#cryptoPayModal iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
+@media(max-width:600px){#cryptoPayModal{padding:0}#cryptoPayModal .cp-card{height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}#cryptoPayModal .cp-title{font-size:15px}}
+</style>
 </head>
 <body>
 <div class="course-transition" id="courseTransition" aria-hidden="true">
@@ -489,22 +500,73 @@ function saveStudyProgress(p){try{localStorage.setItem('kr_course_progress',JSON
 function completedCount(){const p=studyProgress();return Object.keys(p).filter(k=>/^0-/.test(k)&&p[k]).length}
 function exitStudyToChoice(){document.body.classList.remove('study-active');document.getElementById('mod').classList.add('open');renderLearningChoice();window.scrollTo({top:0,behavior:'smooth'});}
 function showSelfStudy(){studyModule=0;studyLesson=0;studyScreen='overview';document.getElementById('mod').classList.remove('open');document.body.classList.add('study-active');renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
+let cryptoPayPoll=null;
+function closeCryptoPayModal(){
+ const modal=document.getElementById('cryptoPayModal');
+ if(modal)modal.classList.remove('open');
+ const frame=document.getElementById('cryptoPayFrame');
+ if(frame)frame.src='about:blank';
+ if(cryptoPayPoll){clearInterval(cryptoPayPoll);cryptoPayPoll=null;}
+ document.body.classList.remove('modal-open');
+}
+function openCryptoPayModal(title){
+ const modal=document.getElementById('cryptoPayModal');
+ modal.classList.add('open');
+ document.body.classList.add('modal-open');
+ document.getElementById('cryptoPayTitle').textContent='Оплата '+title;
+ document.getElementById('cryptoPayFrame').src='about:blank';
+ document.getElementById('cryptoPayStatus').textContent='Создаём защищённый счёт на оплату…';
+}
+function watchCoursePayment(courseId,title){
+ if(cryptoPayPoll)clearInterval(cryptoPayPoll);
+ let checks=0,busy=false;
+ cryptoPayPoll=setInterval(async()=>{
+  if(busy)return;
+  busy=true;checks++;
+  try{
+   const response=await fetch('/api/courses',{credentials:'same-origin',cache:'no-store'});
+   const data=await response.json().catch(()=>({}));
+   const paid=response.ok&&data.ok&&(data.courses||[]).some(x=>x.courseId===courseId);
+   if(paid){
+    clearInterval(cryptoPayPoll);cryptoPayPoll=null;
+    document.getElementById('cryptoPayStatus').textContent='Оплата подтверждена! Курс «'+title+'» уже доступен в личном кабинете.';
+    document.getElementById('cryptoPayFrame').src='about:blank';
+    setTimeout(closeCryptoPayModal,1800);
+   }else if(checks>=180){
+    clearInterval(cryptoPayPoll);cryptoPayPoll=null;
+    document.getElementById('cryptoPayStatus').textContent='Проверка приостановлена. Если оплата прошла, доступ появится в «Мои курсы» после подтверждения.';
+   }
+  }catch(e){}finally{busy=false;}
+ },3000);
+}
 async function startSelfStudy(button){
  if(button&&button.disabled)return;
  const courseId=currentIntroCourse.courseId||'intro-trading';
  const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};
- const oldText=button?button.textContent:'Начать обучение';let paymentTab=null;if(prices[courseId])paymentTab=window.open('about:blank','_blank');if(button){button.disabled=true;button.textContent=prices[courseId]?'Создаём счёт…':'Открываем доступ…';}
+ const oldText=button?button.textContent:'Начать обучение';
+ if(button){button.disabled=true;button.textContent=prices[courseId]?'Создаём счёт…':'Открываем доступ…';}
+ if(prices[courseId])openCryptoPayModal(currentIntroCourse.t||'курса');
  try{
   if(prices[courseId]){
-   const r=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
-   const d=await r.json().catch(()=>({}));if(r.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}
-   if(d.alreadyOwned){location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось создать счёт.');
-   if(paymentTab){paymentTab.location=d.payUrl;}else location.href=d.payUrl;return;
+   const response=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
+   const data=await response.json().catch(()=>({}));
+   if(response.status===401){closeCryptoPayModal();location.href='../login/?course='+encodeURIComponent(courseId);return;}
+   if(data.alreadyOwned){closeCryptoPayModal();location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}
+   if(!response.ok||!data.ok||!data.payUrl)throw new Error(data.error||'Не удалось создать счёт на оплату.');
+   document.getElementById('cryptoPayStatus').textContent='Заверши оплату в Telegram. После подтверждения доступ к курсу откроется автоматически.';
+   document.getElementById('cryptoPayFrame').src=data.payUrl;
+   watchCoursePayment(courseId,currentIntroCourse.t||'курсу');
+   return;
   }
-  const r=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
-  const d=await r.json().catch(()=>({}));if(r.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось открыть доступ к курсу.');location.href='../cabinet/?course='+encodeURIComponent(courseId);
- }catch(error){alert(error.message||'Не удалось открыть обучение. Попробуй ещё раз.');}
- finally{if(button){button.disabled=false;button.textContent=oldText;}}
+  const response=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}
+  if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось открыть доступ к курсу.');
+  location.href='../cabinet/?course='+encodeURIComponent(courseId);
+ }catch(error){
+  if(prices[courseId])closeCryptoPayModal();
+  alert(error.message||'Не удалось начать оплату.');
+ }finally{if(button){button.disabled=false;button.textContent=oldText;}}
 }
 function renderStudy(){
 const root=document.getElementById('studyRoot'),p=studyProgress(),done=completedCount(),percent=Math.round(done/5*100),main=studyModule===0&&studyScreen==='lesson'?renderLesson():studyModule===0&&studyScreen==='quiz'?renderQuiz():renderModuleOverview(),current=COURSE_MODULES[studyModule];
@@ -634,5 +696,12 @@ if(new URLSearchParams(location.search).get('study')==='1'){
 window.koreshVisitorName='Незнакомец';
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u)return;const name=String(u.fullName||u.full_name||u.displayName||u.display_name||u.name||u.login||u.username||'').trim();if(!name)return;window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';}catch(e){}})();
 </script>
+<div id="cryptoPayModal" role="dialog" aria-modal="true" aria-label="Оплата курса">
+ <div class="cp-card">
+  <div class="cp-head"><div class="cp-title" id="cryptoPayTitle">Оплата курса</div><button class="cp-close" type="button" aria-label="Закрыть" onclick="closeCryptoPayModal()">×</button></div>
+  <div class="cp-status" id="cryptoPayStatus">Подготавливаем оплату…</div>
+  <iframe id="cryptoPayFrame" title="Оплата через Telegram Crypto Pay" src="about:blank" allow="payment *; clipboard-read; clipboard-write"></iframe>
+ </div>
+</div>
 </body>
 </html>
