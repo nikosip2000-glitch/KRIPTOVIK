@@ -363,7 +363,7 @@ function setTab(cat){
         <div class="price">${x.p}<span>${x.ps}</span></div>
         <div class="b-btns">
           <button class="btn-o" onclick="openP('${cat}',${i})">Подробнее</button>
-          <button type="button" class="btn-g" onclick="getMomentumMaster(event)">${cat==='ind'?'Получить бесплатно':'Оформить'}</button>
+          <button type="button" class="btn-g" onclick="getMomentumMaster(event)">${cat==='ind'?'Получить бесплатно':'Скачать'}</button>
         </div>
       </div>
     </div>`).join('');
@@ -388,7 +388,7 @@ function openP(cat,i){
     </div>`}
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
-      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" onclick="getMomentumMaster(event)">${cat==='ind'?'Получить бесплатно →':`Оформить за ${x.p} →`}</button></div>
+      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" onclick="getMomentumMaster(event)">${cat==='ind'?'Получить бесплатно →':`Скачать за ${x.p} →`}</button></div>
     </div>`;
   document.getElementById('mod').classList.add('open');
   wink();
