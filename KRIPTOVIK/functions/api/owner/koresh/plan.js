@@ -66,7 +66,7 @@ export async function onRequestPost({ request, env }) {
       const source = decodeGithubFile(file.data.content);
       totalBytes += source.length;
       if (totalBytes > 90000) break;
-      sourceFiles.push({ path, content: source });
+      sourceFiles.push({ path, content: source, sha: file.data.sha });
     }
     if (!sourceFiles.length) return json({ ok: false, error: 'Выбранные файлы слишком большие или недоступны для автоматического редактирования.' }, 413);
 
@@ -99,7 +99,7 @@ export async function onRequestPost({ request, env }) {
       const nextContent = String(change?.content ?? '');
       if (!nextContent || nextContent.length > 300000) return json({ ok: false, error: 'Некорректное содержимое файла ' + path + '.' }, 502);
       seen.add(path);
-      changes.push({ path, operation: 'write', content: nextContent });
+      changes.push({ path, operation: 'write', content: nextContent, baseSha: sourceFiles.find(file => file.path === path)?.sha || null });
     }
 
     const id = crypto.randomUUID();
