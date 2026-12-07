@@ -219,7 +219,7 @@ export async function onRequestGet({request,env}) {
     if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureAccessTable(env);
     const grant=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type='indicator' AND item_id=? AND status='active' LIMIT 1").bind(user.id,ITEM_ID).first();
-    if(!grant)return json({ok:false,error:'Сначала получите бесплатный индикатор в магазине.'},403);
+    if(!grant)return json({ok:false,error:'Сначала приобретите индикатор в магазине.'},403);
     const binary=new TextEncoder().encode(FILE_TEXT);
     return new Response(binary,{
       status:200,
