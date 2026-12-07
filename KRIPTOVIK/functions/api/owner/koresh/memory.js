@@ -31,7 +31,9 @@ export async function onRequestPost({ request, env }) {
     const auth = await requireOwner(request, env);
     if (auth.response) return auth.response;
 
-    const contentLength = Number(request.headers.get('Content-Length') || 0);\n    if (contentLength > 6000) return json({ ok: false, error: 'Запрос слишком большой.' }, 413);\n    const body = await readJson(request);
+    const contentLength = Number(request.headers.get('Content-Length') || 0);
+    if (contentLength > 6000) return json({ ok: false, error: 'Запрос слишком большой.' }, 413);
+    const body = await readJson(request);
     const content = String(body?.content || '').trim();
     const category = String(body?.category || 'general').trim().toLowerCase();
 
