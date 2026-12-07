@@ -34,6 +34,11 @@ export async function onRequestPost({request,env,params}){
    const titles={"walt-wallet":"WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА","crypto-market":"КАК РАБОТАЕТ КРИПТОРЫНОК","crypto-wallets":"КОШЕЛЬКИ И БЕЗОПАСНОСТЬ","forex-basics":"ФОРЕКС С НУЛЯ","forex-mt5":"ФОРЕКС В MT5","gold-basics":"ЗОЛОТО: ОСНОВЫ ТОРГОВЛИ","gold-tuda-suda":"ТУДА-СЮДА","algo-mt5":"СОВЕТНИКИ В MT5","algo-strategies":"СТРАТЕГИИ И НАСТРОЙКИ РОБОТОВ","algo-testing":"ТЕСТИРОВАНИЕ РОБОТОВ В MT5","algo-multibot":"MULTIBOT — ФЛАГМАН KRIPTOVIK + MULTIBOT В ПОДАРОК"};
    const title=titles[order.item_id];if(!title)return json({ok:false,error:'Unknown paid course.'},400);
    await env.DB.prepare("INSERT OR IGNORE INTO kv_course_access(user_id,course_id,course_title,access_type,created_at) VALUES(?,?,?,'purchased',?)").bind(order.user_id,order.item_id,title,now).run();
+   if(order.item_id==='algo-multibot'){
+    await env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
+     SELECT ?,?,'robot','robot-multibot','MULTIBOT','active','cryptopay',?,?
+     WHERE NOT EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type='robot' AND item_id='robot-multibot' AND status='active')`).bind(crypto.randomUUID(),order.user_id,now,now,order.user_id).run();
+   }
   }
   await env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
    SELECT ?,user_id,item_type,item_id,item_title,'active','cryptopay',?,? FROM kv_payment_orders o WHERE o.invoice_id=? AND o.status='paid'
