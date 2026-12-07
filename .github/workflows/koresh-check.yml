@@ -3,7 +3,8 @@ name: KORESH source validation
 on:
   pull_request:
     paths:
-      - "KRIPTOVIK/functions/api/owner/koresh/**"\n      - "KRIPTOVIK/functions/api/koresh/**"
+      - "KRIPTOVIK/functions/api/owner/koresh/**"
+      - "KRIPTOVIK/functions/api/koresh/**"
       - "KRIPTOVIK/functions/api/chat.js"
       - "KRIPTOVIK/owner/index.html"
       - "KRIPTOVIK/index.html"
