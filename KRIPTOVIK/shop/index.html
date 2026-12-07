@@ -249,14 +249,22 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
         </div>
       </div>
     </div>
-    <svg class="store-transition__bag" viewBox="0 0 220 220" role="img" aria-label="Золотая покупательская сумка">
-      <defs><linearGradient id="storeBagGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bd"/><stop offset=".38" stop-color="#ffe066"/><stop offset=".72" stop-color="#d88a12"/><stop offset="1" stop-color="#8c4d04"/></linearGradient></defs>
-      <path d="M58 78V59a52 52 0 0 1 104 0v19" fill="none" stroke="url(#storeBagGold)" stroke-width="15" stroke-linecap="round"/>
-      <path d="M35 76h150l-10 118H45L35 76Z" fill="url(#storeBagGold)" stroke="#fff0a8" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M77 119h66" stroke="#8c4d04" stroke-width="7" stroke-linecap="round" opacity=".8"/>
-      <text x="110" y="160" text-anchor="middle" fill="#174331" font-family="Georgia,serif" font-size="37" font-weight="900">KR</text>
+    <svg class="store-transition__bag" viewBox="0 0 220 220" role="img" aria-label="Золотая магазинная корзина с покупками">
+      <defs>
+        <linearGradient id="storeBagGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bd"/><stop offset=".38" stop-color="#ffe066"/><stop offset=".72" stop-color="#d88a12"/><stop offset="1" stop-color="#8c4d04"/></linearGradient>
+        <clipPath id="storeBasketClip"><path d="M42 91h136l-17 91H59L42 91Z"/></clipPath>
+      </defs>
+      <path d="M72 91 91 37M148 91l-19-54" fill="none" stroke="url(#storeBagGold)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M91 37q19-19 38 0" fill="none" stroke="#ffe066" stroke-width="9" stroke-linecap="round"/>
+      <path d="M42 91h136l-17 91H59L42 91Z" fill="url(#storeBagGold)" stroke="#fff0a8" stroke-width="5" stroke-linejoin="round"/>
+      <g clip-path="url(#storeBasketClip)" fill="none" stroke="#8c4d04" stroke-width="5" opacity=".72">
+        <path d="M54 116h112M57 141h106M61 166h98M74 91l10 91M103 91l4 91M132 91l-4 91M160 91l-10 91"/>
+      </g>
+      <path d="M35 91h150" stroke="#fff3bd" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="78" cy="76" r="13" fill="#e84b3c"/><circle cx="111" cy="68" r="16" fill="#4a9d68"/><circle cx="144" cy="77" r="12" fill="#e84b3c"/>
+      <text x="110" y="153" text-anchor="middle" fill="#174331" font-family="Georgia,serif" font-size="30" font-weight="900">KR</text>
     </svg>
-    <div class="store-transition__slogan" aria-label="ПОКУПАЙ У KRIPTOVIK"><span>П</span><span>О</span><span>К</span><span>У</span><span>П</span><span>А</span><span>Й</span><span>&nbsp;</span><span>С</span><span>&nbsp;</span><span>K</span><span>R</span><span>I</span><span>P</span><span>T</span><span>O</span><span>V</span><span>I</span><span>K</span></div>
+    <div class="store-transition__slogan" aria-label="ПОКУПАЙ У KRIPTOVIK"><span>П</span><span>О</span><span>К</span><span>У</span><span>П</span><span>А</span><span>Й</span><span>&nbsp;</span><span>У</span><span>&nbsp;</span><span>K</span><span>R</span><span>I</span><span>P</span><span>T</span><span>O</span><span>V</span><span>I</span><span>K</span></div>
   </div>
 </div>
 
