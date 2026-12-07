@@ -31,6 +31,14 @@
 
 Токен не должен находиться в HTML, JavaScript браузера, GitHub-репозитории или сообщениях чата.
 
+## Внутренние API
+
+- `GET /api/owner/koresh/status` — определение режима и полномочий.
+- `GET /api/owner/koresh/repo` — список файлов; `?path=KRIPTOVIK/...` — содержимое файла.
+- `POST /api/owner/koresh/plan` — AI-анализ задачи и подготовка предложения.
+- `GET/POST/PATCH /api/owner/koresh/changes` — список, создание и подтверждение предложений.
+- `GET/POST/DELETE /api/owner/koresh/memory` — личная память владельца.
+
 ## Как пользоваться
 
 1. Войди на сайт под аккаунтом владельца `nikosip2000`.
