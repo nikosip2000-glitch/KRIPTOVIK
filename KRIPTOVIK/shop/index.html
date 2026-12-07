@@ -209,6 +209,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 .chat-f{flex:0 0 auto!important;}
 @media(max-width:640px){.chat{right:12px!important;bottom:78px!important;width:calc(100vw - 24px)!important;height:56vh!important;min-height:300px!important}.chat.expanded{width:calc(100vw - 24px)!important;height:78vh!important}}
 </style>
+<style>
+#cryptoPayModal{position:fixed;inset:0;z-index:150;background:#000e;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;visibility:hidden;transition:.22s}
+#cryptoPayModal.open{opacity:1;visibility:visible}
+#cryptoPayModal .cp-card{width:min(760px,100%);height:min(820px,92vh);background:linear-gradient(180deg,#17171f,#09090d);border:1.5px solid #f5b027;border-radius:20px;box-shadow:0 24px 70px #000,0 0 36px #f5b02733;display:flex;flex-direction:column;overflow:hidden}
+#cryptoPayModal .cp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #f5b02744}
+#cryptoPayModal .cp-title{font-size:17px;font-weight:900;color:#ffe066}
+#cryptoPayModal .cp-close{width:36px;height:36px;border-radius:10px;border:1px solid #f5b02755;background:#17171f;color:#fff;font-size:20px;cursor:pointer}
+#cryptoPayModal .cp-status{padding:10px 16px;color:#e5e7eb;font-size:13px;text-align:center;line-height:1.45}
+#cryptoPayModal iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
+@media(max-width:600px){#cryptoPayModal{padding:0}#cryptoPayModal .cp-card{height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}#cryptoPayModal .cp-title{font-size:15px}}
+</style>
 </head>
 <body>
 
@@ -424,6 +435,44 @@ document.addEventListener('click',e=>{const t=e.target.closest('a,button,input,[
 bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.classList.contains('open')?closeChat():openChat();});bot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chat.classList.contains('open')?closeChat():openChat();}});
 async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;const history=[...body.querySelectorAll('.msg')].slice(-10).map(el=>({role:el.classList.contains('u')?'user':'assistant',content:el.textContent.trim()})).filter(x=>x.content);send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,userName:window.koreshVisitorName||'Незнакомец'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Не удалось связаться с ИИ.');p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent=e.message||'Сейчас не удалось связаться с ИИ. Попробуй ещё раз.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
+let cryptoPayPoll=null;
+function closeCryptoPayModal(){
+ const modal=document.getElementById('cryptoPayModal');
+ if(modal)modal.classList.remove('open');
+ const frame=document.getElementById('cryptoPayFrame');
+ if(frame)frame.src='about:blank';
+ if(cryptoPayPoll){clearInterval(cryptoPayPoll);cryptoPayPoll=null;}
+ document.body.classList.remove('modal-open');
+}
+function openCryptoPayModal(){
+ const modal=document.getElementById('cryptoPayModal');
+ modal.classList.add('open');
+ document.body.classList.add('modal-open');
+ document.getElementById('cryptoPayFrame').src='about:blank';
+ document.getElementById('cryptoPayStatus').textContent='Создаём защищённый счёт на оплату…';
+}
+async function watchMomentumMasterPayment(){
+ if(cryptoPayPoll)clearInterval(cryptoPayPoll);
+ let checks=0,busy=false;
+ cryptoPayPoll=setInterval(async()=>{
+  if(busy)return;
+  busy=true;checks++;
+  try{
+   const response=await fetch('/api/my-access',{credentials:'same-origin',cache:'no-store'});
+   const data=await response.json().catch(()=>({}));
+   const paid=response.ok&&data.ok&&(data.access||[]).some(x=>x.itemId==='indicator-momentum-master');
+   if(paid){
+    clearInterval(cryptoPayPoll);cryptoPayPoll=null;
+    document.getElementById('cryptoPayStatus').textContent='Оплата подтверждена! Momentum Master уже доступен в личном кабинете.';
+    document.getElementById('cryptoPayFrame').src='about:blank';
+    setTimeout(closeCryptoPayModal,1800);
+   }else if(checks>=180){
+    clearInterval(cryptoPayPoll);cryptoPayPoll=null;
+    document.getElementById('cryptoPayStatus').textContent='Проверка приостановлена. Если оплата прошла, доступ появится в «Мои покупки» после подтверждения.';
+   }
+  }catch(e){}finally{busy=false;}
+ },3000);
+}
 async function getMomentumMaster(event){
  if(event)event.preventDefault();
  const button=event?.currentTarget;
@@ -431,16 +480,17 @@ async function getMomentumMaster(event){
  if(!item)return;
  if(button.dataset.ready==='false'){alert('Этот индикатор пока недоступен.');return;}
  if(button.dataset.cat!=='ind'||item.t!=='MOMENTUM MASTER'){alert('Оплата и загрузка этого товара пока не подключены.');return;}
- const paymentWindow=window.open('about:blank','_blank');
- if(!paymentWindow){alert('Разреши всплывающие окна для KRIPTOVIK и повтори попытку.');return;}
  button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Создаём счёт…';
+ openCryptoPayModal();
  try{
   const response=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({productId:'indicator-momentum-master'})});
   const data=await response.json().catch(()=>({}));
-  if(response.status===401){paymentWindow.close();location.href='/login/';return;}
+  if(response.status===401){closeCryptoPayModal();location.href='/login/';return;}
   if(!response.ok||!data.ok||!data.payUrl)throw new Error(data.error||'Не удалось создать счёт на оплату.');
-  paymentWindow.opener=null;paymentWindow.location.href=data.payUrl;
- }catch(error){paymentWindow.close();alert(error.message||'Не удалось начать оплату.');}
+  document.getElementById('cryptoPayStatus').textContent='Заверши оплату в Telegram. После подтверждения доступ откроется автоматически.';
+  document.getElementById('cryptoPayFrame').src=data.payUrl;
+  watchMomentumMasterPayment();
+ }catch(error){closeCryptoPayModal();alert(error.message||'Не удалось начать оплату.');}
  finally{button.disabled=false;button.textContent=button.dataset.oldText||'Оплатить $65';}
 }
 const openHash=()=>setTab((location.hash||'#bots').slice(1));openHash();window.addEventListener('hashchange',openHash);
@@ -458,5 +508,12 @@ const openHash=()=>setTab((location.hash||'#bots').slice(1));openHash();window.a
 window.koreshVisitorName='Незнакомец';
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u)return;const name=String(u.fullName||u.full_name||u.displayName||u.display_name||u.name||u.login||u.username||'').trim();if(!name)return;window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';}catch(e){}})();
 </script>
+<div id="cryptoPayModal" role="dialog" aria-modal="true" aria-label="Оплата Momentum Master">
+ <div class="cp-card">
+  <div class="cp-head"><div class="cp-title">Оплата MOMENTUM MASTER</div><button class="cp-close" type="button" aria-label="Закрыть" onclick="closeCryptoPayModal()">×</button></div>
+  <div class="cp-status" id="cryptoPayStatus">Подготавливаем оплату…</div>
+  <iframe id="cryptoPayFrame" title="Оплата через Telegram Crypto Pay" src="about:blank" allow="payment *; clipboard-read; clipboard-write"></iframe>
+ </div>
+</div>
 </body>
 </html>
