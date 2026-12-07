@@ -669,6 +669,7 @@ export const KORESH_COURSE_KNOWLEDGE = {
     ]
   },
   "ТУДА-СЮДА": {
+    "author": "KRIPTOVIK",
     "lessons": [
       {
         "title": "Идея «ТУДА-СЮДА»",
