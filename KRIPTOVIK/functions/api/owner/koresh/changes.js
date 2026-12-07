@@ -1,6 +1,6 @@
 import { json, readJson } from '../../auth/_utils.js';
 import { requireOwner, sameOrigin, ensureOwnerMemoryTables, auditOwnerAction } from './_auth.js';
-import { REPO, BASE_BRANCH, validProjectPath, githubRequest, encodeGithubFile } from './_github.js';
+import { REPO, BASE_BRANCH, validProjectPath, isEditablePath, githubRequest, encodeGithubFile } from './_github.js';
 
 async function ensureChangesTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_koresh_change_proposals (
@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
     const seen = new Set();
     for (const item of input) {
       const path = validProjectPath(item?.path);
-      if (!path || seen.has(path)) return json({ ok: false, error: 'Один из путей недопустим или повторяется.' }, 400);
+      if (!path || !isEditablePath(path) || seen.has(path)) return json({ ok: false, error: 'Один из путей недопустим или повторяется.' }, 400);
       seen.add(path);
       const operation = item?.operation === 'delete' ? 'delete' : 'write';
       const content = operation === 'write' ? String(item?.content ?? '') : '';
@@ -104,7 +104,7 @@ export async function onRequestPatch({ request, env }) {
 
     for (const change of changes) {
       const path = validProjectPath(change.path);
-      if (!path) return json({ ok: false, error: 'Обнаружен запрещённый путь в сохранённом предложении.' }, 400);
+      if (!path || !isEditablePath(path)) return json({ ok: false, error: 'Обнаружен запрещённый путь или неподдерживаемый тип файла в сохранённом предложении.' }, 400);
       const encodedPath = path.split('/').map(encodeURIComponent).join('/');
       const current = await githubRequest(env, '/repos/' + REPO + '/contents/' + encodedPath + '?ref=' + branchName);
       const exists = !current.error;
