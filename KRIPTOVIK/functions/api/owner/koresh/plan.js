@@ -3,6 +3,7 @@ import { requireOwner, sameOrigin, auditOwnerAction } from './_auth.js';
 import { REPO, BASE_BRANCH, validProjectPath, isEditablePath, githubRequest, decodeGithubFile } from './_github.js';
 
 function parseModelJson(value) {
+  if (value && typeof value === 'object') return value.response && typeof value.response === 'object' ? value.response : value;
   let text = String(value || '').trim();
   text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   try { return JSON.parse(text); } catch {}
@@ -49,7 +50,15 @@ export async function onRequestPost({ request, env }) {
         { role: 'user', content: 'Задача владельца:\n' + task + '\n\nФайлы проекта:\n' + paths.join('\n') }
       ],
       max_tokens: 700,
-      temperature: 0.1
+      temperature: 0.1,
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          type: 'object',
+          properties: { files: { type: 'array', items: { type: 'string' } } },
+          required: ['files']
+        }
+      }
     });
     const selectionData = parseModelJson(selection?.response || selection?.result?.response);
     const selected = Array.isArray(selectionData?.files)
@@ -83,7 +92,30 @@ export async function onRequestPost({ request, env }) {
         }
       ],
       max_tokens: 7000,
-      temperature: 0.15
+      temperature: 0.15,
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            summary: { type: 'string' },
+            changes: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  path: { type: 'string' },
+                  content: { type: 'string' }
+                },
+                required: ['path', 'content']
+              }
+            },
+            error: { type: 'string' }
+          },
+          required: ['title', 'summary', 'changes']
+        }
+      }
     });
     const data = parseModelJson(plan?.response || plan?.result?.response);
     if (!data || data.error || !Array.isArray(data.changes) || !data.changes.length || data.changes.length > 4) {
