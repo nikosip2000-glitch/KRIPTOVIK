@@ -1,0 +1,58 @@
+name: KORESH source validation
+
+on:
+  push:
+    branches:
+      - feature/koresh-owner-foundation
+  pull_request:
+    paths:
+      - "KRIPTOVIK/functions/api/owner/koresh/**"
+      - "KRIPTOVIK/functions/api/koresh/**"
+      - "KRIPTOVIK/functions/api/chat.js"
+      - "KRIPTOVIK/owner/index.html"
+      - "KRIPTOVIK/index.html"
+      - "KRIPTOVIK/cabinet/index.html"
+      - ".github/workflows/koresh-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Pages Functions JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done < <(find KRIPTOVIK/functions/api/owner/koresh -type f -name '*.js' -print0)
+          node --input-type=module --check < KRIPTOVIK/functions/api/chat.js
+          node --input-type=module --check < KRIPTOVIK/functions/api/koresh/memory.js
+      - name: Check inline browser scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          for (const htmlPath of ['KRIPTOVIK/owner/index.html','KRIPTOVIK/index.html','KRIPTOVIK/cabinet/index.html']) {
+            const html = fs.readFileSync(htmlPath, 'utf8');
+            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+              .map(match => match[1]).filter(code => code.trim());
+            scripts.forEach((code, index) => {
+              const temp = `/tmp/koresh-${htmlPath.replace(/[^a-z0-9]/gi,'-')}-${index}.js`;
+              fs.writeFileSync(temp, code);
+              cp.execFileSync('node', ['--check', temp], { stdio: 'inherit' });
+            });
+            console.log(`Checked ${htmlPath} (${scripts.length} inline scripts)`);
+          }
+          NODE

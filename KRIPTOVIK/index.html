@@ -476,7 +476,7 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 </style>
 
 <div class="chat" id="chat">
-  <div class="chat-h"><span>KORESH</span><div class="chat-actions"><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
+  <div class="chat-h"><span>KORESH</span><div class="chat-actions"><button type="button" id="ownerEditorLink" style="display:none" title="Рабочее пространство владельца" aria-label="Рабочее пространство владельца" onclick="location.href='/owner/'">⚙</button><button type="button" id="chatResize" onclick="toggleChatSize()" title="Увеличить чат" aria-label="Увеличить чат">□</button><button type="button" onclick="closeChat()" title="Закрыть чат" aria-label="Закрыть чат">✕</button></div></div>
   <div class="chat-b" id="cb"><div class="msg ai">ЁУЁУЁУ, Незнакомец! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)</div></div>
   <div class="chat-f"><input id="ci" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
 </div>
@@ -514,6 +514,8 @@ window.koreshVisitorName='Незнакомец';
 
 
 
+
+(async()=>{try{const r=await fetch('/api/owner/koresh/status',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.mode==='owner'&&d.capabilities?.siteEditor){const b=document.getElementById('ownerEditorLink');if(b)b.style.display='inline-flex';}}catch(e){}})();
 </script>
 </body>
 </html>
