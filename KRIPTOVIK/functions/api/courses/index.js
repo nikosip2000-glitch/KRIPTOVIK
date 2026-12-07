@@ -1,6 +1,6 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
-const COURSES = { 'intro-trading': 'Вводное обучение', 'crypto-everyday': 'Плати криптой', 'walt-wallet': 'WALT — криптопортфель и возможности кошелька', 'crypto-basics': 'Крипта с нуля', 'crypto-market': 'Как работает крипторынок', 'crypto-wallets': 'Крипта: кошельки и безопасность' };
+const COURSES = { 'intro-trading': 'Вводное обучение', 'crypto-basics': 'КРИПТОБАЗА', 'crypto-everyday': 'Плати криптой', 'walt-wallet': 'WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА', 'crypto-market': 'КАК РАБОТАЕТ КРИПТОРЫНОК', 'crypto-wallets': 'КОШЕЛЬКИ И БЕЗОПАСНОСТЬ' };
 
 async function ensureCourseAccessTable(env) {
   await env.DB.prepare(`
