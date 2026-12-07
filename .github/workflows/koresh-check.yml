@@ -1,6 +1,9 @@
 name: KORESH source validation
 
 on:
+  push:
+    branches:
+      - feature/koresh-owner-foundation
   pull_request:
     paths:
       - "KRIPTOVIK/functions/api/owner/koresh/**"
@@ -33,6 +36,7 @@ jobs:
             node --input-type=module --check < "$file"
           done < <(find KRIPTOVIK/functions/api/owner/koresh -type f -name '*.js' -print0)
           node --input-type=module --check < KRIPTOVIK/functions/api/chat.js
+          node --input-type=module --check < KRIPTOVIK/functions/api/koresh/memory.js
       - name: Check inline browser scripts
         shell: bash
         run: |
