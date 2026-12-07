@@ -176,7 +176,7 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 
 /* Student cap and KR coin centerpiece */
 .store-transition__center{position:fixed;z-index:3;inset:0;width:auto;height:auto;transform:none;pointer-events:none}
-.store-transition__bag{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:clamp(150px,24vw,230px);height:auto;filter:drop-shadow(0 0 15px #f5b027aa) drop-shadow(0 0 42px #f5a40066);animation:ctCapGlow 1.1s ease-in-out infinite alternate}
+.store-transition__bag{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:clamp(150px,24vw,230px);height:auto;filter:drop-shadow(0 0 15px #f5b027aa) drop-shadow(0 0 42px #f5a40066);animation:ctCartGlow 1.1s ease-in-out infinite alternate}
 .store-transition__slogan{position:absolute;left:50%;top:calc(50% + clamp(82px,10vw,112px));transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;color:#ffe066!important;-webkit-text-fill-color:#ffe066!important;background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;font-size:clamp(15px,2vw,22px);font-weight:1000;letter-spacing:.16em;text-shadow:0 0 10px #f5b027,0 0 26px #f5a400;white-space:nowrap}.store-transition__slogan span{display:inline-block;opacity:0;animation:ctSloganPop .48s cubic-bezier(.2,1.5,.4,1) forwards}.store-transition__slogan span:nth-child(1){animation-delay:.45s}.store-transition__slogan span:nth-child(2){animation-delay:.51s}.store-transition__slogan span:nth-child(3){animation-delay:.57s}.store-transition__slogan span:nth-child(4){animation-delay:.63s}.store-transition__slogan span:nth-child(5){animation-delay:.69s}.store-transition__slogan span:nth-child(6){animation-delay:.75s}.store-transition__slogan span:nth-child(7){animation-delay:.81s}.store-transition__slogan span:nth-child(8){animation-delay:.87s}.store-transition__slogan span:nth-child(9){animation-delay:.93s}.store-transition__slogan span:nth-child(10){animation-delay:.99s}.store-transition__slogan span:nth-child(11){animation-delay:1.05s}.store-transition__slogan span:nth-child(12){animation-delay:1.11s}.store-transition__slogan span:nth-child(13){animation-delay:1.17s}.store-transition__slogan span:nth-child(14){animation-delay:1.23s}.store-transition__slogan span:nth-child(15){animation-delay:1.29s}.store-transition__slogan span:nth-child(16){animation-delay:1.35s}.store-transition__slogan span:nth-child(17){animation-delay:1.41s}.store-transition__slogan span:nth-child(18){animation-delay:1.47s}@keyframes ctSloganPop{0%{opacity:0;transform:translateY(17px) scale(.45) rotate(-12deg);filter:blur(5px)}65%{opacity:1;transform:translateY(-4px) scale(1.16) rotate(3deg);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0);filter:none}}
 .store-transition__coin{position:absolute;z-index:4;top:clamp(38px,7vh,68px);right:clamp(18px,4vw,48px);left:auto;width:clamp(108px,14vw,156px);height:clamp(108px,14vw,156px);perspective:900px;filter:drop-shadow(0 0 10px #ffe066) drop-shadow(0 0 28px #f5b027)}
 .store-transition__coin-jump{width:100%;height:100%;transform-style:preserve-3d;animation:ctCoinJump 3.3s ease-in-out 1 both}
@@ -189,7 +189,7 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 .store-transition__coin-kr{transform:translateZ(6px);filter:drop-shadow(0 3px 2px #01120c)}
 @keyframes ctCoinJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
 @keyframes ctCoinSpin{to{transform:rotateY(360deg)}}
-@keyframes ctCapGlow{from{filter:drop-shadow(0 0 12px #f5b02777) drop-shadow(0 0 26px #f5a40044);transform:translate(-50%,-50%)}to{filter:drop-shadow(0 0 24px #ffe066) drop-shadow(0 0 58px #f5a400aa);transform:translate(-50%,-50%)}}
+@keyframes ctCartGlow{from{filter:drop-shadow(0 0 12px #f5b02777) drop-shadow(0 0 26px #f5a40044);transform:translate(-50%,-50%) scale(.97)}to{filter:drop-shadow(0 0 24px #ffe066) drop-shadow(0 0 58px #f5a400aa);transform:translate(-50%,-50%) scale(1.03)}}
 @media(max-width:600px){.store-transition__bag{width:46vw}.store-transition__coin{top:34px;right:16px;width:clamp(96px,24vw,128px);height:clamp(96px,24vw,128px)}}
 @media(prefers-reduced-motion:reduce){.store-transition__coin,.store-transition__bag{animation:none!important}}
 
@@ -200,7 +200,8 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 <div class="store-transition" id="storeTransition" aria-hidden="true">
   <div class="store-transition__wave"></div>
   <div class="store-transition__wave store-transition__wave--two"></div>
-  <div class="store-transition__glint"></div>\n  <div class="store-transition__learning" aria-hidden="true"><span style="--x:5%;--dur:2.8s;--delay:.1s">🤖</span><span style="--x:17%;--dur:3.1s;--delay:.4s">📊</span><span style="--x:29%;--dur:2.7s;--delay:.2s">⚙️</span><span style="--x:41%;--dur:3.2s;--delay:.6s">💎</span><span style="--x:54%;--dur:2.9s;--delay:.3s">💰</span><span style="--x:66%;--dur:3.3s;--delay:.5s">🛒</span><span style="--x:78%;--dur:2.8s;--delay:.15s">📈</span><span style="--x:90%;--dur:3s;--delay:.45s">🪙</span><span style="--x:11%;--dur:3.4s;--delay:1s">🎯</span><span style="--x:72%;--dur:3.1s;--delay:.9s">💳</span></div>
+  <div class="store-transition__glint"></div>
+  <div class="store-transition__learning" aria-hidden="true"><span style="--x:5%;--dur:2.8s;--delay:.1s">🤖</span><span style="--x:17%;--dur:3.1s;--delay:.4s">📊</span><span style="--x:29%;--dur:2.7s;--delay:.2s">⚙️</span><span style="--x:41%;--dur:3.2s;--delay:.6s">💎</span><span style="--x:54%;--dur:2.9s;--delay:.3s">💰</span><span style="--x:66%;--dur:3.3s;--delay:.5s">🛒</span><span style="--x:78%;--dur:2.8s;--delay:.15s">📈</span><span style="--x:90%;--dur:3s;--delay:.45s">🪙</span><span style="--x:11%;--dur:3.4s;--delay:1s">🎯</span><span style="--x:72%;--dur:3.1s;--delay:.9s">💳</span></div>
   <div class="store-transition__center">
     <div class="store-transition__coin" role="img" aria-label="Золотая монета KR">
       <div class="store-transition__coin-jump">
@@ -249,20 +250,32 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
         </div>
       </div>
     </div>
-    <svg class="store-transition__bag" viewBox="0 0 220 220" role="img" aria-label="Золотая магазинная корзина с покупками">
+    <svg class="store-transition__bag" viewBox="0 0 240 220" role="img" aria-label="Покупательская тележка с товарами KRIPTOVIK">
       <defs>
-        <linearGradient id="storeBagGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bd"/><stop offset=".38" stop-color="#ffe066"/><stop offset=".72" stop-color="#d88a12"/><stop offset="1" stop-color="#8c4d04"/></linearGradient>
-        <clipPath id="storeBasketClip"><path d="M42 91h136l-17 91H59L42 91Z"/></clipPath>
+        <linearGradient id="storeBagGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7cf"/><stop offset=".34" stop-color="#ffe066"/><stop offset=".72" stop-color="#d88a12"/><stop offset="1" stop-color="#8c4d04"/></linearGradient>
+        <linearGradient id="storeCartDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#176348"/><stop offset="1" stop-color="#062b20"/></linearGradient>
+        <clipPath id="storeBasketClip"><path d="M66 76H218L194 158H91Z"/></clipPath>
       </defs>
-      <path d="M72 91 91 37M148 91l-19-54" fill="none" stroke="url(#storeBagGold)" stroke-width="13" stroke-linecap="round"/>
-      <path d="M91 37q19-19 38 0" fill="none" stroke="#ffe066" stroke-width="9" stroke-linecap="round"/>
-      <path d="M42 91h136l-17 91H59L42 91Z" fill="url(#storeBagGold)" stroke="#fff0a8" stroke-width="5" stroke-linejoin="round"/>
-      <g clip-path="url(#storeBasketClip)" fill="none" stroke="#8c4d04" stroke-width="5" opacity=".72">
-        <path d="M54 116h112M57 141h106M61 166h98M74 91l10 91M103 91l4 91M132 91l-4 91M160 91l-10 91"/>
+      <!-- unmistakable trolley handle and frame -->
+      <path d="M18 30H48L78 165Q81 177 94 177H190" fill="none" stroke="url(#storeBagGold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M62 65H224L199 158H83Z" fill="url(#storeCartDark)" stroke="url(#storeBagGold)" stroke-width="8" stroke-linejoin="round"/>
+      <!-- basket grid -->
+      <g clip-path="url(#storeBasketClip)" fill="none" stroke="#ffe28a" stroke-width="5" opacity=".9">
+        <path d="M72 99H214M78 127H205M93 70L111 160M132 70L143 160M171 70L175 160M207 70L190 160"/>
       </g>
-      <path d="M35 91h150" stroke="#fff3bd" stroke-width="10" stroke-linecap="round"/>
-      <circle cx="78" cy="76" r="13" fill="#e84b3c"/><circle cx="111" cy="68" r="16" fill="#4a9d68"/><circle cx="144" cy="77" r="12" fill="#e84b3c"/>
-      <text x="110" y="153" text-anchor="middle" fill="#174331" font-family="Georgia,serif" font-size="30" font-weight="900">KR</text>
+      <path d="M60 66H225" stroke="#fff4bd" stroke-width="10" stroke-linecap="round"/>
+      <!-- products sticking out of the cart -->
+      <rect x="91" y="29" width="31" height="43" rx="7" fill="#e34e3e" stroke="#ffe7a0" stroke-width="4" transform="rotate(-8 106 50)"/>
+      <rect x="132" y="18" width="34" height="55" rx="8" fill="#f3bd35" stroke="#fff0a8" stroke-width="4" transform="rotate(5 149 45)"/>
+      <path d="M177 69V35Q177 20 192 20Q207 20 207 35V69Z" fill="#267c59" stroke="#ffe7a0" stroke-width="4"/>
+      <path d="M101 42h12M142 34h14M186 39h12" stroke="#fff4bd" stroke-width="4" stroke-linecap="round"/>
+      <!-- KR mark on the front of the basket -->
+      <rect x="112" y="105" width="62" height="34" rx="9" fill="#ffe066" stroke="#fff4bd" stroke-width="2"/>
+      <text x="143" y="130" text-anchor="middle" fill="#103b2c" font-family="Georgia,serif" font-size="24" font-weight="900">KR</text>
+      <!-- two visible trolley wheels -->
+      <circle cx="105" cy="190" r="16" fill="#111116" stroke="url(#storeBagGold)" stroke-width="8"/>
+      <circle cx="187" cy="190" r="16" fill="#111116" stroke="url(#storeBagGold)" stroke-width="8"/>
+      <circle cx="105" cy="190" r="5" fill="#ffe066"/><circle cx="187" cy="190" r="5" fill="#ffe066"/>
     </svg>
     <div class="store-transition__slogan" aria-label="ПОКУПАЙ У KRIPTOVIK"><span>П</span><span>О</span><span>К</span><span>У</span><span>П</span><span>А</span><span>Й</span><span>&nbsp;</span><span>У</span><span>&nbsp;</span><span>K</span><span>R</span><span>I</span><span>P</span><span>T</span><span>O</span><span>V</span><span>I</span><span>K</span></div>
   </div>
