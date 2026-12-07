@@ -5,7 +5,7 @@ export const BASE_BRANCH = 'main';
 const API = 'https://api.github.com';
 
 export function isEditablePath(value) {
-  return /\.(html?|css|js|mjs|json|sql|md|txt|xml|svg|ya?ml|toml|webmanifest|csv)$/i.test(String(value || ''));
+  return /\.(html?|css|scss|less|js|mjs|jsx|ts|tsx|json|sql|md|txt|xml|svg|ya?ml|toml|webmanifest|csv|py|sh|conf|ini|properties)$/i.test(String(value || ''));
 }
 
 export function validProjectPath(value) {
