@@ -245,7 +245,6 @@ export const KORESH_COURSE_KNOWLEDGE = {
     ]
   }
 ,
-{
   "ФОРЕКС С НУЛЯ": {
     "lessons": [
       {
@@ -810,5 +809,4 @@ export const KORESH_COURSE_KNOWLEDGE = {
       }
     ]
   }
-}
 };
