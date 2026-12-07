@@ -493,13 +493,13 @@ async function startSelfStudy(button){
  if(button&&button.disabled)return;
  const courseId=currentIntroCourse.courseId||'intro-trading';
  const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};
- const oldText=button?button.textContent:'Начать обучение';if(button){button.disabled=true;button.textContent=prices[courseId]?'Создаём счёт…':'Открываем доступ…';}
+ const oldText=button?button.textContent:'Начать обучение';let paymentTab=null;if(prices[courseId])paymentTab=window.open('about:blank','_blank');if(button){button.disabled=true;button.textContent=prices[courseId]?'Создаём счёт…':'Открываем доступ…';}
  try{
   if(prices[courseId]){
    const r=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
    const d=await r.json().catch(()=>({}));if(r.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}
    if(d.alreadyOwned){location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось создать счёт.');
-   const w=window.open(d.payUrl,'_blank','noopener');if(!w)location.href=d.payUrl;else alert('Счёт на $'+prices[courseId]+' создан. После оплаты доступ появится в личном кабинете → Мои курсы.');return;
+   if(paymentTab){paymentTab.location=d.payUrl;}else location.href=d.payUrl;return;
   }
   const r=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
   const d=await r.json().catch(()=>({}));if(r.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось открыть доступ к курсу.');location.href='../cabinet/?course='+encodeURIComponent(courseId);
