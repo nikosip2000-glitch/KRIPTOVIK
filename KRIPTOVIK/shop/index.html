@@ -372,7 +372,7 @@ function setTab(cat){
         <div class="price">${x.p}<span>${x.ps}</span></div>
         <div class="b-btns">
           <button class="btn-o" onclick="openP('${cat}',${i})">Подробнее</button>
-          <button type="button" class="btn-g" data-ready="${x.ready!==false}" onclick="getMomentumMaster(event)">${cat==='ind'?'Скачать':'Скачать'}</button>
+          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-ready="${x.ready!==false}" onclick="getMomentumMaster(event)">${cat==='ind'?'Скачать':'Скачать'}</button>
         </div>
       </div>
     </div>`).join('');
@@ -388,16 +388,15 @@ function openP(cat,i){
   document.body.classList.add('modal-open');
   document.getElementById('mBody').innerHTML=`
     <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">✕</button></div>
-    ${cat==='ind'
-      ? '<p style="color:#d1d5db;font-size:16px;line-height:1.6;margin:18px 0 26px">${x.s}</p><div class="pills" style="margin-bottom:26px"><span class="pill"><b>BUY</b> — сигнал на покупку</span><span class="pill"><b>SELL</b> — сигнал на продажу</span></div>'
-      : `<p style="color:#d1d5db;font-size:15px;line-height:1.58">${x.s}</p>
+    <p style="color:#d1d5db;font-size:15px;line-height:1.58;margin:18px 0">${x.s}</p>
+    <div class="pills" style="margin-bottom:22px">${x.pills.map(pl=>'<span class="pill">'+pl+'</span>').join('')}</div>
     <div class="m-grid">
-      <div class="m-sec"><h4>Ключевые возможности и логика</h4><ol class="m-ol">${x.l.map(li=>`<li>${li}</li>`).join('')}</ol></div>
-      <div class="m-sec"><h4>Что входит в комплект</h4><ol class="m-ol">${x.inc.map(li=>`<li>${li}</li>`).join('')}</ol></div>
-    </div>`}
+      <div class="m-sec"><h4>Ключевые возможности и логика</h4><ol class="m-ol">${x.l.map(li=>'<li>'+li+'</li>').join('')}</ol></div>
+      <div class="m-sec"><h4>Что входит в комплект</h4><ol class="m-ol">${x.inc.map(li=>'<li>'+li+'</li>').join('')}</ol></div>
+    </div>
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
-      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" onclick="getMomentumMaster(event)">${cat==='ind'?'Скачать →':`Скачать за ${x.p} →`}</button></div>
+      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" data-ready="${x.ready!==false}" onclick="getMomentumMaster(event)">${cat==='ind'?'Скачать →':`Скачать за ${x.p} →`}</button></div>
     </div>`;
   document.getElementById('mod').classList.add('open');
   wink();
@@ -431,7 +430,7 @@ async function send(){const input=document.getElementById('ci'),body=document.ge
 async function getMomentumMaster(event){
  if(event)event.preventDefault();
  if(event&&event.currentTarget&&event.currentTarget.dataset.ready==='false'){alert('Файл этого индикатора будет доступен после загрузки проверенной версии.');return;}
- const buttons=[...document.querySelectorAll('button[onclick="getMomentumMaster(event)"]')];
+ const buttons=[...document.querySelectorAll('button[data-ready="${x.ready!==false}" onclick="getMomentumMaster(event)"]')];
  buttons.forEach(b=>{b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='Оформляем…';});
  try{
   const response=await fetch('/api/indicators/momentum-master',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json'}});
