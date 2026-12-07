@@ -45,7 +45,11 @@ export async function onRequestPost({ request, env }) {
       const operation = item?.operation === 'delete' ? 'delete' : 'write';
       const content = operation === 'write' ? String(item?.content ?? '') : '';
       if (content.length > 300000) return json({ ok: false, error: 'Файл ' + path + ' превышает лимит 300 КБ.' }, 413);
-      changes.push({ path, operation, content });
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const current = await githubRequest(env, '/repos/' + REPO + '/contents/' + encodedPath + '?ref=' + BASE_BRANCH);
+      if (current.error && current.status !== 404) return current.error;
+      if (operation === 'delete' && current.status === 404) return json({ ok: false, error: 'Файл для удаления не найден: ' + path }, 404);
+      changes.push({ path, operation, content, baseSha: current.data?.sha || null });
     }
 
     const id = crypto.randomUUID();
@@ -83,16 +87,29 @@ export async function onRequestPatch({ request, env }) {
       method: 'POST',
       body: JSON.stringify({ ref: 'refs/heads/' + branchName, sha: base.data.object.sha })
     });
-    if (ref.error) return ref.error;
+    if (ref.error && ref.status !== 422) return ref.error;
+    if (ref.error && ref.status === 422) {
+      const existing = await githubRequest(env, '/repos/' + REPO + '/git/ref/heads/' + branchName);
+      if (existing.error) return existing.error;
+    }
+    await env.DB.prepare('UPDATE kv_koresh_change_proposals SET branch_name=?,updated_at=? WHERE id=?')
+      .bind(branchName, Math.floor(Date.now()/1000), id).run();
 
     for (const change of changes) {
       const path = validProjectPath(change.path);
       if (!path) return json({ ok: false, error: 'Обнаружен запрещённый путь в сохранённом предложении.' }, 400);
       const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-      const current = await githubRequest(env, '/repos/' + REPO + '/contents/' + encodedPath + '?ref=' + BASE_BRANCH);
+      const current = await githubRequest(env, '/repos/' + REPO + '/contents/' + encodedPath + '?ref=' + branchName);
       const exists = !current.error;
+      if (current.error && current.status !== 404) return current.error;
+      if (change.baseSha && (!exists || current.data.sha !== change.baseSha)) {
+        return json({ ok: false, error: 'Файл изменился после подготовки предложения: ' + path + '. Открой его заново и подготовь изменения повторно.' }, 409);
+      }
+      if (!change.baseSha && exists) {
+        return json({ ok: false, error: 'Файл уже появился после подготовки предложения: ' + path + '. Подготовь изменения повторно.' }, 409);
+      }
       if (change.operation === 'delete') {
-        if (!exists) return json({ ok: false, error: 'Не удалось удалить ' + path + ': файл не найден в основной ветке.' }, 409);
+        if (!exists) return json({ ok: false, error: 'Не удалось удалить ' + path + ': файл не найден в ветке.' }, 409);
         const deleted = await githubRequest(env, '/repos/' + REPO + '/contents/' + encodedPath, {
           method: 'DELETE',
           body: JSON.stringify({ message: 'KORESH: delete ' + path, sha: current.data.sha, branch: branchName })
