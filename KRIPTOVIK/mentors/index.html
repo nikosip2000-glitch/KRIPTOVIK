@@ -200,12 +200,12 @@ header{position:relative;z-index:20;background:#060608f5;border-bottom:1px solid
 .mentor-transition__person{width:clamp(82px,13vw,142px);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;opacity:0;animation:mentorPersonIn .7s cubic-bezier(.2,1.4,.4,1) both}
 .mentor-transition__person:nth-child(1){animation-delay:.22s}.mentor-transition__person:nth-child(2){animation-delay:.38s}.mentor-transition__person:nth-child(3){animation-delay:.54s}
 .mentor-transition__person img{width:clamp(76px,11vw,124px);height:clamp(76px,11vw,124px);border-radius:50%;object-fit:cover;border:3px solid #ffe066;box-shadow:0 0 16px #f5b027aa,0 0 36px #f5a40055;background:#101016}
-.mentor-transition__person:first-child img{width:clamp(112px,15vw,166px);height:clamp(112px,15vw,166px);object-fit:contain;padding:2px;background:radial-gradient(circle,#17583e,#061d16);border:4px solid #ffe066;box-shadow:0 0 20px #f5b027cc,0 0 48px #f5a40088}
+.mentor-transition__person:first-child img{object-fit:contain;padding:8px;background:radial-gradient(circle,#17583e,#061d16)}
 .mentor-transition__person span{font-size:clamp(10px,1.2vw,14px);font-weight:900;color:#ffe7a0;text-shadow:0 0 12px #f5b027;white-space:nowrap}
 @keyframes mentorPortraitsIn{from{filter:blur(8px);transform:translate(-50%,-44%) scale(.82)}to{filter:none;transform:translate(-50%,-50%) scale(1)}}
 @keyframes mentorPersonIn{0%{opacity:0;transform:translateY(25px) scale(.72)}70%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{opacity:1;transform:none}}
 .store-transition__slogan{top:calc(48% + clamp(76px,11vw,112px));font-size:clamp(12px,1.55vw,18px);letter-spacing:.11em}
-@media(max-width:600px){.mentor-transition__portraits{top:46%;gap:7px;width:94vw}.mentor-transition__person{width:30vw}.mentor-transition__person img{width:clamp(68px,21vw,92px);height:clamp(68px,21vw,92px)}.mentor-transition__person:first-child img{width:clamp(96px,27vw,122px);height:clamp(96px,27vw,122px)}.mentor-transition__person span{font-size:10px}.store-transition__slogan{top:calc(46% + 94px);font-size:11px;letter-spacing:.06em}}
+@media(max-width:600px){.mentor-transition__portraits{top:46%;gap:7px;width:94vw}.mentor-transition__person{width:30vw}.mentor-transition__person img{width:clamp(68px,21vw,92px);height:clamp(68px,21vw,92px)}.mentor-transition__person span{font-size:10px}.store-transition__slogan{top:calc(46% + 94px);font-size:11px;letter-spacing:.06em}}
 @media(prefers-reduced-motion:reduce){.mentor-transition__person{animation:none!important;opacity:1!important}}
 
 </style>
