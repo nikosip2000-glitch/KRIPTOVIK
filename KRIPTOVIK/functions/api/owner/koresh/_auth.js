@@ -18,7 +18,7 @@ export async function requireOwner(request, env) {
 
 export function sameOrigin(request) {
   const origin = request.headers.get('Origin');
-  return !origin || origin === new URL(request.url).origin;
+  return Boolean(origin) && origin === new URL(request.url).origin;
 }
 
 export async function ensureOwnerMemoryTables(env) {
