@@ -1,6 +1,6 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
-async function ensureProgressTable(env) {
+async function ensureProgressTable(env) {\n  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,amount INTEGER NOT NULL,operation TEXT NOT NULL,description TEXT NOT NULL,reference_id TEXT UNIQUE,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
   await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS kv_course_progress (
       user_id TEXT NOT NULL, course_id TEXT NOT NULL,
@@ -25,7 +25,9 @@ async function syncLearningRewards(env, userId, progress) {
     .bind(status, JSON.stringify(achievements), userId).run();
 }
 
-function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return ['intro-trading', 'crypto-everyday', 'walt-wallet', 'crypto-basics', 'crypto-market', 'crypto-wallets'].includes(id) ? id : null; }
+const COURSE_REWARDS = {"intro-trading":50,"crypto-basics":100,"crypto-everyday":80,"walt-wallet":150,"crypto-market":150,"crypto-wallets":100,"forex-basics":150,"forex-mt5":120,"gold-basics":200,"gold-tuda-suda":300,"algo-basics":100,"algo-mt5":120,"algo-strategies":150,"algo-testing":120,"algo-multibot":500};
+const COURSE_STAGE_COUNTS = {'intro-trading':7,'crypto-everyday':5,'walt-wallet':6,'crypto-basics':6,'crypto-market':6,'crypto-wallets':6,'forex-basics':6,'forex-mt5':6,'gold-basics':6,'gold-tuda-suda':6,'algo-basics':6,'algo-mt5':6,'algo-strategies':6,'algo-testing':6,'algo-multibot':6};
+function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return Object.prototype.hasOwnProperty.call(COURSE_REWARDS,id) ? id : null; }
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -50,7 +52,7 @@ export async function onRequestPost({ request, env }) {
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
     const body = await readJson(request);
-    const courseId = ['intro-trading', 'crypto-everyday', 'walt-wallet', 'crypto-basics', 'crypto-market', 'crypto-wallets'].includes(String(body.courseId || 'intro-trading')) ? String(body.courseId || 'intro-trading') : null;
+    const courseId = Object.prototype.hasOwnProperty.call(COURSE_REWARDS,String(body.courseId || 'intro-trading')) ? String(body.courseId || 'intro-trading') : null;
     if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
     if (!body.progress || typeof body.progress !== 'object' || Array.isArray(body.progress)) return json({ ok: false, error: 'Некорректный прогресс.' }, 400);
     const clean = {};
