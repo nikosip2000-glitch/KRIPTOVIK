@@ -589,12 +589,12 @@ async function watchMomentumMasterPayment(productId='indicator-momentum-master',
    const paid=response.ok&&data.ok&&(data.access||[]).some(x=>x.itemId===productId);
    if(paid){
     clearInterval(cryptoPayPoll);cryptoPayPoll=null;
-    document.getElementById('cryptoPayStatus').textContent='Оплата подтверждена! Индикатор уже доступен в личном кабинете.';
+    document.getElementById('cryptoPayStatus').textContent='Покупка подтверждена! Товар уже доступен в личном кабинете.';
     document.getElementById('cryptoPayFrame').src='about:blank';
     setTimeout(closeCryptoPayModal,1800);
    }else if(checks>=180){
     clearInterval(cryptoPayPoll);cryptoPayPoll=null;
-    document.getElementById('cryptoPayStatus').textContent='Проверка приостановлена. Если оплата прошла, доступ появится в «Мои покупки» после подтверждения.';
+    document.getElementById('cryptoPayStatus').textContent='Проверка приостановлена. Если оплата прошла, товар появится в «Мои покупки» после подтверждения.';
    }
   }catch(e){}finally{busy=false;}
  },3000);
