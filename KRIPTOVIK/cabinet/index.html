@@ -691,8 +691,10 @@ const KR_PACKAGES=[
    if(button){button.disabled=true;button.textContent='— $';}
    return;
   }
-  const details=getKRPriceDetails(amount),priceText=details.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  preview.innerHTML='К оплате: <b style="color:var(--gold2)">
+  const details=getKRPriceDetails(amount);
+  const priceText=details.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  preview.innerHTML='К оплате: <b style="color:var(--gold2)">$'+priceText+'</b> · Общая скидка: <b style="color:var(--green)">'+details.discount.toLocaleString('ru-RU')+'%</b>';
+  if(button){button.disabled=false;button.textContent='$'+priceText;}
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
