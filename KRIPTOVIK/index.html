@@ -175,7 +175,30 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 .kv-intro-core{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(96vw,1200px);transform:translateY(4px)}
 .kv-intro-coin-stage{position:relative;width:clamp(210px,28vw,340px);height:clamp(210px,28vw,340px);display:grid;place-items:center;margin-bottom:clamp(18px,3vw,34px);perspective:1100px}
 .kv-intro-coin-stage:before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#ffe9a1 0%,#f5b027 18%,#9e620b 42%,#1a1004 66%,transparent 72%);filter:blur(22px);opacity:0;transform:scale(.3);animation:kvCoinBlast 1.2s cubic-bezier(.16,1,.3,1) .45s forwards}
-.kv-intro-coin{position:relative;width:66%;height:66%;border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 18px #f5b02799) drop-shadow(0 0 55px #f5b02755);opacity:0;transform:translateZ(-500px) rotateY(900deg) scale(.15);animation:kvCoinImpact 1.8s cubic-bezier(.12,.85,.18,1) .25s forwards,kvCoinHover 2.4s ease-in-out 2.1s infinite}
+.kv-intro-coin{position:relative;width:72%;aspect-ratio:1;opacity:0;transform:translateZ(-500px) scale(.15);animation:kvCoinImpact 1.8s cubic-bezier(.12,.85,.18,1) .25s forwards,kvCoinHover 2.4s ease-in-out 2.1s infinite;filter:drop-shadow(0 0 18px #f5b02799) drop-shadow(0 0 55px #f5b02755);transform-style:preserve-3d}
+.kv-intro-coin-body{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d;animation:kvCoinSpin 4s linear 1.5s infinite}
+.kv-intro-coin-edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,#6e4a0b,#fff0a0 18%,#b77a12 38%,#ffe68a 56%,#80520b 78%,#f8d66d);border:1px solid #ffe9a1;backface-visibility:visible}
+.kv-intro-coin-edge:nth-child(1){transform:translateZ(-9px)}
+.kv-intro-coin-edge:nth-child(2){transform:translateZ(-7.5px)}
+.kv-intro-coin-edge:nth-child(3){transform:translateZ(-6px)}
+.kv-intro-coin-edge:nth-child(4){transform:translateZ(-4.5px)}
+.kv-intro-coin-edge:nth-child(5){transform:translateZ(-3px)}
+.kv-intro-coin-edge:nth-child(6){transform:translateZ(-1.5px)}
+.kv-intro-coin-edge:nth-child(7){transform:translateZ(0)}
+.kv-intro-coin-edge:nth-child(8){transform:translateZ(1.5px)}
+.kv-intro-coin-edge:nth-child(9){transform:translateZ(3px)}
+.kv-intro-coin-edge:nth-child(10){transform:translateZ(4.5px)}
+.kv-intro-coin-edge:nth-child(11){transform:translateZ(6px)}
+.kv-intro-coin-edge:nth-child(12){transform:translateZ(7.5px)}
+.kv-intro-coin-edge:nth-child(13){transform:translateZ(9px)}
+.kv-intro-coin-face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;border:8px solid transparent;background:linear-gradient(145deg,#ffe985,#a87513 30%,#fff0a2 53%,#8d5c0b 76%,#f8d66d) border-box;box-shadow:inset 0 0 0 2px #fff0a0,inset 0 0 18px #fff1a966,0 0 12px #f5b02766;display:grid;place-items:center}
+.kv-intro-coin-face:before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#214d3d 0%,#0c3025 48%,#061a15 100%);box-shadow:inset 0 0 0 2px #d5a83b,inset 0 0 18px #000b}
+.kv-intro-coin-front{transform:translateZ(10px)}
+.kv-intro-coin-back{transform:rotateY(180deg) translateZ(10px)}
+.kv-intro-coin-kr{position:relative;z-index:1;font-family:Arial,sans-serif;font-weight:1000;font-size:clamp(54px,8vw,82px);letter-spacing:-7px;line-height:1;color:#f8d45e;text-shadow:0 2px 0 #80520b,0 4px 8px #000b,0 0 14px #f5b02788}
+.kv-intro-coin-pattern{position:absolute;z-index:1;inset:20px;border-radius:50%;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center;color:#e8c35a;font:bold clamp(11px,1.8vw,17px) Arial,sans-serif;letter-spacing:-1px;text-shadow:0 1px 2px #000}
+.kv-intro-coin-pattern span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1d4b39,#09231c 75%);box-shadow:inset 0 0 0 1px #d7ad4c,0 0 4px #0008}
+.kv-intro-coin-yo{position:absolute;z-index:2;font:bold 43px Arial,sans-serif;letter-spacing:-4px;color:#ffe17a;text-shadow:0 2px 0 #79500d,0 4px 7px #000b,0 0 10px #f5b02788}
 .kv-intro-coin-stage:after{content:"";position:absolute;left:8%;right:8%;bottom:4%;height:16px;border-radius:50%;background:#f5b02788;filter:blur(24px);opacity:0;animation:kvFloorGlow 1.1s ease 1.2s forwards}
 .kv-intro-name{display:flex;justify-content:center;gap:clamp(0px,.5vw,6px);white-space:nowrap;font-size:clamp(42px,10vw,116px);font-weight:1000;letter-spacing:clamp(1px,.55vw,8px);line-height:1.04;text-shadow:0 0 35px #f5b02766}
 .kv-intro-name span{display:inline-block;background:linear-gradient(180deg,#fff9d8 0%,#ffe066 35%,#e8a51c 70%,#8c5700 100%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(55px) scale(.65) skewX(-12deg);filter:blur(8px);animation:kvLetterReveal .72s cubic-bezier(.16,1,.3,1) calc(1.75s + var(--i)*.075s) forwards}
@@ -187,14 +210,15 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 @keyframes kvBeamCut{0%{opacity:0;transform:rotate(24deg) scaleY(.2)}35%{opacity:1}100%{opacity:0;transform:rotate(24deg) scaleY(1.2)}}
 @keyframes kvCoinBlast{to{opacity:.9;transform:scale(1.25)}}
 @keyframes kvCoinImpact{0%{opacity:0;transform:translateZ(-500px) rotateY(900deg) scale(.15);filter:brightness(2.5) blur(8px)}65%{opacity:1;transform:translateZ(40px) rotateY(-24deg) scale(1.12);filter:brightness(1.5) blur(0)}82%{transform:translateZ(0) rotateY(8deg) scale(.96)}100%{opacity:1;transform:translateZ(0) rotateY(0) scale(1);filter:brightness(1)}}
-@keyframes kvCoinHover{50%{transform:translateY(-8px) rotateY(7deg)}}
+@keyframes kvCoinHover{50%{transform:translateY(-8px) scale(1.015)}}
+@keyframes kvCoinSpin{to{transform:rotateY(360deg)}}
 @keyframes kvFloorGlow{to{opacity:.85}}
 @keyframes kvLetterReveal{to{opacity:1;transform:translateY(0) scale(1) skewX(0);filter:blur(0) drop-shadow(0 0 13px #f5b02777)}}
 @keyframes kvTagReveal{to{opacity:1;transform:translateY(0);letter-spacing:clamp(2px,.9vw,10px)}}
 @keyframes kvLineReveal{to{transform:scaleX(1)}}
 @keyframes kvIntroExit{0%{opacity:1;visibility:visible;clip-path:inset(0 0 0 0)}55%{opacity:1}100%{opacity:0;visibility:hidden;clip-path:inset(50% 0 50% 0)}}
 @media(max-width:600px){.kv-intro-coin-stage{width:min(68vw,280px);height:min(68vw,280px);margin-bottom:20px}.kv-intro-name{gap:0;letter-spacing:0;font-size:clamp(37px,11vw,64px)}.kv-intro-tag{letter-spacing:1px;font-size:clamp(9px,2.7vw,13px);padding:0 8px}.kv-intro-line{margin-top:21px}.kv-intro-skip{font-size:10px;padding:9px 13px}.kv-intro-grid{background-size:38px 30px}}
-@media(prefers-reduced-motion:reduce){#kv-home-intro{animation:kvIntroExit .4s ease 1.1s forwards}.kv-intro-grid,.kv-intro-beam,.kv-intro-coin,.kv-intro-name span,.kv-intro-tag,.kv-intro-line{animation-duration:.01ms!important;animation-delay:0ms!important}}
+@media(prefers-reduced-motion:reduce){#kv-home-intro{animation:kvIntroExit .4s ease 1.1s forwards}.kv-intro-grid,.kv-intro-beam,.kv-intro-coin,.kv-intro-coin-body,.kv-intro-name span,.kv-intro-tag,.kv-intro-line{animation-duration:.01ms!important;animation-delay:0ms!important}}
 </style>
 
 </head>
@@ -206,7 +230,16 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   <div class="kv-intro-beam" aria-hidden="true"></div>
   <div class="kv-intro-core">
     <div class="kv-intro-coin-stage">
-      <img class="kv-intro-coin" src="logo.png" alt="Монета KR">
+      <div class="kv-intro-coin" aria-label="Объёмная двусторонняя монета KRIPTOVIK">
+        <div class="kv-intro-coin-body">
+          <div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div><div class="kv-intro-coin-edge"></div>
+          <div class="kv-intro-coin-face kv-intro-coin-front"><span class="kv-intro-coin-kr">KR</span></div>
+          <div class="kv-intro-coin-face kv-intro-coin-back">
+            <div class="kv-intro-coin-pattern"><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span><span>ЁУ</span></div>
+            <span class="kv-intro-coin-yo">ЁУ</span>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="kv-intro-name" aria-label="KRIPTOVIK"><span style="--i:0">K</span><span style="--i:1">R</span><span style="--i:2">I</span><span style="--i:3">P</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">V</span><span style="--i:7">I</span><span style="--i:8">K</span></div>
     <div class="kv-intro-tag">ОБУЧЕНИЕ · АНАЛИТИКА · АЛГОТРЕЙДИНГ</div>
