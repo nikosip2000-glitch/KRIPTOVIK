@@ -509,7 +509,7 @@ function setTab(cat){
         <div class="price">${x.p}<span>${x.ps}</span></div>
         <div class="b-btns">
           <button class="btn-o" onclick="openP('${cat}',${i})">Подробнее</button>
-          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">${cat==='ind'?'Купить за USDT':'Купить за USDT'}</button>
+          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">Купить за USDT</button><button type="button" class="btn-o" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="buyProductWithKR(event)">Купить за KR</button>
         </div>
       </div>
     </div>`).join('');
