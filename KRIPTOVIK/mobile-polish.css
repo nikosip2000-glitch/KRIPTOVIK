@@ -262,7 +262,7 @@
     width: 36px !important;
     height: 34px !important;
     margin: 0 !important;
-    transform: none !important;
+    /* Keep transform available for the mobile robot's Web Animations API flight. */
   }
   header .nav > .btn-g,
   header .nav > .home-account,
