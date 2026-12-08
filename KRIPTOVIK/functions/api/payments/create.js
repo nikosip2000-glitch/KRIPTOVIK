@@ -50,14 +50,9 @@ export async function onRequestPost({request,env}){
     {limit:10000,discount:20},
     {limit:30000,discount:25}
    ];
-   let previous=0,total=0;
-   for(const tier of tiers){
-    const units=Math.max(0,Math.min(amount,tier.limit)-previous);
-    if(units>0)total+=units*0.1*(1-tier.discount/100);
-    previous=tier.limit;
-    if(amount<=tier.limit)break;
-   }
-   const price=(Math.round((total+Number.EPSILON)*100)/100).toFixed(2);
+   const tier=tiers.find(item=>amount<=item.limit);
+   const discount=tier?tier.discount:25;
+   const price=(Math.round((amount*0.1*(1-discount/100)+Number.EPSILON)*100)/100).toFixed(2);
    productId='kr-custom-'+amount;
    product={type:'kr_topup',title:amount.toLocaleString('ru-RU')+' KR',amount:price};
   }
