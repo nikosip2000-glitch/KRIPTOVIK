@@ -860,6 +860,9 @@ function openHash(){
 openHash();
 window.addEventListener('hashchange',openHash);
 
+// Deep link из коллекции достижений: открыть каталог и модальное окно «Подробнее» нужного курса.
+(()=>{const params=new URLSearchParams(location.search),courseId=params.get('courseDetails');if(!courseId)return;const match=Object.entries(DB).flatMap(([cat,list])=>list.map((course,index)=>({cat,index,course}))).find(item=>item.course&&item.course.courseId===courseId);if(!match)return;setCat(match.cat);requestAnimationFrame(()=>openC(match.cat,match.index));})();
+
 // Прямой вход из личного кабинета сразу открывает существующую учебную программу.
 if(new URLSearchParams(location.search).get('study')==='1'){
   (async()=>{
