@@ -74,6 +74,7 @@ export async function onRequestPost({request,env}){
   const results=await env.DB.batch(statements);
   if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Недостаточно KR на балансе или товар уже куплен.',insufficientBalance:true},409);
   const balance=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(user.id).first();
-  return json({ok:true,purchased:true,productId,title:product.title,spentKR:krAmount,usdPrice:product.usd,discountPercent:10,balance:Number(balance?.balance||0)});
+  const rewardKR=results?.[2]?.meta?.changes?purchaseReward:0;
+  return json({ok:true,purchased:true,productId,title:product.title,spentKR:krAmount,rewardKR,usdPrice:product.usd,discountPercent:10,balance:Number(balance?.balance||0)});
  }catch(error){return json({ok:false,error:String(error?.message||'Не удалось купить товар за KR.')},500);}
 }
