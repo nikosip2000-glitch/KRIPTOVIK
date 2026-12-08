@@ -473,7 +473,8 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   intro.addEventListener('animationend',e=>{if(e.animationName==='kvIntroExit')finish()});
   document.getElementById('kvIntroSkip').addEventListener('click',finish);
   window.setTimeout(finish,5600);
-  window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});\n  window.addEventListener('pagehide',finish,{once:true});
+  window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});
+  window.addEventListener('pagehide',finish,{once:true});
 })();
 </script>
 
