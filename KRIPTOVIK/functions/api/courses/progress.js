@@ -54,6 +54,7 @@ async function syncLearningRewards(env,userId,courseId,progress) {
 }
 
 const COURSE_REWARDS = {"intro-trading":50,"crypto-basics":100,"crypto-everyday":80,"walt-wallet":150,"crypto-market":150,"crypto-wallets":100,"forex-basics":150,"forex-mt5":120,"gold-basics":200,"gold-tuda-suda":300,"algo-basics":100,"algo-mt5":120,"algo-strategies":150,"algo-testing":120,"algo-multibot":500};
+const COURSE_TITLES = {"intro-trading":"Вводное обучение","crypto-basics":"Криптобаза","crypto-everyday":"Плати криптой","walt-wallet":"WALT — Криптопортфель и возможности кошелька","crypto-market":"Как работает крипторынок","crypto-wallets":"Кошельки и безопасность","forex-basics":"Форекс с нуля","forex-mt5":"Форекс в MT5","gold-basics":"Золото: основы торговли","gold-tuda-suda":"Туда-сюда","algo-basics":"Основы алготрейдинга","algo-mt5":"Советники в MT5","algo-strategies":"Стратегии и настройки роботов","algo-testing":"Тестирование роботов в MT5","algo-multibot":"MULTIBOT — флагман KRIPTOVIK"};
 const COURSE_TEST_ANSWERS = {
   "intro-trading":[1,2,0,3,1,2,0,3,2,1],
   "crypto-basics":[0,1,2,0,1,2,1,2,1,1],
@@ -155,7 +156,7 @@ export async function onRequestPost({ request, env }) {
     if (completed && verifiedPass) {
       const rewardAmount = COURSE_REWARDS[courseId];
       const rewardResult = await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'reward',?,?,?)`)
-        .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+courseId,'course-completion:'+user.id+':'+courseId,Math.floor(Date.now()/1000)).run();
+        .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+(COURSE_TITLES[courseId]||courseId),'course-completion:'+user.id+':'+courseId,Math.floor(Date.now()/1000)).run();
       if (rewardResult?.meta?.changes) rewardKR = rewardAmount;
     }
     const learning = await syncLearningRewards(env, user.id, courseId, clean);
