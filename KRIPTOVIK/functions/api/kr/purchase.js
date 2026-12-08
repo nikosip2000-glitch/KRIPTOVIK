@@ -42,7 +42,7 @@ export async function onRequestPost({request,env}){
   const user=await currentUser(request,env);if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
   const body=await request.json().catch(()=>({})),productId=String(body.productId||'').trim(),product=CATALOG[productId];
   if(!product)return json({ok:false,error:'Неизвестный товар.'},400);
-  const krAmount=Math.round(product.usd*9);
+  const krAmount=Math.round(product.usd*10);
   if(!Number.isSafeInteger(krAmount)||krAmount<1)return json({ok:false,error:'Некорректная стоимость товара.'},400);
   await ensureTables(env);
   const owned=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active' LIMIT 1").bind(user.id,product.type,productId).first();
@@ -52,15 +52,15 @@ export async function onRequestPost({request,env}){
    SELECT ?,?,-?,'purchase',?,?,? WHERE
    (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
    AND NOT EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
-   .bind(txId,user.id,krAmount,'Покупка '+product.title+' за KR (скидка 10%)',ref,now,user.id,krAmount,user.id,product.type,productId);
+   .bind(txId,user.id,krAmount,'Покупка '+product.title+' за KR',ref,now,user.id,krAmount,user.id,product.type,productId);
   const grant=env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
    SELECT ?,?,?,?,?,'active','kr',?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)
    AND NOT EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
    .bind(crypto.randomUUID(),user.id,product.type,productId,product.title,now,now,ref,user.id,product.type,productId);
   const purchaseReward=Math.round(product.usd); // 10% of USD price converted at 1 USDT = 10 KR
   const reward=env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-   SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
-   .bind(crypto.randomUUID(),user.id,purchaseReward,'Бонус 10% за покупку: '+product.title,'purchase-reward:'+purchaseId,now,user.id,product.type,productId);
+   SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?) AND EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
+   .bind(crypto.randomUUID(),user.id,purchaseReward,'Бонус 10% за покупку: '+product.title,'purchase-reward:'+purchaseId,now,ref,user.id,product.type,productId);
   const statements=[debit,grant,reward];
   if(product.type==='course'){
    statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_course_access(user_id,course_id,course_title,access_type,created_at)
@@ -75,6 +75,6 @@ export async function onRequestPost({request,env}){
   if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Недостаточно KR на балансе или товар уже куплен.',insufficientBalance:true},409);
   const balance=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(user.id).first();
   const rewardKR=results?.[2]?.meta?.changes?purchaseReward:0;
-  return json({ok:true,purchased:true,productId,title:product.title,spentKR:krAmount,rewardKR,usdPrice:product.usd,discountPercent:10,balance:Number(balance?.balance||0)});
+  return json({ok:true,purchased:true,productId,title:product.title,spentKR:krAmount,rewardKR,usdPrice:product.usd,discountPercent:0,balance:Number(balance?.balance||0)});
  }catch(error){return json({ok:false,error:String(error?.message||'Не удалось купить товар за KR.')},500);}
 }
