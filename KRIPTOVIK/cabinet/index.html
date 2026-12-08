@@ -676,10 +676,13 @@ const KR_PACKAGES=[
   const amount=Number(input.value);
   if(!Number.isSafeInteger(amount)||amount<1||amount>30000){
    preview.textContent=input.value?'Введи целое число от 1 до 30 000 KR.':'Введи количество KR — покажу стоимость и скидку.';
-   if(button){button.disabled=true;button.textContent='— 
+   if(button){button.disabled=true;button.textContent='— $';}
+   return;
   }
   const discount=getKRDiscount(amount),price=Math.round(amount/10*(1-discount/100)*100)/100;
-  preview.innerHTML='К оплате: <b style="color:var(--gold2)">
+  const priceText=price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  preview.innerHTML='К оплате: <b style="color:var(--gold2)">$'+priceText+'</b> · Скидка: <b style="color:var(--green)">'+discount+'%</b>';
+  if(button){button.disabled=false;button.textContent='$'+priceText;}
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
