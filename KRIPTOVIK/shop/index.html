@@ -621,6 +621,7 @@ async function buyProductWithKR(event){
   if(!response.ok||!data.ok)throw new Error(data.error||(data.insufficientBalance?'Недостаточно KR на балансе.':'Покупка не выполнена.'));
   document.getElementById('cryptoPayStatus').textContent='Покупка успешна! Списано '+data.spentKR.toLocaleString('ru-RU')+' KR. Товар добавлен в личный кабинет.';
   document.getElementById('cryptoPayFrame').src='about:blank';
+  button.disabled=false;button.textContent=old;
   setTimeout(closeCryptoPayModal,2200);
  }catch(error){document.getElementById('cryptoPayStatus').textContent=error.message||'Не удалось купить товар за KR.';button.disabled=false;button.textContent=old;}
 }
