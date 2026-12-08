@@ -524,8 +524,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 @media(max-width:380px){.side>.nav button{padding:8px 9px!important}.side>.nav{gap:4px!important}}
 </style>
 </head>
-<body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="kr"><span class="ico">🪙</span><span>KR</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
-<main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
+<body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="kr"><span class="ico">🎮</span><span>Заработать</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
+<main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><div class="avatar-stack"><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><span class="avatar-kr-balance" id="avatarKrBalance">— KR</span></div><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
 <div class="headingrow"><h1 id="title">Профиль</h1></div><p class="sub" id="subtitle">Добро пожаловать в KRIPTOVIK</p>
 <section id="page-profile"><div class="welcome"><h2>Добро пожаловать, <span id="welcomeName">трейдер</span>!</h2><p>Управляй обучением, покупками и торговыми инструментами в одном месте.</p></div><div class="grid"><div class="card"><div class="symbol"><img src="/cabinet/logo.png" alt="KR" style="width:48px;height:48px;object-fit:contain"></div><div class="k">Кошелек</div><strong id="profileKrBalance">— KR</strong><p class="muted">Новая криптовалюта.</p><button class="ghost" type="button" data-goto="kr">Открыть кошелёк</button></div><div class="card"><div class="symbol">🛒</div><div class="k">Магазин</div><strong>Мои покупки</strong><p class="muted">Торговые роботы, индикаторы и тарифы.</p><button class="ghost" type="button" data-goto="purchases">Мои покупки</button></div><div class="card"><div class="symbol">✦</div><div class="k">Ваш статус</div><strong id="status">Новичок</strong></div><div class="card"><div class="symbol">▰</div><div class="k">Партнёрский брокер</div><strong>OnFin</strong><p class="muted">Информация о подключении торгового счёта.</p><button class="ghost" type="button" data-goto="onfin">Счета OnFin</button></div><div class="card"><div class="symbol">📚</div><div class="k">Обучение</div><strong>Курсы KRIPTOVIK</strong><p class="muted">Учебные материалы и программы обучения.</p><button class="ghost" type="button" data-goto="courses">Мои курсы</button></div><div class="card"><div class="symbol">🏅</div><div class="k">Достижения</div><strong>Твой прогресс</strong><p class="muted">Успехи и результаты обучения.</p><button class="ghost" type="button" data-goto="achievements">Достижения</button></div></div></section>
 <section id="page-courses" class="hidden">
@@ -603,15 +603,15 @@ const labels={profile:['Профиль','Добро пожаловать в KRIP
 function showPage(p){if(!labels[p]||(p==='admin'&&!isAdmin)||(p==='manager'&&!isManager))return;Object.keys(labels).forEach(k=>document.getElementById('page-'+k).classList.toggle('hidden',k!==p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('title').textContent=labels[p][0];document.getElementById('subtitle').textContent=labels[p][1];document.getElementById('dropdown').classList.remove('show');history.replaceState(null,'','#'+p);const reset=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;document.querySelector('.main').scrollTop=0};reset();requestAnimationFrame(reset);setTimeout(reset,80);if(p==='courses')loadMyCourses();if(p==='purchases')loadMyAccess();if(p==='kr')loadKRWallet();if(p==='admin')loadAdminUsers();if(p==='manager')loadManagerClients()}
 
 const KR_PACKAGES=[
- {id:'kr-topup-100',kr:100,usdt:10,label:'STARTER'},
- {id:'kr-topup-250',kr:250,usdt:25,label:'BRONZE'},
- {id:'kr-topup-500',kr:500,usdt:50,label:'SILVER'},
- {id:'kr-topup-1000',kr:1000,usdt:100,label:'GOLD'},
- {id:'kr-topup-2500',kr:2500,usdt:250,label:'DIAMOND'}
+ {id:'kr-topup-100',kr:100,usdt:9,old:10,label:'STARTER'},
+ {id:'kr-topup-250',kr:250,usdt:22.5,old:25,label:'BRONZE'},
+ {id:'kr-topup-500',kr:500,usdt:45,old:50,label:'SILVER'},
+ {id:'kr-topup-1000',kr:1000,usdt:90,old:100,label:'GOLD'},
+ {id:'kr-topup-2500',kr:2500,usdt:225,old:250,label:'DIAMOND'}
 ];
 function renderKRPackages(){
  const root=document.getElementById('krPackages');if(!root)return;
- root.innerHTML=KR_PACKAGES.map(p=>'<article class="card"><div class="eyebrow">'+p.label+'</div><strong style="font-size:25px;color:var(--gold2);margin:9px 0">'+p.kr.toLocaleString('ru-RU')+' KR</strong><div class="k">'+p.usdt+' USDT</div><p class="muted">1 USDT = 10 KR</p><button class="goldbtn" style="width:100%;margin-top:8px" type="button" onclick="buyKRPackage(\''+p.id+'\',this)">Купить за USDT</button></article>').join('');
+ root.innerHTML=KR_PACKAGES.map(p=>'<article class="card kr-sale-card"><div class="eyebrow">'+p.label+' • АКЦИЯ −10%</div><strong style="font-size:25px;color:var(--gold2);margin:9px 0">'+p.kr.toLocaleString('ru-RU')+' KR</strong><div class="kr-sale-prices"><s>'+p.old.toLocaleString('ru-RU')+' USDT</s><b>'+p.usdt.toLocaleString('ru-RU')+' USDT</b></div><p class="muted">Скидка 10% на покупку KR</p><button class="goldbtn" style="width:100%;margin-top:8px" type="button" onclick="buyKRPackage(\''+p.id+'\',this)">Купить за USDT</button></article>').join('');
 }
 async function loadKRWallet(){
  renderKRPackages();
@@ -623,9 +623,9 @@ async function loadKRWallet(){
   if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить баланс KR');
   const formattedKR=Number(d.balance||0).toLocaleString('ru-RU')+' KR';
   if(balance)balance.textContent=formattedKR;
-  const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent=formattedKR;
+  const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent=formattedKR;const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent=formattedKR;
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
- }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
+ }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
 }
 async function buyKRPackage(productId,button){
  if(!button||button.disabled)return;
@@ -1058,4 +1058,15 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  body.course-focus .main{padding:8px 9px 32px!important}
  body.course-focus .course-work-layout{width:100%!important}
 }
+</style>
+
+<style id="kr-earn-avatar-balance-sale">
+.avatar-stack{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto}
+.avatar-kr-balance{font-size:11px;line-height:1.2;font-weight:800;color:var(--gold2);white-space:nowrap;text-shadow:0 0 10px #f5b02755}
+.kr-sale-prices{display:flex;align-items:baseline;gap:9px;margin-top:8px}
+.kr-sale-prices s{font-size:13px;color:var(--muted)}
+.kr-sale-prices b{font-size:19px;color:var(--green)}
+.kr-sale-card{position:relative;overflow:hidden}
+.kr-sale-card:after{content:'−10%';position:absolute;right:-27px;top:14px;transform:rotate(35deg);padding:4px 32px;background:linear-gradient(90deg,#ffe066,#f5b027);color:#17120a;font-size:10px;font-weight:900}
+@media(max-width:520px){.avatar-kr-balance{font-size:10px}.avatar-stack{gap:3px}}
 </style>
