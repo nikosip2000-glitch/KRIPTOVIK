@@ -599,7 +599,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
   <div class="kr-custom-entry">
    <label for="krCustomAmount">Количество монет KR</label>
    <div class="kr-custom-controls">
-    <input class="kr-custom-input" id="krCustomAmount" type="number" min="1" max="30000" step="1" inputmode="numeric" placeholder="Например, 750" oninput="updateCustomKRPrice()">
+    <input class="kr-custom-input" id="krCustomAmount" type="number" min="50" max="30000" step="1" inputmode="numeric" placeholder="Например, 750" oninput="updateCustomKRPrice()">
     <button class="goldbtn" id="krCustomBuy" type="button" disabled onclick="buyCustomKR(this)">— $</button>
    </div>
    <div id="krCustomPreview" class="kr-custom-preview" role="status" aria-live="polite">Введи количество KR — покажу стоимость и скидку.</div>
@@ -686,8 +686,8 @@ const KR_PACKAGES=[
   const input=document.getElementById('krCustomAmount'),preview=document.getElementById('krCustomPreview'),button=document.getElementById('krCustomBuy');
   if(!input||!preview)return;
   const amount=Number(input.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){
-   preview.textContent=input.value?'Введи целое число от 1 до 30 000 KR.':'Введи количество KR — покажу стоимость и скидку.';
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){
+   preview.textContent=input.value?'Введи целое число от 50 до 30 000 KR.':'Введи количество KR — покажу стоимость и скидку.';
    if(button){button.disabled=true;button.textContent='— $';}
    return;
   }
@@ -698,7 +698,7 @@ const KR_PACKAGES=[
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -1168,7 +1168,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -1635,7 +1635,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -2105,7 +2105,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -2571,7 +2571,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -3041,7 +3041,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -3508,7 +3508,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -3978,7 +3978,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -4445,7 +4445,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -4915,7 +4915,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -5381,7 +5381,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -5851,7 +5851,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -6318,7 +6318,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -6788,7 +6788,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -7255,7 +7255,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -7725,7 +7725,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -8191,7 +8191,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -8661,7 +8661,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -9128,7 +9128,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -9598,7 +9598,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -10065,7 +10065,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -10535,7 +10535,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -11001,7 +11001,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -11471,7 +11471,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -11937,7 +11937,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -12407,7 +12407,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -12874,7 +12874,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -13344,7 +13344,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -13810,7 +13810,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -14280,7 +14280,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -14747,7 +14747,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -15217,7 +15217,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -15684,7 +15684,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -16154,7 +16154,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -16620,7 +16620,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
@@ -17090,7 +17090,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
  }
  async function buyCustomKR(button){
   const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  if(!Number.isSafeInteger(amount)||amount<50||amount>30000){updateCustomKRPrice();return;}
   await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
