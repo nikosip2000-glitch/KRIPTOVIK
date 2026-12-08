@@ -733,7 +733,7 @@ async function showKRConfirmation({title,productId,amount,onConfirm}){
 }
 async function confirmKRPurchase(){if(typeof pendingKRPurchase==='function')await pendingKRPurchase();}
 
-function courseKRPrice(courseId){const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};return Math.round((prices[courseId]||0)*9);}
+function courseKRPrice(courseId){const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};return Math.round((prices[courseId]||0)*10);}
 async function startSelfStudy(button,currency='usdt'){
  if(button&&button.disabled)return;
  const courseId=currentIntroCourse.courseId||'intro-trading';
