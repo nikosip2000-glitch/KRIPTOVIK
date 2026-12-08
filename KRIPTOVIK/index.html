@@ -321,6 +321,42 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   .onfin-box{padding:18px 15px}
 }
 </style>
+
+<style id="kr-mobile-navigation-fix">
+@media screen and (max-width:900px){
+  .brand-box{align-items:center!important}
+  .logo{align-items:center!important;min-height:44px}
+  .logo img{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;max-width:none!important;object-fit:contain!important;object-position:center!important}
+  .bot-slot{display:flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;width:42px!important;height:42px!important;min-width:42px!important;margin:0!important;padding:0!important;position:relative}
+  .brand-box>.bot-slot>.bot{position:relative!important;inset:auto!important;width:42px!important;height:38px!important;margin:0!important;flex:0 0 42px}
+  .menu{overflow:visible!important;flex-wrap:wrap!important;justify-content:center!important;align-items:flex-start!important;row-gap:5px!important}
+  .menu>li{position:relative!important}
+  .menu>li>.drop{display:none!important;position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:auto!important;min-width:190px!important;max-width:min(82vw,260px)!important;opacity:1!important;visibility:visible!important;transform:none!important;z-index:10020!important}
+  .menu>li.kv-mobile-open>.drop{display:block!important}
+  .menu>li>.drop a{display:block!important;opacity:1!important;transform:none!important;min-height:42px;padding:11px 13px!important}
+}
+@media screen and (max-width:640px){
+  .brand-box{gap:7px!important}
+  .logo img{width:40px!important;height:40px!important;flex-basis:40px!important}
+  .bot-slot{width:40px!important;height:40px!important;min-width:40px!important}
+  .brand-box>.bot-slot>.bot{width:40px!important;height:36px!important;flex-basis:40px!important}
+  .menu{justify-content:flex-start!important;column-gap:5px!important;row-gap:7px!important;padding:4px 0 8px!important}
+  .menu>li>a{min-height:42px;display:flex;align-items:center}
+  .menu>li>.drop{left:0!important;min-width:180px!important}
+  .drop a{font-size:13px!important}
+}
+@media (prefers-reduced-motion:reduce){.menu>li>.drop{transition:none!important}}
+</style>
+<style id="kr-mobile-intro-stability">
+@media screen and (max-width:640px){
+ #kv-home-intro{animation-duration:.65s!important;animation-delay:5.7s!important}
+ #kv-intro-particles{opacity:.55}
+ .kv-intro-grid{opacity:.2}
+ .kv-intro-core{width:100%;padding:0 12px}
+ .kv-intro-coin-stage{width:min(66vw,260px)!important;height:min(66vw,260px)!important}
+ .kv-intro-name{font-size:clamp(34px,10.5vw,58px)!important;letter-spacing:0!important}
+}
+</style>
 </head>
 <body>
 
@@ -379,11 +415,11 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   let w=0,h=0,particles=[];
   function resize(){
     if(!canvas||!ctx)return;
-    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const dpr=Math.min(window.devicePixelRatio||1,window.matchMedia('(max-width:640px)').matches?1:2);
     w=window.innerWidth;h=window.innerHeight;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-    const count=Math.min(190,Math.max(70,Math.round(w*h/8500)));
+    const mobile=window.matchMedia('(max-width:640px)').matches;const count=mobile?Math.min(48,Math.max(28,Math.round(w*h/18000))):Math.min(190,Math.max(70,Math.round(w*h/8500)));
     particles=Array.from({length:count},()=>spawn(true));
   }
   function spawn(initial){
@@ -399,7 +435,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
       p.vx+=dx/dist*.012;p.vy+=dy/dist*.012;p.vx*=.994;p.vy*=.994;
       ctx.globalAlpha=Math.max(0,p.alpha*Math.min(1,p.life*2));
       ctx.fillStyle=i%7===0?'#fff2bd':'#f5b027';
-      ctx.shadowColor='#f5b027';ctx.shadowBlur=8;
+      ctx.shadowColor='#f5b027';ctx.shadowBlur=window.matchMedia('(max-width:640px)').matches?2:8;
       ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
       if(p.x<-20||p.x>w+20||p.y<-20||p.y>h+20||p.life<=0)particles[i]=spawn(false);
     }
@@ -415,6 +451,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   }
   intro.addEventListener('animationend',e=>{if(e.animationName==='kvIntroExit')finish()});
   document.getElementById('kvIntroSkip').addEventListener('click',finish);
+  window.setTimeout(finish,7600);
   window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});
 })();
 </script>
@@ -790,6 +827,44 @@ window.koreshVisitorName='Незнакомец';
 
 
 
+</script>
+
+<script id="kr-mobile-dropdown-fix">
+(()=> {
+  const menu=document.querySelector('header .menu');
+  if(!menu)return;
+  const mobile=()=>window.matchMedia('(max-width:900px)').matches;
+  menu.querySelectorAll(':scope > li').forEach(li=>{
+    const trigger=li.querySelector(':scope > a');
+    const drop=li.querySelector(':scope > .drop');
+    if(!trigger||!drop)return;
+    trigger.setAttribute('aria-haspopup','true');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.addEventListener('click',event=>{
+      if(!mobile())return;
+      event.preventDefault();
+      const willOpen=!li.classList.contains('kv-mobile-open');
+      menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(other=>{
+        other.classList.remove('kv-mobile-open');
+        const a=other.querySelector(':scope > a');if(a)a.setAttribute('aria-expanded','false');
+      });
+      li.classList.toggle('kv-mobile-open',willOpen);
+      trigger.setAttribute('aria-expanded',willOpen?'true':'false');
+    });
+  });
+  document.addEventListener('click',event=>{
+    if(!mobile()||menu.contains(event.target))return;
+    menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(li=>{
+      li.classList.remove('kv-mobile-open');
+      const a=li.querySelector(':scope > a');if(a)a.setAttribute('aria-expanded','false');
+    });
+  });
+  window.addEventListener('resize',()=>{
+    if(mobile())return;
+    menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(li=>li.classList.remove('kv-mobile-open'));
+    menu.querySelectorAll(':scope > li > a[aria-expanded]').forEach(a=>a.setAttribute('aria-expanded','false'));
+  },{passive:true});
+})();
 </script>
 </body>
 </html>
