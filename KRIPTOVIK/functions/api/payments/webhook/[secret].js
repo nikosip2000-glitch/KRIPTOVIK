@@ -8,6 +8,8 @@ async function validSignature(token,raw,signature){
  return safeEqual(toHex(mac),String(signature||'').toLowerCase());
 }
 async function ensureTables(env){
+ await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,amount INTEGER NOT NULL,operation TEXT NOT NULL,description TEXT NOT NULL,reference_id TEXT UNIQUE,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
+ await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_kv_kr_transactions_user ON kv_kr_transactions(user_id,created_at)').run();
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_access_grants(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,item_type TEXT NOT NULL,item_id TEXT NOT NULL,item_title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active',granted_by TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_course_access(user_id TEXT NOT NULL,course_id TEXT NOT NULL,course_title TEXT NOT NULL,access_type TEXT NOT NULL DEFAULT 'self-study',created_at INTEGER NOT NULL,PRIMARY KEY(user_id,course_id),FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
 }
@@ -30,6 +32,12 @@ export async function onRequestPost({request,env,params}){
   if(invoice.currency_type!=='fiat'||invoice.fiat!=='USD'||Number(invoice.amount)!==Number(order.amount)||!assets.includes(String(invoice.paid_asset||'').toUpperCase()))return json({ok:false,error:'Invoice amount or asset mismatch.'},400);
   const now=Math.floor(Date.now()/1000);
   await env.DB.prepare("UPDATE kv_payment_orders SET status='paid',paid_at=COALESCE(paid_at,?),updated_at=? WHERE invoice_id=? AND status IN ('creating','pending','paid')").bind(now,now,invoiceId).run();
+  if(order.item_type==='kr_topup'){
+   const credit=Number(order.item_id.replace('kr-topup-',''));
+   if(!Number.isSafeInteger(credit)||credit<=0)return json({ok:false,error:'Invalid KR top-up amount.'},400);
+   await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'purchase','Покупка KR за USDT',?,?)`).bind(crypto.randomUUID(),order.user_id,credit,order.id,now).run();
+   return json({ok:true,paid:true,credited:credit});
+  }
   if(order.item_type==='course'){
    const titles={"walt-wallet":"WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА","crypto-market":"КАК РАБОТАЕТ КРИПТОРЫНОК","crypto-wallets":"КОШЕЛЬКИ И БЕЗОПАСНОСТЬ","forex-basics":"ФОРЕКС С НУЛЯ","forex-mt5":"ФОРЕКС В MT5","gold-basics":"ЗОЛОТО: ОСНОВЫ ТОРГОВЛИ","gold-tuda-suda":"ТУДА-СЮДА","algo-mt5":"СОВЕТНИКИ В MT5","algo-strategies":"СТРАТЕГИИ И НАСТРОЙКИ РОБОТОВ","algo-testing":"ТЕСТИРОВАНИЕ РОБОТОВ В MT5","algo-multibot":"MULTIBOT — ФЛАГМАН KRIPTOVIK + MULTIBOT В ПОДАРОК"};
    const title=titles[order.item_id];if(!title)return json({ok:false,error:'Unknown paid course.'},400);
