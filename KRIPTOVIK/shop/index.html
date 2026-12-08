@@ -648,7 +648,7 @@ async function showKRConfirmation({title,productId,amount,onConfirm}){
 }
 async function confirmKRPurchase(){if(typeof pendingKRPurchase==='function')await pendingKRPurchase();}
 
-function shopKRPrice(item){const usd=Number(String(item?.p||'').replace(/[^0-9.]/g,''));return Number.isFinite(usd)?Math.round(usd*9):0;}
+function shopKRPrice(item){const usd=Number(String(item?.p||'').replace(/[^0-9.]/g,''));return Number.isFinite(usd)?Math.round(usd*10):0;}
 function shopProductId(cat,item){
  if(cat==='ind')return item.id||'indicator-momentum-master';
  const ids={'MULTIBOT':'robot-multibot','DXY':'robot-dxy','GOLD BREAKOUT':'robot-gold-breakout','NIGHT SCALPER PRO':'robot-night-scalper-pro','CRYPTO MOMENTUM BOT':'robot-crypto-momentum-bot','LIQUIDITY REVERSAL':'robot-liquidity-reversal','TUDA-SYUDA AUTO EA':'robot-tuda-syuda-auto-ea','SWING TREND HUNTER':'robot-swing-trend-hunter','SMART PROP HELPER':'robot-smart-prop-helper'};
