@@ -320,6 +320,32 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
   #cryptoPayModal .cp-status{padding:9px 12px}
 }
 </style>
+
+<style id="kr-mobile-navigation-fix">
+@media screen and (max-width:900px){
+  .brand-box{align-items:center!important}
+  .logo{align-items:center!important;min-height:44px}
+  .logo img{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;max-width:none!important;object-fit:contain!important;object-position:center!important}
+  .bot-slot{display:flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;width:42px!important;height:42px!important;min-width:42px!important;margin:0!important;padding:0!important;position:relative}
+  .brand-box>.bot-slot>.bot{position:relative!important;inset:auto!important;width:42px!important;height:38px!important;margin:0!important;flex:0 0 42px}
+  .menu{overflow:visible!important;flex-wrap:wrap!important;justify-content:center!important;align-items:flex-start!important;row-gap:5px!important}
+  .menu>li{position:relative!important}
+  .menu>li>.drop{display:none!important;position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:auto!important;min-width:190px!important;max-width:min(82vw,260px)!important;opacity:1!important;visibility:visible!important;transform:none!important;z-index:10020!important}
+  .menu>li.kv-mobile-open>.drop{display:block!important}
+  .menu>li>.drop a{display:block!important;opacity:1!important;transform:none!important;min-height:42px;padding:11px 13px!important}
+}
+@media screen and (max-width:640px){
+  .brand-box{gap:7px!important}
+  .logo img{width:40px!important;height:40px!important;flex-basis:40px!important}
+  .bot-slot{width:40px!important;height:40px!important;min-width:40px!important}
+  .brand-box>.bot-slot>.bot{width:40px!important;height:36px!important;flex-basis:40px!important}
+  .menu{justify-content:flex-start!important;column-gap:5px!important;row-gap:7px!important;padding:4px 0 8px!important}
+  .menu>li>a{min-height:42px;display:flex;align-items:center}
+  .menu>li>.drop{left:0!important;min-width:180px!important}
+  .drop a{font-size:13px!important}
+}
+@media (prefers-reduced-motion:reduce){.menu>li>.drop{transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -615,5 +641,43 @@ window.koreshVisitorName='Незнакомец';
   <iframe id="cryptoPayFrame" title="Оплата через Telegram Crypto Pay" src="about:blank" allow="payment *; clipboard-read; clipboard-write"></iframe>
  </div>
 </div>
+
+<script id="kr-mobile-dropdown-fix">
+(()=> {
+  const menu=document.querySelector('header .menu');
+  if(!menu)return;
+  const mobile=()=>window.matchMedia('(max-width:900px)').matches;
+  menu.querySelectorAll(':scope > li').forEach(li=>{
+    const trigger=li.querySelector(':scope > a');
+    const drop=li.querySelector(':scope > .drop');
+    if(!trigger||!drop)return;
+    trigger.setAttribute('aria-haspopup','true');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.addEventListener('click',event=>{
+      if(!mobile())return;
+      event.preventDefault();
+      const willOpen=!li.classList.contains('kv-mobile-open');
+      menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(other=>{
+        other.classList.remove('kv-mobile-open');
+        const a=other.querySelector(':scope > a');if(a)a.setAttribute('aria-expanded','false');
+      });
+      li.classList.toggle('kv-mobile-open',willOpen);
+      trigger.setAttribute('aria-expanded',willOpen?'true':'false');
+    });
+  });
+  document.addEventListener('click',event=>{
+    if(!mobile()||menu.contains(event.target))return;
+    menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(li=>{
+      li.classList.remove('kv-mobile-open');
+      const a=li.querySelector(':scope > a');if(a)a.setAttribute('aria-expanded','false');
+    });
+  });
+  window.addEventListener('resize',()=>{
+    if(mobile())return;
+    menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(li=>li.classList.remove('kv-mobile-open'));
+    menu.querySelectorAll(':scope > li > a[aria-expanded]').forEach(a=>a.setAttribute('aria-expanded','false'));
+  },{passive:true});
+})();
+</script>
 </body>
 </html>
