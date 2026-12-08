@@ -43,20 +43,7 @@ export async function onRequestPost({request,env}){
    const amount=Number(body.krAmount);
    if(!Number.isSafeInteger(amount)||amount<50||amount>30000)return json({ok:false,error:'Количество KR должно быть целым числом от 50 до 30 000.'},400);
    if(body.productId||body.courseId)return json({ok:false,error:'Некорректный запрос покупки KR.'},400);
-   const tiers=[
-    {limit:500,discount:0},
-    {limit:1000,discount:10},
-    {limit:2500,discount:15},
-    {limit:10000,discount:20},
-    {limit:30000,discount:25}
-   ];
-   let previousFloor=0,tier=tiers[tiers.length-1];
-   for(const item of tiers){
-    if(amount<=item.limit){tier=item;break;}
-    previousFloor=Math.max(previousFloor,item.limit*0.1*(1-item.discount/100));
-   }
-   const nominal=amount*0.1*(1-tier.discount/100);
-   const price=(Math.round((Math.max(nominal,previousFloor)+Number.EPSILON)*100)/100).toFixed(2);
+   const price=(amount*10).toFixed(2);
    productId='kr-custom-'+amount;
    product={type:'kr_topup',title:amount.toLocaleString('ru-RU')+' KR',amount:price};
   }
