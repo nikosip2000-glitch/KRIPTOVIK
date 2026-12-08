@@ -597,7 +597,8 @@ function renderLearningChoice(){
         <div class="m-sec">
           <h4>📚 Самостоятельно</h4>
           <p style="color:#d1d5db;font-size:14px;line-height:1.5;margin-bottom:14px">Учебные материалы, последовательные уроки и тесты для проверки знаний.</p>
-          <button class="btn-g" style="width:100%" onclick="startSelfStudy(this)">${x.p!=='Бесплатно'?'Оплатить курс':'Начать обучение'}</button>
+          <button class="btn-g" style="width:100%" onclick="startSelfStudy(this,'usdt')">${x.p!=='Бесплатно'?'Оплатить за USDT':'Начать обучение'}</button>
+          ${x.p!=='Бесплатно'?'<button class="btn-o" style="width:100%;margin-top:8px" onclick="startSelfStudy(this,\'kr\')">Оплатить за '+courseKRPrice(x.courseId).toLocaleString('ru-RU')+' KR · −10%</button>':''}
         </div>
         <div class="m-sec">
           <h4>👨‍🏫 С преподавателем</h4>
@@ -683,15 +684,25 @@ function watchCoursePayment(courseId,title){
   }catch(e){}finally{busy=false;}
  },3000);
 }
-async function startSelfStudy(button){
+function courseKRPrice(courseId){const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};return Math.round((prices[courseId]||0)*9);}
+async function startSelfStudy(button,currency='usdt'){
  if(button&&button.disabled)return;
  const courseId=currentIntroCourse.courseId||'intro-trading';
  const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};
  const oldText=button?button.textContent:'Начать обучение';
- if(button){button.disabled=true;button.textContent=prices[courseId]?'Создаём счёт…':'Открываем доступ…';}
- if(prices[courseId])openCryptoPayModal(currentIntroCourse.t||'курса');
+ if(button){button.disabled=true;button.textContent=prices[courseId]?(currency==='kr'?'Списываем KR…':'Создаём счёт…'):'Открываем доступ…';}
+ if(prices[courseId]&&currency!=='kr')openCryptoPayModal(currentIntroCourse.t||'курса');
  try{
-  if(prices[courseId]){
+  if(prices[courseId]&&currency==='kr'){
+   const response=await fetch('/api/kr/purchase',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({productId:courseId})});
+   const data=await response.json().catch(()=>({}));
+   if(response.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}
+   if(data.alreadyOwned){location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}
+   if(!response.ok||!data.ok)throw new Error(data.error||(data.insufficientBalance?'Недостаточно KR на балансе.':'Не удалось оплатить курс за KR.'));
+   alert('Курс куплен! Списано '+data.spentKR.toLocaleString('ru-RU')+' KR.');
+   location.href='../cabinet/?course='+encodeURIComponent(courseId);return;
+  }
+  if(prices[courseId]&&currency!=='kr'){
    const response=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
    const data=await response.json().catch(()=>({}));
    if(response.status===401){closeCryptoPayModal();location.href='../login/?course='+encodeURIComponent(courseId);return;}
@@ -708,7 +719,7 @@ async function startSelfStudy(button){
   if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось открыть доступ к курсу.');
   location.href='../cabinet/?course='+encodeURIComponent(courseId);
  }catch(error){
-  if(prices[courseId])closeCryptoPayModal();
+  if(prices[courseId]&&currency!=='kr')closeCryptoPayModal();
   alert(error.message||'Не удалось начать оплату.');
  }finally{if(button){button.disabled=false;button.textContent=oldText;}}
 }
