@@ -450,7 +450,8 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
     try{sessionStorage.setItem('kv_home_intro_seen','1')}catch(e){}
   }
   intro.addEventListener('animationend',e=>{if(e.animationName==='kvIntroExit')finish()});
-  document.getElementById('kvIntroSkip').addEventListener('click',finish);\n  window.setTimeout(finish,7600);
+  document.getElementById('kvIntroSkip').addEventListener('click',finish);
+  window.setTimeout(finish,7600);
   window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});
 })();
 </script>
