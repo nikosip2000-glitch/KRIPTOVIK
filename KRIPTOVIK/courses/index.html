@@ -381,6 +381,16 @@ body.modal-open{overflow:hidden}
   .stage{min-width:0!important;max-width:100%!important;overflow:visible!important}
 }
 </style>
+<style id="kr-mobile-course-tabs-repair">
+@media screen and (max-width:700px){
+ .c-tabs{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:stretch!important;gap:8px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:5px 14px 12px!important;margin:0 0 20px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;scroll-snap-type:x proximity!important}
+ .c-tabs::-webkit-scrollbar{display:none!important}
+ .c-tab{display:inline-flex!important;flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important;scroll-snap-align:start!important;padding:12px 16px!important;font-size:14px!important}
+ .c-tabs>*:first-child{margin-left:0!important}
+ .c-tabs>*:last-child{margin-right:2px!important}
+}
+@media screen and (max-width:380px){.c-tabs{gap:6px!important;padding-left:12px!important;padding-right:12px!important}.c-tab{padding:11px 13px!important;font-size:13px!important}}
+</style>
 </head>
 <body>
 <div class="course-transition" id="courseTransition" aria-hidden="true">
@@ -875,5 +885,8 @@ window.koreshVisitorName='Незнакомец';
   },{passive:true});
 })();
 </script>
+<style id="kr-mobile-course-avatar-fix">
+@media(max-width:700px){.site-account-avatar img,#siteAccountAvatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}}
+</style>
 </body>
 </html>
