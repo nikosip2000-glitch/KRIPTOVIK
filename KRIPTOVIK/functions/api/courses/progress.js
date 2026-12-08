@@ -139,7 +139,7 @@ export async function onRequestPost({ request, env }) {
     const verifiedPass = hasTestFlag && (!!existingPass || submittedScore >= 8);
     const clean = {};
     for (const [key, value] of Object.entries(body.progress).slice(0, 100)) {
-      const match = /^(\\d+)-0$/.exec(key);
+      const match = /^([0-9]+)-0$/.exec(key);
       if (!match || value !== true) continue;
       const index = Number(match[1]);
       if (index >= 0 && index < testIndex) clean[key] = true;
