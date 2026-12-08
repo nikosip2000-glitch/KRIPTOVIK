@@ -710,12 +710,13 @@ const KR_PACKAGES=[
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
  }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
 }
-let krPaymentPoll=null;
+let krPaymentPoll=null,krPaymentButton=null,krPaymentButtonText='';
+function restoreKRPaymentButton(){if(krPaymentButton){krPaymentButton.disabled=false;krPaymentButton.textContent=krPaymentButtonText;krPaymentButton=null;krPaymentButtonText='';}}
 function closeKRPaymentModal(){
  const modal=document.getElementById('krPaymentModal');if(modal)modal.classList.remove('open');
  const frame=document.getElementById('krPaymentFrame');if(frame)frame.src='about:blank';
  if(krPaymentPoll){clearInterval(krPaymentPoll);krPaymentPoll=null;}
- document.body.classList.remove('modal-open');
+ restoreKRPaymentButton();document.body.classList.remove('modal-open');
 }
 function openKRPaymentModal(title){
  const modal=document.getElementById('krPaymentModal');if(!modal)return;
@@ -733,19 +734,19 @@ async function watchKRPayment(beforeBalance,expectedAmount){
    const r=await fetch('/api/kr/wallet',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
    if(r.ok&&d.ok&&Number(d.balance||0)>=beforeBalance+expectedAmount){
     clearInterval(krPaymentPoll);krPaymentPoll=null;
-    document.getElementById('krPaymentStatus').textContent='Оплата подтверждена! '+expectedAmount.toLocaleString('ru-RU')+' KR зачислены на баланс.';
+    restoreKRPaymentButton();document.getElementById('krPaymentStatus').textContent='Оплата подтверждена! '+expectedAmount.toLocaleString('ru-RU')+' KR зачислены на баланс.';
     document.getElementById('krPaymentFrame').src='about:blank';
     await loadKRWallet();setTimeout(closeKRPaymentModal,1800);
    }else if(checks>=240){
     clearInterval(krPaymentPoll);krPaymentPoll=null;
-    document.getElementById('krPaymentStatus').textContent='Ожидание подтверждения остановлено. Если платёж уже прошёл, обнови баланс KR через кнопку «Обновить».';
+    restoreKRPaymentButton();document.getElementById('krPaymentStatus').textContent='Ожидание подтверждения остановлено. Если платёж уже прошёл, обнови баланс KR через кнопку «Обновить».';
    }
   }catch(e){}finally{busy=false;}
  },3000);
 }
 async function createKRPayment(payload,button){
   if(!button||button.disabled)return;
-  const old=button.textContent;let beforeBalance=0,expectedAmount=Number(payload.krAmount)||0;
+  const old=button.textContent;krPaymentButton=button;krPaymentButtonText=old;let beforeBalance=0,expectedAmount=Number(payload.krAmount)||0;
   if(!expectedAmount&&payload.productId){const pack=KR_PACKAGES.find(x=>x.id===payload.productId);expectedAmount=Number(pack?.kr)||0;}
   button.disabled=true;button.textContent='Создаём счёт…';
   try{
@@ -763,7 +764,7 @@ async function createKRPayment(payload,button){
    const status=document.getElementById('krPaymentStatus');
    if(status&&document.getElementById('krPaymentModal')?.classList.contains('open'))status.textContent=e.message||'Ошибка оплаты';
    else alert(e.message||'Ошибка оплаты');
-   button.disabled=false;button.textContent=old;
+   restoreKRPaymentButton();
   }
  }
  async function buyKRPackage(productId,button){return createKRPayment({productId},button);}
