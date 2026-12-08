@@ -103,7 +103,7 @@ function update(dt){
  spawn+=dt;const interval=Math.max(.42,.95-profile.upgrades.multiplier*.07);
  if(spawn>interval){spawn=0;const lanePick=Math.floor(Math.random()*3);const roll=Math.random();objects.push({lane:lanePick,z:0,type:roll<(.5+profile.upgrades.multiplier*.04)?'coin':(roll<.78?'barrier':'block'),hit:false});}
  const speed=.46+profile.upgrades.boost*.055;
- objects.forEach(o=>{o.z+=dt*speed; if(o.z>.87&&!o.hit&&o.lane===lane){o.hit=true;if(o.type==='coin'){coins++;score+=100*(1+profile.upgrades.boost*.1);}else if(profile.upgrades.shield>0&&!shieldUsed){shieldUsed=true;}else{score=Math.max(0,score-150);}}});
+ objects.forEach(o=>{o.z+=dt*speed;const magnetReach=profile.upgrades.magnet>0?1:0;if(o.z>.87&&!o.hit&&Math.abs(o.lane-lane)<=magnetReach){o.hit=true;if(o.type==='coin'){coins++;score+=100*(1+profile.upgrades.boost*.1);}else if(profile.upgrades.shield>0&&!shieldUsed){shieldUsed=true;}else{score=Math.max(0,score-150);}}});
  objects=objects.filter(o=>o.z<1.1);
  score+=dt*(8+profile.upgrades.boost*2);
  $('score').textContent=Math.floor(score).toLocaleString('ru-RU');$('coins').textContent=coins;$('runCoins').textContent=coins;$('time').textContent=Math.ceil(timeLeft);
