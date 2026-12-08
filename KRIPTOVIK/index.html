@@ -357,6 +357,27 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
  .kv-intro-name{font-size:clamp(34px,10.5vw,58px)!important;letter-spacing:0!important}
 }
 </style>
+<style id="kr-mobile-final-repair">
+@media(max-width:900px){
+ .brand-box{display:flex!important;align-items:center!important;gap:8px!important}
+ .brand-box>.logo{display:flex!important;align-items:center!important;min-height:44px!important}
+ .brand-box>.logo img{display:block!important;width:44px!important;height:44px!important;flex:0 0 44px!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important}
+ .brand-box>.bot-slot{display:flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;margin:0!important;padding:0!important;height:44px!important;min-height:44px!important}
+ .brand-box>.bot-slot>.bot{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;margin:0!important;align-self:center!important}
+ .menu>li.kv-mobile-open>.drop{display:block!important}
+}
+@media(max-width:640px){
+ #kv-home-intro{animation:kvIntroExit .55s cubic-bezier(.76,0,.24,1) 4.15s forwards!important}
+ .kv-intro-coin-stage{width:min(64vw,245px)!important;height:min(64vw,245px)!important}
+ .kv-intro-name{font-size:clamp(34px,10vw,54px)!important;letter-spacing:0!important}
+ .kv-intro-tag{margin-top:12px!important}
+ .kv-intro-line{margin-top:15px!important}
+ .brand-box>.logo img{width:42px!important;height:42px!important;flex-basis:42px!important}
+ .brand-box>.bot-slot{width:42px!important;min-width:42px!important;height:42px!important}
+ .brand-box>.bot-slot>.bot{width:42px!important;height:38px!important}
+}
+@media(prefers-reduced-motion:reduce){#kv-home-intro{animation:kvIntroExit .25s ease .8s forwards!important}}
+</style>
 </head>
 <body>
 
@@ -451,8 +472,8 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   }
   intro.addEventListener('animationend',e=>{if(e.animationName==='kvIntroExit')finish()});
   document.getElementById('kvIntroSkip').addEventListener('click',finish);
-  window.setTimeout(finish,7600);
-  window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});
+  window.setTimeout(finish,5600);
+  window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});\n  window.addEventListener('pagehide',finish,{once:true});
 })();
 </script>
 
@@ -823,7 +844,7 @@ bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.cla
 async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;const history=[...body.querySelectorAll('.msg')].slice(-10).map(el=>({role:el.classList.contains('u')?'user':'assistant',content:el.textContent.trim()})).filter(x=>x.content);send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,userName:window.koreshVisitorName||'Незнакомец'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Не удалось связаться с ИИ.');p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent=e.message||'Сейчас не удалось связаться с ИИ. Попробуй ещё раз.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
 window.koreshVisitorName='Незнакомец';
-(async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)return;const data=await response.json(),u=data.user||data;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.name||u.display_name||u.login||'Пользователь';window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';document.getElementById('homeLogin').style.display='none';document.getElementById('homeAccount').style.display='flex';document.getElementById('homeAccountName').textContent=name;document.getElementById('homeAccountStatus').textContent=u.status||'Новичок';const avatar=document.getElementById('homeAccountAvatar');if(u.avatarData||u.avatar_data){const img=document.createElement('img');img.src=u.avatarData||u.avatar_data;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}catch(e){}})();
+(async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)return;const data=await response.json(),u=data.user||data;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.name||u.display_name||u.login||'Пользователь';window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';document.getElementById('homeLogin').style.display='none';document.getElementById('homeAccount').style.display='flex';document.getElementById('homeAccountName').textContent=name;document.getElementById('homeAccountStatus').textContent=u.status||'Новичок';const avatar=document.getElementById('homeAccountAvatar');const avatarSrc=u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'';if(avatarSrc){const img=new Image();img.alt='Фото профиля';img.decoding='async';img.onload=()=>{avatar.replaceChildren(img)};img.onerror=()=>{avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'};img.src=avatarSrc}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}catch(e){}})();
 
 
 
@@ -866,5 +887,11 @@ window.koreshVisitorName='Незнакомец';
   },{passive:true});
 })();
 </script>
+<style id="kr-mobile-avatar-image-fix">
+@media(max-width:900px){
+ .home-account-avatar{display:grid!important;place-items:center!important;overflow:hidden!important;flex:0 0 38px!important}
+ .home-account-avatar img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important}
+}
+</style>
 </body>
 </html>
