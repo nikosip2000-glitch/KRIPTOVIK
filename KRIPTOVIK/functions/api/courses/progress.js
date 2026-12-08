@@ -12,18 +12,37 @@ async function ensureProgressTable(env) {
   `).run();
 }
 
-async function syncLearningRewards(env, userId, progress) {
-  const firstLesson = progress['0-0'] === true;
-  const completed = Array.from({ length: 7 }, (_, i) => progress[i + '-0'] === true).every(Boolean);
-  const row = await env.DB.prepare('SELECT status, achievements_json FROM kv_users WHERE id = ? LIMIT 1').bind(userId).first();
-  if (!row) return;
-  let achievements = [];
-  try { const parsed = JSON.parse(row.achievements_json || '[]'); if (Array.isArray(parsed)) achievements = parsed; } catch {}
-  if (firstLesson && !achievements.includes('first-step')) achievements.push('first-step');
-  if (completed && !achievements.includes('intro-graduate')) achievements.push('intro-graduate');
-  const status = completed && (row.status || 'Новичок') === 'Новичок' ? 'Ученик' : (row.status || 'Новичок');
-  await env.DB.prepare('UPDATE kv_users SET status = ?, achievements_json = ? WHERE id = ?')
-    .bind(status, JSON.stringify(achievements), userId).run();
+const STATUS_RANK = {'Новичок':0,'Ученик':1,'Мастер':2,'Трейдер':3,'Аналитик':4};
+const COURSE_GROUPS = {
+  crypto:['crypto-basics','crypto-everyday','walt-wallet','crypto-market','crypto-wallets'],
+  markets:['forex-basics','forex-mt5','gold-basics','gold-tuda-suda'],
+  algo:['algo-basics','algo-mt5','algo-strategies','algo-testing','algo-multibot']
+};
+async function syncLearningRewards(env,userId,courseId,progress) {
+  const stageCount=COURSE_STAGE_COUNTS[courseId]||0;
+  const lessonsDone=stageCount>0&&Array.from({length:stageCount},(_,i)=>progress[i+'-0']===true).every(Boolean);
+  const testPassed=courseId==='intro-trading' ? progress['module-0-passed']===true : Object.keys(progress).some(k=>/module-\\d+-passed/.test(k)&&progress[k]===true);
+  if(!lessonsDone||!testPassed)return {unlocked:false,status:null};
+  const row=await env.DB.prepare('SELECT status,achievements_json FROM kv_users WHERE id=? LIMIT 1').bind(userId).first();
+  if(!row)return {unlocked:false,status:null};
+  let achievements=[];
+  try{const parsed=JSON.parse(row.achievements_json||'[]');if(Array.isArray(parsed))achievements=parsed.filter(x=>typeof x==='string');}catch{}
+  const achievementId='course:'+courseId;
+  if(!achievements.includes(achievementId))achievements.push(achievementId);
+  if(courseId==='intro-trading'&&!achievements.includes('first-step'))achievements.push('first-step');
+  const completedCourses=achievements.filter(x=>x.startsWith('course:')).map(x=>x.slice(7));
+  const uniqueCourses=[...new Set(completedCourses)];
+  const hasCrypto=uniqueCourses.some(x=>COURSE_GROUPS.crypto.includes(x));
+  const hasMarkets=uniqueCourses.some(x=>COURSE_GROUPS.markets.includes(x));
+  let target='Новичок';
+  if(uniqueCourses.includes('intro-trading'))target='Ученик';
+  if(uniqueCourses.length>=5)target='Мастер';
+  if(uniqueCourses.length>=10&&hasCrypto&&hasMarkets)target='Трейдер';
+  if(uniqueCourses.length>=15&&[...COURSE_GROUPS.crypto,...COURSE_GROUPS.markets,...COURSE_GROUPS.algo].every(x=>uniqueCourses.includes(x)))target='Аналитик';
+  const oldStatus=String(row.status||'Новичок');
+  const status=(STATUS_RANK[oldStatus]??0)>(STATUS_RANK[target]??0)?oldStatus:target;
+  await env.DB.prepare('UPDATE kv_users SET status=?,achievements_json=? WHERE id=?').bind(status,JSON.stringify([...new Set(achievements)]),userId).run();
+  return {unlocked:true,achievementId,status,completedCourses:uniqueCourses.length};
 }
 
 const COURSE_REWARDS = {"intro-trading":50,"crypto-basics":100,"crypto-everyday":80,"walt-wallet":150,"crypto-market":150,"crypto-wallets":100,"forex-basics":150,"forex-mt5":120,"gold-basics":200,"gold-tuda-suda":300,"algo-basics":100,"algo-mt5":120,"algo-strategies":150,"algo-testing":120,"algo-multibot":500};
@@ -83,9 +102,9 @@ export async function onRequestPost({ request, env }) {
         .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+courseId,'course-completion:'+user.id+':'+courseId,Math.floor(Date.now()/1000)).run();
       if (rewardResult?.meta?.changes) rewardKR = rewardAmount;
     }
-    if (courseId === 'intro-trading') await syncLearningRewards(env, user.id, clean);
+    const learning = await syncLearningRewards(env, user.id, courseId, clean);
     const balance = await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(user.id).first();
-    return json({ ok: true, progress: clean, completed, rewardKR: completed ? rewardKR : 0, balance:Number(balance?.balance||0) });
+    return json({ ok: true, progress: clean, completed, rewardKR: completed ? rewardKR : 0, achievement:learning.unlocked?learning.achievementId:null, status:learning.status, completedCourses:learning.completedCourses||0, balance:Number(balance?.balance||0) });
   } catch (error) {
     const message = String(error?.message || 'Не удалось сохранить прогресс.');
     if (/no such column/i.test(message)) return json({ ok: false, error: 'Обновите структуру профиля: выполните миграцию 0007 в D1.' }, 503);
