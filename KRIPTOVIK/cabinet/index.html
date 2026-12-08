@@ -555,6 +555,24 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 #krPaymentModal iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
 @media(max-width:600px){#krPaymentModal{padding:0}#krPaymentModal .krp-card{height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}#krPaymentModal .krp-title{font-size:15px}}
 </style>
+<style id="kr-game-center-banner-css">
+.kr-game-banner{grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:22px;width:100%;min-height:190px;padding:26px 30px;text-align:left;color:var(--white);background:radial-gradient(ellipse at 88% 50%,rgba(35,190,130,.18),transparent 38%),linear-gradient(115deg,#19150e,#11151a 58%,#101b18);border:1px solid rgba(245,176,39,.38);border-radius:19px;cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s}
+.kr-game-banner:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 12px 35px #0008,0 0 24px #f5b02718}
+.kr-game-banner-icon{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#302719,#172c25);border:1px solid #f5b02755;font-size:38px;box-shadow:0 0 28px #f5b02720}
+.kr-game-banner-copy{position:relative;z-index:1;display:grid;gap:7px;max-width:620px}
+.kr-game-banner-copy small{font-size:10px;letter-spacing:2px;color:var(--gold)}
+.kr-game-banner-copy strong{font-size:clamp(23px,3vw,30px);color:var(--gold2)}
+.kr-game-banner-copy>span{font-size:14px;line-height:1.55;color:#c3c0c8}
+.kr-game-banner-copy>b{margin-top:5px;color:#8fe0b2;font-size:13px}
+.kr-game-banner-copy i{font-style:normal;margin-left:5px;font-size:18px}
+.kr-game-banner-glow{position:absolute;right:35px;top:50%;transform:translateY(-50%) rotate(-14deg);font-size:clamp(76px,12vw,140px);font-weight:950;letter-spacing:-8px;color:#ffe0660b;text-shadow:0 0 45px #f5b02714;pointer-events:none}
+.kr-games-hero{min-height:380px;padding:clamp(28px,5vw,58px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;border:1px solid rgba(245,176,39,.3);border-radius:20px;background:radial-gradient(ellipse at 75% 25%,#f5b02720,transparent 40%),radial-gradient(ellipse at 90% 90%,#20a87918,transparent 42%),linear-gradient(135deg,#17140e,#101015 65%,#0d1713)}
+.kr-games-orbit{width:76px;height:76px;display:grid;place-items:center;border-radius:22px;background:#f5b02714;border:1px solid #f5b02755;font-size:38px;box-shadow:0 0 35px #f5b02720}
+.kr-games-hero h2{font-size:clamp(30px,5vw,46px);margin:0;color:var(--gold2)}
+.kr-games-hero p{max-width:620px;color:#c3c0c8;line-height:1.7;margin:0}
+.kr-games-coming{margin:8px 0 12px;padding:9px 14px;border:1px solid #57d69a55;border-radius:30px;color:#8fe0b2;background:#57d69a10;font-size:12px;font-weight:700}
+@media(max-width:520px){.kr-game-banner{min-height:175px;padding:20px 17px;gap:14px}.kr-game-banner-icon{width:54px;height:54px;flex-basis:54px;font-size:28px;border-radius:15px}.kr-game-banner-copy>span{font-size:12px}.kr-game-banner-glow{right:14px;font-size:80px}}
+</style>
 </head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="kr"><span class="ico">🎮</span><span>Заработать</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><div class="avatar-stack"><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><span class="avatar-kr-balance" id="avatarKrBalance">— KR</span></div><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
@@ -585,7 +603,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 </div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
  <div class="card"><div class="symbol"><img src="/cabinet/logo.png" alt="KR" style="width:48px;height:48px;object-fit:contain"></div><div class="k">Текущий баланс</div><strong id="krBalance">— KR</strong><p class="muted">Единый баланс KRIPTOVIK</p><button class="ghost" type="button" onclick="loadKRWallet()">↻ Обновить</button></div>
- <div class="card"><div class="symbol">💱</div><div class="k">Стартовый курс покупки</div><strong>1 USDT = 10 KR</strong><p class="muted">Курс внутреннего пополнения. Не является рыночной стоимостью будущего токена.</p></div>
+ <button class="kr-game-banner" type="button" onclick="showPage('games')" aria-label="Перейти в игровой центр"><span class="kr-game-banner-icon" aria-hidden="true">🎮</span><span class="kr-game-banner-copy"><small>KRIPTOVIK • GAME CENTER</small><strong>Игровой центр</strong><span>Играй, выполняй задания и зарабатывай KR. Скоро здесь появятся первые игры!</span><b>Перейти в игровой центр <i>→</i></b></span><span class="kr-game-banner-glow" aria-hidden="true">KR</span></button>
 </div>
 <h2 class="sectiontitle">Пополнить баланс</h2>
 <p class="muted">Выбери пакет. Оплата проходит через тот же Crypto Pay, который используется в магазине KRIPTOVIK; расчёт — в USDT.</p>
@@ -623,6 +641,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 <h2 class="sectiontitle">История операций</h2>
 <div id="krHistory" class="panel"><div class="muted">Загружаем историю…</div></div>
 </section>
+<section id="page-games" class="hidden"><div class="kr-games-hero"><div class="kr-games-orbit">🎮</div><span class="eyebrow">KRIPTOVIK • GAME CENTER</span><h2>Игровой центр</h2><p>Здесь будут игры, в которых можно зарабатывать KR за активность, задания и достижения.</p><div class="kr-games-coming">Первые игры скоро появятся</div><button class="goldbtn" type="button" onclick="showPage('kr')">← Вернуться к балансу KR</button></div></section>
 <section id="page-achievements" class="hidden"><div class="panel empty"><div class="big">♜</div><h3>Ваши достижения</h3><p>Здесь будет отображаться прогресс обучения, достижения и ваши успехи в экосистеме KRIPTOVIK.</p></div></section>
 <section id="page-admin" class="hidden"><div class="panel crm-panel">
 <div class="crm-head"><div><h2>CRM · Клиенты и команда</h2><p class="muted">Управление клиентами, менеджерами и обучением в одном месте.</p></div><button class="goldbtn" onclick="loadAdminUsers()">↻ Обновить</button></div>
@@ -658,7 +677,7 @@ if(fixedAccount){
   fixedAccount.style.setProperty('flex-shrink','0','important');
 }
 let isAdmin=false,isManager=false,adminCRMUsers=[],crmTab='clients',managerCRMClients=[],adminAccessCatalog=[];
-const labels={profile:['Профиль','Добро пожаловать в KRIPTOVIK'],courses:['Курсы','Ваше обучение и учебные материалы'],purchases:['Мои покупки','Заказы и приобретённые продукты'],settings:['Настройки','Управление параметрами аккаунта'],onfin:['Счета OnFin','Ваши подключённые торговые счета'],achievements:['Достижения','Ваш прогресс в экосистеме KRIPTOVIK'],kr:['Зарабатывай вместе с нами','Баланс, пополнение за USDT и история операций'],admin:['CRM · Управление','Клиенты и команда KRIPTOVIK'],manager:['Мои клиенты','Клиенты, закреплённые за вами']};
+const labels={profile:['Профиль','Добро пожаловать в KRIPTOVIK'],courses:['Курсы','Ваше обучение и учебные материалы'],purchases:['Мои покупки','Заказы и приобретённые продукты'],settings:['Настройки','Управление параметрами аккаунта'],onfin:['Счета OnFin','Ваши подключённые торговые счета'],achievements:['Достижения','Ваш прогресс в экосистеме KRIPTOVIK'],kr:['Зарабатывай вместе с нами','Баланс, пополнение за USDT и история операций'],games:['Игровой центр','Играй и зарабатывай KR'],admin:['CRM · Управление','Клиенты и команда KRIPTOVIK'],manager:['Мои клиенты','Клиенты, закреплённые за вами']};
 function showPage(p){if(!labels[p]||(p==='admin'&&!isAdmin)||(p==='manager'&&!isManager))return;Object.keys(labels).forEach(k=>document.getElementById('page-'+k).classList.toggle('hidden',k!==p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('title').textContent=labels[p][0];document.getElementById('subtitle').textContent=labels[p][1];document.getElementById('dropdown').classList.remove('show');history.replaceState(null,'','#'+p);const reset=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;document.querySelector('.main').scrollTop=0};reset();requestAnimationFrame(reset);setTimeout(reset,80);if(p==='courses')loadMyCourses();if(p==='purchases')loadMyAccess();if(p==='kr')loadKRWallet();if(p==='admin')loadAdminUsers();if(p==='manager')loadManagerClients()}
 
 const KR_PACKAGES=[
