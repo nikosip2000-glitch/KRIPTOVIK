@@ -86,7 +86,7 @@ export async function currentUser(request, env) {
 }
 
 export function publicUser(row) {
-  return { id: row.id, login: row.login, name: row.full_name || row.display_name || row.login, fullName: row.full_name || row.display_name || '', phone: row.phone || '', avatarData: row.avatar_data || '', role: row.role || 'user', rankStatus: row.status || 'Новичок', status: String(row.login || '').toLowerCase() === 'nikosip2000' ? 'Колян' : (row.status || 'Новичок'), accountType: row.account_type || 'client' };
+  return { id: row.id, login: row.login, name: row.full_name || row.display_name || row.login, fullName: row.full_name || row.display_name || '', phone: row.phone || '', avatarData: row.avatar_data || '', role: row.role || 'user', rankStatus: row.status || 'Новичок', status: String(row.login || '').toLowerCase() === 'nikosip2000' ? 'Колян' : (row.status || 'Новичок'), accountType: row.account_type || 'client', achievements: (() => { try { const value = JSON.parse(row.achievements_json || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } })() };
 }
 
 export function bytesToHex(bytes) { return [...bytes].map(b => b.toString(16).padStart(2, '0')).join(''); }
