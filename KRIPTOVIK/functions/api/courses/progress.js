@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }) {
     if (completed) {
       const rewardAmount = COURSE_REWARDS[courseId];
       const rewardResult = await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'reward',?,?,?)`)
-        .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+courseId,'course-completion:'+courseId,Math.floor(Date.now()/1000)).run();
+        .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+courseId,'course-completion:'+user.id+':'+courseId,Math.floor(Date.now()/1000)).run();
       if (rewardResult?.meta?.changes) rewardKR = rewardAmount;
     }
     if (courseId === 'intro-trading') await syncLearningRewards(env, user.id, clean);
