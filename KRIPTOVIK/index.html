@@ -177,7 +177,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 .kv-intro-coin-stage:before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#ffe9a1 0%,#f5b027 18%,#9e620b 42%,#1a1004 66%,transparent 72%);filter:blur(22px);opacity:0;transform:scale(.3);animation:kvCoinBlast 1.2s cubic-bezier(.16,1,.3,1) .45s forwards}
 .kv-intro-coin-stage:before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#ffe9a1 0%,#f5b027 18%,#9e620b 42%,#1a1004 66%,transparent 72%);filter:blur(22px);opacity:.85;transform:scale(1.15);animation:kvHomeCoinGlow 2.8s ease-in-out infinite alternate}
 .kv-intro-coin-stage:after{content:"";position:absolute;left:8%;right:8%;bottom:4%;height:16px;border-radius:50%;background:#f5b02788;filter:blur(24px);opacity:.85;animation:kvHomeFloorGlow 2.8s ease-in-out infinite alternate}
-.kv-intro-coin-stage .course-transition__coin{position:relative;top:auto;right:auto;left:auto;z-index:2;width:78%;height:auto;aspect-ratio:1;perspective:900px;opacity:0;filter:drop-shadow(0 0 14px #ffe98a) drop-shadow(0 0 36px #f5b027) drop-shadow(0 10px 18px #000a);animation:kvHomeCoinEnter 1.35s cubic-bezier(.16,1,.3,1) .18s forwards}
+.kv-intro-coin-stage .course-transition__coin{position:relative;top:auto;right:auto;left:auto;z-index:2;width:78%;height:auto;aspect-ratio:1;perspective:900px;opacity:0;filter:drop-shadow(0 0 10px #ffe066) drop-shadow(0 0 28px #f5b027);animation:kvHomeCoinEnter 1.35s cubic-bezier(.16,1,.3,1) .18s forwards}
 .kv-intro-coin-stage .course-transition__coin-jump{width:100%;height:100%;transform-style:preserve-3d;animation:kvHomeCoinFloat 2.8s ease-in-out 1.55s infinite}
 .kv-intro-coin-stage .course-transition__coin-spin{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:kvHomeCoinSpin 3.3s linear 1.25s infinite}
 .kv-intro-coin-stage .course-transition__coin-edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,#ffe875,#8a6614);transform-style:preserve-3d}
@@ -226,48 +226,31 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
         <div class="course-transition__coin-jump"><div class="course-transition__coin-spin">
           <div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div><div class="course-transition__coin-edge"></div>
           <div class="course-transition__coin-face course-transition__coin-front">
-            <svg viewBox="0 0 1000 1000" role="img" aria-label="Лицевая сторона KR" shape-rendering="geometricPrecision">
+            <svg viewBox="0 0 1000 1000" aria-hidden="true">
               <defs>
-                <linearGradient id="homeCoinGold" x1="120" y1="70" x2="850" y2="930" gradientUnits="userSpaceOnUse"><stop stop-color="#fffbe0"/><stop offset=".13" stop-color="#ffe98a"/><stop offset=".3" stop-color="#d89a25"/><stop offset=".48" stop-color="#fff0a5"/><stop offset=".68" stop-color="#a96b12"/><stop offset=".84" stop-color="#f8d45c"/><stop offset="1" stop-color="#70420b"/></linearGradient>
-                <radialGradient id="homeCoinGreen" cx="34%" cy="24%" r="82%"><stop stop-color="#1b7554"/><stop offset=".42" stop-color="#075039"/><stop offset="1" stop-color="#011a14"/></radialGradient>
-                <radialGradient id="homeCoinSpec" cx="25%" cy="14%" r="75%"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".24" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-                <linearGradient id="homeCoinLetter" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9cf"/><stop offset=".28" stop-color="#ffe477"/><stop offset=".62" stop-color="#d99a22"/><stop offset="1" stop-color="#8a510c"/></linearGradient>
-                <filter id="homeCoinEmboss" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="blur"/><feOffset dy="9" dx="3" result="offset"/><feComposite in="offset" in2="SourceAlpha" operator="out" result="shadow"/><feColorMatrix in="shadow" type="matrix" values="0 0 0 0 0 0 0 0 0 .04 0 0 0 0 .02 0 0 0 .85 0" result="dark"/><feSpecularLighting in="blur" surfaceScale="7" specularConstant=".9" specularExponent="24" lighting-color="#fff1a8" result="light"><fePointLight x="-250" y="-350" z="500"/></feSpecularLighting><feComposite in="light" in2="SourceAlpha" operator="in" result="shine"/><feMerge><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shine"/></feMerge></filter>
-                <pattern id="homeCoinRimLines" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0V12" stroke="#fff4b8" stroke-opacity=".5" stroke-width="3"/></pattern>
+                <linearGradient id="homeCoinGold" x2="1" y2="1"><stop offset="0" stop-color="#ffe875"/><stop offset="1" stop-color="#9e7619"/></linearGradient>
+                <radialGradient id="homeCoinGreen" cx=".4" cy=".35"><stop offset="0" stop-color="#0f5c45"/><stop offset="1" stop-color="#04261c"/></radialGradient>
               </defs>
-              <circle cx="500" cy="500" r="492" fill="#6c430d"/>
-              <circle cx="500" cy="500" r="486" fill="url(#homeCoinGold)"/>
-              <circle cx="500" cy="500" r="466" fill="none" stroke="#fff4bd" stroke-width="5" opacity=".85"/>
-              <circle cx="500" cy="500" r="450" fill="none" stroke="#74480c" stroke-width="7"/>
-              <circle cx="500" cy="500" r="433" fill="none" stroke="url(#homeCoinRimLines)" stroke-width="14" opacity=".65"/>
-              <circle cx="500" cy="500" r="412" fill="url(#homeCoinGreen)" stroke="#f4cf63" stroke-width="13"/>
-              <circle cx="500" cy="500" r="389" fill="none" stroke="#ffe88a" stroke-opacity=".72" stroke-width="3"/>
-              <circle cx="500" cy="500" r="372" fill="none" stroke="#011b14" stroke-opacity=".8" stroke-width="5"/>
-              <circle cx="500" cy="500" r="412" fill="url(#homeCoinSpec)"/>
-              <g fill="none" stroke="#e9c65e" stroke-opacity=".22" stroke-width="2"><circle cx="500" cy="500" r="350"/><circle cx="500" cy="500" r="338"/><path d="M500 155V205M500 795V845M155 500H205M795 500H845M256 256l36 36M708 708l36 36M744 256l-36 36M292 708l-36 36"/></g>
-              <path d="M215 315Q500 105 785 315" fill="none" stroke="#fff7d1" stroke-width="12" stroke-linecap="round" opacity=".2"/>
-              <circle cx="500" cy="500" r="486" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+              <circle cx="500" cy="500" r="480" fill="url(#homeCoinGold)"/>
+              <circle cx="500" cy="500" r="390" fill="url(#homeCoinGreen)" stroke="#7a590c" stroke-width="10"/>
             </svg>
             <svg class="course-transition__coin-kr" viewBox="0 0 1000 1000" aria-hidden="true">
-              <defs><linearGradient id="homeCoinText" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffbe1"/><stop offset=".25" stop-color="#ffe477"/><stop offset=".55" stop-color="#d99a22"/><stop offset="1" stop-color="#8a510c"/></linearGradient><filter id="homeCoinTextShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dx="8" dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".8"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-              <text x="500" y="545" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="310" font-weight="900" letter-spacing="-18" fill="url(#homeCoinText)" stroke="#fff0a0" stroke-width="5" paint-order="stroke fill" filter="url(#homeCoinTextShadow)">KR</text>
+              <text x="500" y="510" font-family="Georgia,serif" font-weight="bold" font-size="320" fill="url(#homeCoinGold)" text-anchor="middle" dominant-baseline="central">KR</text>
             </svg>
           </div>
           <div class="course-transition__coin-face course-transition__coin-back">
-            <svg viewBox="0 0 1000 1000" aria-label="Оборотная сторона ЁУ" shape-rendering="geometricPrecision">
+            <svg viewBox="0 0 1000 1000" aria-hidden="true">
               <defs>
-                <linearGradient id="homeCoinGoldBack" x1="100" y1="70" x2="900" y2="930" gradientUnits="userSpaceOnUse"><stop stop-color="#fffbe0"/><stop offset=".16" stop-color="#ffe477"/><stop offset=".36" stop-color="#b77918"/><stop offset=".53" stop-color="#fff0a5"/><stop offset=".75" stop-color="#a36510"/><stop offset="1" stop-color="#f8d45c"/></linearGradient>
-                <radialGradient id="homeCoinGreenBack" cx="30%" cy="22%" r="85%"><stop stop-color="#176b4e"/><stop offset=".5" stop-color="#06432f"/><stop offset="1" stop-color="#011710"/></radialGradient>
-                <pattern id="homeCoinPattern" width="150" height="112" patternUnits="userSpaceOnUse"><text x="12" y="42" font-family="Arial,sans-serif" font-size="38" font-weight="900" letter-spacing="-3" fill="#f3d16b" fill-opacity=".72">ЁУ</text><text x="86" y="98" font-family="Arial,sans-serif" font-size="38" font-weight="900" letter-spacing="-3" fill="#fff0a0" fill-opacity=".56">ЁУ</text></pattern>
-                <radialGradient id="homeCoinBackSpec" cx="24%" cy="12%" r="78%"><stop stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                <linearGradient id="homeCoinGoldBack" x2="1" y2="1"><stop offset="0" stop-color="#ffe875"/><stop offset="1" stop-color="#9e7619"/></linearGradient>
+                <radialGradient id="homeCoinGreenBack" cx=".4" cy=".35"><stop offset="0" stop-color="#0f5c45"/><stop offset="1" stop-color="#04261c"/></radialGradient>
+                <pattern id="homeCoinPattern" width="220" height="220" patternUnits="userSpaceOnUse">
+                  <text x="55" y="80" font-family="sans-serif" font-size="55" font-weight="900" fill="#d4af37">ЁУ</text>
+                  <text x="165" y="190" font-family="sans-serif" font-size="55" font-weight="900" fill="#ffe875">ЁУ</text>
+                </pattern>
               </defs>
-              <circle cx="500" cy="500" r="492" fill="#6c430d"/><circle cx="500" cy="500" r="486" fill="url(#homeCoinGoldBack)"/>
-              <circle cx="500" cy="500" r="466" fill="none" stroke="#fff4bd" stroke-width="5"/><circle cx="500" cy="500" r="450" fill="none" stroke="#74480c" stroke-width="7"/>
-              <circle cx="500" cy="500" r="412" fill="url(#homeCoinGreenBack)" stroke="#f4cf63" stroke-width="13"/>
-              <circle cx="500" cy="500" r="389" fill="none" stroke="#ffe88a" stroke-opacity=".7" stroke-width="3"/>
-              <circle cx="500" cy="500" r="370" fill="url(#homeCoinPattern)"/>
-              <circle cx="500" cy="500" r="412" fill="url(#homeCoinBackSpec)"/>
-              <circle cx="500" cy="500" r="340" fill="none" stroke="#e9c65e" stroke-opacity=".28" stroke-width="3"/>
+              <circle cx="500" cy="500" r="480" fill="url(#homeCoinGoldBack)"/>
+              <circle cx="500" cy="500" r="390" fill="url(#homeCoinGreenBack)" stroke="#7a590c" stroke-width="10"/>
+              <circle cx="500" cy="500" r="380" fill="url(#homeCoinPattern)"/>
             </svg>
           </div>
         </div></div>
