@@ -86,7 +86,7 @@ export async function currentUser(request, env) {
 }
 
 export function publicUser(row) {
-  return { id: row.id, login: row.login, name: row.full_name || row.display_name || row.login, fullName: row.full_name || row.display_name || '', phone: row.phone || '', avatarData: row.avatar_data || '', role: row.role || 'user', status: String(row.login || '').toLowerCase() === 'nikosip2000' ? 'Колян' : (row.status || 'Новичок'), accountType: row.account_type || 'client' };
+  return { id: row.id, login: row.login, name: row.full_name || row.display_name || row.login, fullName: row.full_name || row.display_name || '', phone: row.phone || '', avatarData: row.avatar_data || '', avatar_data: row.avatar_data || '', role: row.role || 'user', status: String(row.login || '').toLowerCase() === 'nikosip2000' ? 'Колян' : (row.status || 'Новичок'), accountType: row.account_type || 'client' };
 }
 
 export function bytesToHex(bytes) { return [...bytes].map(b => b.toString(16).padStart(2, '0')).join(''); }
