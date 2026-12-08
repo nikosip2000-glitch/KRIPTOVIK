@@ -260,6 +260,26 @@ body.modal-open{overflow:hidden}
 #cryptoPayModal .cp-close{width:36px;height:36px;border-radius:10px;border:1px solid #f5b02755;background:#17171f;color:#fff;font-size:20px;cursor:pointer}
 #cryptoPayModal .cp-status{padding:10px 16px;color:#e5e7eb;font-size:13px;text-align:center;line-height:1.45}
 #cryptoPayModal iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
+#cryptoPayModal .kr-confirm{display:none;margin:18px auto;padding:22px;width:min(520px,calc(100% - 28px));border:1px solid #d9a52b88;border-radius:18px;background:radial-gradient(circle at 90% 0%,#5b421c55,transparent 42%),linear-gradient(145deg,#20202a,#101015);box-shadow:0 16px 44px #0009;text-align:center}
+#cryptoPayModal .kr-confirm.visible{display:block}
+#cryptoPayModal .kr-confirm .kr-confirm-kicker{font-size:11px;letter-spacing:2px;color:#d6a93c;font-weight:900;text-transform:uppercase}
+#cryptoPayModal .kr-confirm h3{margin:8px 0 5px;color:#ffe08a;font-size:22px}
+#cryptoPayModal .kr-confirm .kr-confirm-product{color:#e5e7eb;font-size:14px;margin-bottom:18px}
+#cryptoPayModal .kr-confirm .kr-balance{padding:14px;border:1px solid #d9a52b55;border-radius:14px;background:#08080dcc;margin-bottom:12px}
+#cryptoPayModal .kr-confirm .kr-balance small{display:block;color:#a1a1aa;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+#cryptoPayModal .kr-confirm .kr-balance strong{display:block;color:#ffe066;font-size:28px;margin-top:4px;font-variant-numeric:tabular-nums}
+#cryptoPayModal .kr-confirm .kr-math{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#cryptoPayModal .kr-confirm .kr-math>div{padding:12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;text-align:left}
+#cryptoPayModal .kr-confirm .kr-math small{display:block;color:#9ca3af;font-size:11px}
+#cryptoPayModal .kr-confirm .kr-math b{display:block;color:#fff;font-size:17px;margin-top:4px}
+#cryptoPayModal .kr-confirm .kr-after{color:#b8b8c2;font-size:12px;margin:8px 0 16px}
+#cryptoPayModal .kr-confirm .kr-actions{display:flex;gap:10px}
+#cryptoPayModal .kr-confirm .kr-actions button{flex:1;min-height:46px;border-radius:11px;font-weight:900;cursor:pointer}
+#cryptoPayModal .kr-confirm .kr-confirm-buy{border:0;background:linear-gradient(100deg,#b77916,#ffe28a,#c58b20);color:#17120a}
+#cryptoPayModal .kr-confirm .kr-confirm-cancel{border:1px solid #ffffff30;background:#ffffff08;color:#e5e7eb}
+#cryptoPayModal .kr-confirm .kr-error{color:#ff9c9c;font-size:13px;margin:10px 0}
+@media(max-width:600px){#cryptoPayModal .kr-confirm{padding:17px;margin:12px auto}#cryptoPayModal .kr-confirm h3{font-size:19px}#cryptoPayModal .kr-confirm .kr-actions{flex-direction:column}}
+
 @media(max-width:600px){#cryptoPayModal{padding:0}#cryptoPayModal .cp-card{height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}#cryptoPayModal .cp-title{font-size:15px}}
 </style>
 
@@ -684,6 +704,34 @@ function watchCoursePayment(courseId,title){
   }catch(e){}finally{busy=false;}
  },3000);
 }
+let pendingKRPurchase=null;
+function formatKR(value){return Number(value||0).toLocaleString('ru-RU')+' KR';}
+function closeKRConfirm(){pendingKRPurchase=null;const panel=document.getElementById('krConfirmPanel');if(panel)panel.classList.remove('visible');closeCryptoPayModal();}
+async function showKRConfirmation({title,productId,amount,onConfirm}){
+ openCryptoPayModal();
+ const panel=document.getElementById('krConfirmPanel'),frame=document.getElementById('cryptoPayFrame'),status=document.getElementById('cryptoPayStatus');
+ panel.classList.add('visible');frame.style.display='none';status.textContent='Проверяем баланс KR…';
+ document.getElementById('krConfirmProduct').textContent=title;
+ document.getElementById('krConfirmError').textContent='';
+ document.getElementById('krConfirmBuy').disabled=true;
+ try{
+  const r=await fetch('/api/kr/wallet',{credentials:'same-origin',cache:'no-store'}),d=await r.json().catch(()=>({}));
+  if(r.status===401){closeCryptoPayModal();location.href='/login/';return;}
+  if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить баланс KR.');
+  const balance=Number(d.balance)||0,after=balance-amount;
+  document.getElementById('krConfirmBalance').textContent=formatKR(balance);
+  document.getElementById('krConfirmCost').textContent=formatKR(amount);
+  document.getElementById('krConfirmAfter').textContent=formatKR(Math.max(0,after));
+  document.getElementById('krConfirmDiscount').textContent='Скидка 10% применена · курс 1 USDT = 10 KR';
+  document.getElementById('krConfirmBuy').disabled=balance<amount;
+  document.getElementById('krConfirmBuy').textContent=balance<amount?'Недостаточно KR':'Подтвердить покупку';
+  if(balance<amount)document.getElementById('krConfirmError').textContent='Не хватает '+formatKR(amount-balance)+'. Пополни баланс и возвращайся к покупке.';
+  pendingKRPurchase=async()=>{const btn=document.getElementById('krConfirmBuy');btn.disabled=true;btn.textContent='Проводим покупку…';try{await onConfirm();}catch(e){document.getElementById('krConfirmError').textContent=e.message||'Покупка не выполнена.';btn.disabled=false;btn.textContent='Повторить покупку';}};
+  status.textContent='Проверь сумму и подтверди списание с баланса.';
+ }catch(e){document.getElementById('krConfirmError').textContent=e.message||'Ошибка загрузки баланса.';status.textContent='Не удалось подготовить покупку.';}
+}
+async function confirmKRPurchase(){if(typeof pendingKRPurchase==='function')await pendingKRPurchase();}
+
 function courseKRPrice(courseId){const prices={"walt-wallet":100,"crypto-market":100,"crypto-wallets":40,"forex-basics":100,"forex-mt5":100,"gold-basics":245,"gold-tuda-suda":500,"algo-mt5":25,"algo-strategies":75,"algo-testing":50,"algo-multibot":1000};return Math.round((prices[courseId]||0)*9);}
 async function startSelfStudy(button,currency='usdt'){
  if(button&&button.disabled)return;
@@ -694,13 +742,18 @@ async function startSelfStudy(button,currency='usdt'){
  if(prices[courseId]&&currency!=='kr')openCryptoPayModal(currentIntroCourse.t||'курса');
  try{
   if(prices[courseId]&&currency==='kr'){
-   const response=await fetch('/api/kr/purchase',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({productId:courseId})});
-   const data=await response.json().catch(()=>({}));
-   if(response.status===401){location.href='../login/?course='+encodeURIComponent(courseId);return;}
-   if(data.alreadyOwned){location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}
-   if(!response.ok||!data.ok)throw new Error(data.error||(data.insufficientBalance?'Недостаточно KR на балансе.':'Не удалось оплатить курс за KR.'));
-   alert('Курс куплен! Списано '+data.spentKR.toLocaleString('ru-RU')+' KR.');
-   location.href='../cabinet/?course='+encodeURIComponent(courseId);return;
+   await showKRConfirmation({title:currentIntroCourse.t||'Курс',productId:courseId,amount:courseKRPrice(courseId),onConfirm:async()=>{
+    const response=await fetch('/api/kr/purchase',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({productId:courseId})});
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401)throw new Error('Сессия завершилась. Войди снова.');
+    if(data.alreadyOwned){location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}
+    if(!response.ok||!data.ok)throw new Error(data.error||(data.insufficientBalance?'Недостаточно KR на балансе.':'Не удалось оплатить курс за KR.'));
+    document.getElementById('cryptoPayStatus').textContent='Курс куплен! Списано '+formatKR(data.spentKR)+'. Доступ добавлен в личный кабинет.';
+    document.getElementById('krConfirmBuy').textContent='Готово!';
+    pendingKRPurchase=null;
+    setTimeout(()=>location.href='../cabinet/?course='+encodeURIComponent(courseId),1400);
+   }});
+   return;
   }
   if(prices[courseId]&&currency!=='kr'){
    const response=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId})});
@@ -855,6 +908,7 @@ window.koreshVisitorName='Незнакомец';
  <div class="cp-card">
   <div class="cp-head"><div class="cp-title" id="cryptoPayTitle">Оплата курса</div><button class="cp-close" type="button" aria-label="Закрыть" onclick="closeCryptoPayModal()">×</button></div>
   <div class="cp-status" id="cryptoPayStatus">Подготавливаем оплату…</div>
+  <div class="kr-confirm" id="krConfirmPanel"><div class="kr-confirm-kicker">KRIPTOVIK · подтверждение</div><h3>Подтвердить покупку?</h3><div class="kr-confirm-product" id="krConfirmProduct"></div><div class="kr-balance"><small>Твой текущий баланс</small><strong id="krConfirmBalance">— KR</strong></div><div class="kr-math"><div><small>К оплате с учётом скидки 10%</small><b id="krConfirmCost">— KR</b></div><div><small>Останется после покупки</small><b id="krConfirmAfter">— KR</b></div></div><div class="kr-after" id="krConfirmDiscount">Скидка 10% уже учтена в цене</div><div class="kr-error" id="krConfirmError"></div><div class="kr-actions"><button type="button" class="kr-confirm-cancel" onclick="closeKRConfirm()">Отмена</button><button type="button" class="kr-confirm-buy" id="krConfirmBuy" onclick="confirmKRPurchase()">Подтвердить покупку</button></div></div>
   <iframe id="cryptoPayFrame" title="Оплата через Telegram Crypto Pay" src="about:blank" allow="payment *; clipboard-read; clipboard-write"></iframe>
  </div>
 </div>
