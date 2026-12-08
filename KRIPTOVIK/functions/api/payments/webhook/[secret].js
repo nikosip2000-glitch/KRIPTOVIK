@@ -54,6 +54,6 @@ export async function onRequestPost({request,env,params}){
   await env.DB.prepare(`INSERT INTO kv_access_grants(id,user_id,item_type,item_id,item_title,status,granted_by,created_at,updated_at)
    SELECT ?,user_id,item_type,item_id,item_title,'active','cryptopay',?,? FROM kv_payment_orders o WHERE o.invoice_id=? AND o.status='paid'
    AND NOT EXISTS(SELECT 1 FROM kv_access_grants g WHERE g.user_id=o.user_id AND g.item_type=o.item_type AND g.item_id=o.item_id AND g.status='active')`).bind(crypto.randomUUID(),now,now,invoiceId).run();
-  return json({ok:true,paid:true});
+  const purchaseReward=Math.max(0,Math.round(Number(order.amount)||0));\n  if(purchaseReward>0){\n   await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)\n    SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)\n    .bind(crypto.randomUUID(),order.user_id,purchaseReward,'Бонус 10% за покупку: '+order.item_title,'purchase-reward:'+order.id,now,order.user_id,order.item_type,order.item_id).run();\n  }\n  return json({ok:true,paid:true,rewardKR:purchaseReward});
  }catch(error){return json({ok:false,error:String(error?.message||'Webhook processing failed.')},500);}
 }
