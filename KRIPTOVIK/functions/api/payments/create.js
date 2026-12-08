@@ -1,10 +1,10 @@
 import { json, currentUser } from '../auth/_utils.js';
 const PRODUCTS={
-'kr-topup-100':{type:'kr_topup',title:'100 KR',amount:'10.00'},
-'kr-topup-250':{type:'kr_topup',title:'250 KR',amount:'24.00'},
+'kr-topup-100':{type:'kr_topup',title:'100 KR',amount:'9.00'},
+'kr-topup-250':{type:'kr_topup',title:'250 KR',amount:'22.50'},
 'kr-topup-500':{type:'kr_topup',title:'500 KR',amount:'45.00'},
-'kr-topup-1000':{type:'kr_topup',title:'1 000 KR',amount:'85.00'},
-'kr-topup-2500':{type:'kr_topup',title:'2 500 KR',amount:'200.00'},
+'kr-topup-1000':{type:'kr_topup',title:'1 000 KR',amount:'90.00'},
+'kr-topup-2500':{type:'kr_topup',title:'2 500 KR',amount:'225.00'},
 'indicator-momentum-master':{type:'indicator',title:'MOMENTUM MASTER',amount:'65.00'},
 'indicator-kr-wavebeast':{type:'indicator',title:'WAVE BEAST',amount:'42.00'},
 'indicator-kr-pulseriot':{type:'indicator',title:'PULSE RIOT',amount:'74.00'},
