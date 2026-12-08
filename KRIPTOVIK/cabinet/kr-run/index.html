@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>KR RUN — KRIPTOVIK</title>
+<style>
+:root{color-scheme:dark;--gold:#f5b027;--gold2:#ffe066;--bg:#070709;--panel:#111116;--line:#f5b02744;--green:#62dfa1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#68450c44,transparent 55%),#070709;color:#f5f5f7;font:14px system-ui,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}.wrap{max-width:1320px;margin:auto;padding:18px clamp(12px,3vw,34px) 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:10px;color:var(--gold2);font-weight:900;letter-spacing:2px}.brand img{width:38px;height:38px;object-fit:contain}.top-actions{display:flex;align-items:center;gap:9px}.balance{border:1px solid var(--line);border-radius:30px;background:#17140e;padding:10px 16px;color:var(--gold2);font-weight:900}.back{color:#ddd;text-decoration:none;border:1px solid #34343b;border-radius:10px;padding:10px 13px;background:#15151a}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:16px 0}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold)}h1{font-size:clamp(28px,5vw,46px);margin:5px 0 0;letter-spacing:-1.5px} .head p{margin:0;color:#9d9da7;line-height:1.5;max-width:540px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.game-card{background:linear-gradient(145deg,#141419,#0c0c10);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 18px 60px #0009}
+.stage{position:relative;overflow:hidden;border-radius:14px;background:#090d12;aspect-ratio:16/9;min-height:300px;max-height:620px}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;pointer-events:none;gap:10px}.hudbox{background:#090b10b9;border:1px solid #f5b02755;border-radius:10px;padding:8px 12px;color:#fff;backdrop-filter:blur(8px);font-weight:800}.hudbox b{color:var(--gold2);margin-left:6px}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(#06070ab8,#06070ae8);backdrop-filter:blur(5px)}
+.overlay.hidden{display:none}.modal{max-width:460px}.modal .logo{font-size:54px;filter:drop-shadow(0 0 18px #f5b02777)}.modal h2{font-size:clamp(26px,4vw,38px);margin:8px 0;color:var(--gold2)}.modal p{color:#c4c3ca;line-height:1.55;margin:0 0 18px}.goldbtn{border:0;border-radius:11px;padding:13px 22px;font-weight:900;color:#171006;background:linear-gradient(110deg,#ffe879,#d58b13);box-shadow:0 7px 24px #f5b0272c}.ghost{border:1px solid #48434a;border-radius:11px;padding:12px 16px;background:#17171d;color:#eee}.controls{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 4px 2px;color:#9999a4;font-size:12px}.mobile-controls{display:none;gap:8px}.mobile-controls button{width:48px;height:42px;border:1px solid var(--line);border-radius:10px;background:#1a1711;color:var(--gold2);font-size:20px}
+.side{display:grid;gap:14px}.panel{background:linear-gradient(145deg,#141419,#0e0e12);border:1px solid #292930;border-radius:17px;padding:17px}.panel h3{margin:0 0 5px;font-size:16px}.muted{color:#9696a1;font-size:12px;line-height:1.5}.progress{height:7px;background:#292930;border-radius:9px;overflow:hidden;margin:12px 0 5px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd7d10,#ffe066);border-radius:9px}
+.shop{display:grid;gap:9px;margin-top:13px}.item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px;border:1px solid #292930;border-radius:12px;background:#0e0e13}.item .ico{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#292013;font-size:20px}.item b{display:block;font-size:12px}.item small{display:block;color:#9999a3;font-size:10px;margin-top:3px}.item button{border:1px solid #a97819;background:#241b0c;color:var(--gold2);border-radius:8px;padding:7px 9px;font-size:11px;font-weight:800}.item button:disabled{opacity:.45;cursor:not-allowed}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.stat{background:#0d0d12;border:1px solid #292930;border-radius:10px;padding:10px}.stat small{color:#9999a3;display:block;font-size:10px}.stat b{display:block;color:var(--gold2);font-size:17px;margin-top:4px}
+.note{margin-top:12px;border-left:2px solid var(--gold);padding-left:10px;color:#aaa;font-size:11px;line-height:1.5}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.stage{min-height:280px}}
+@media(max-width:600px){.wrap{padding:12px 10px 24px}.top{align-items:flex-start}.brand{font-size:13px}.brand img{width:30px;height:30px}.top-actions{gap:6px}.balance{padding:9px 10px;font-size:12px}.back{padding:9px;font-size:11px}.head{display:block;margin:14px 0}.head p{margin-top:6px}.stage{aspect-ratio:4/5;min-height:400px;max-height:560px}.side{grid-template-columns:1fr}.controls{align-items:flex-start}.mobile-controls{display:flex}.controls .hint{max-width:190px;line-height:1.45}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand"><img src="/cabinet/logo.png" alt="KR"><span>KRIPTOVIK <span style="color:#777">/</span> KR RUN</span></div><div class="top-actions"><span class="balance" id="balance">— KR</span><a class="back" href="/cabinet/#games">← В кабинет</a></div></header>
+ <div class="head"><div><span class="eyebrow">ARCADE RUNNER • SEASON 01</span><h1>KR <span style="color:var(--gold2)">RUN</span></h1></div><p>Беги по неоновому шоссе, уворачивайся от препятствий и собирай золотые KR. Трать заработанное на постоянные улучшения.</p></div>
+ <div class="layout">
+  <section class="game-card">
+   <div class="stage" id="stage"><canvas id="game"></canvas>
+    <div class="hud"><div class="hudbox">СЧЁТ <b id="score">0</b></div><div class="hudbox">KR <b id="coins">0</b></div><div class="hudbox">ВРЕМЯ <b id="time">60</b></div></div>
+    <div class="overlay" id="overlay"><div class="modal"><div class="logo">🏃‍♂️</div><span class="eyebrow">KRIPTOVIK ORIGINAL</span><h2>ГОТОВ К ЗАБЕГУ?</h2><p>Управляй персонажем, меняй полосы и собирай монеты. У тебя 60 секунд. За каждый собранный игровой KR начисляется 1 KR на баланс — в пределах дневного лимита.</p><button class="goldbtn" id="start">НАЧАТЬ ЗАБЕГ</button><div class="muted" style="margin-top:12px">← → или A / D · На телефоне — свайпы</div></div></div>
+   </div>
+   <div class="controls"><span class="hint">← → или A / D — смена полосы · свайп влево/вправо на телефоне</span><div class="mobile-controls"><button id="left" aria-label="Влево">‹</button><button id="right" aria-label="Вправо">›</button></div></div>
+  </section>
+  <aside class="side">
+   <section class="panel"><h3>Твой прогресс</h3><div class="muted">Награды за игру сегодня</div><div class="progress"><span id="dailyBar"></span></div><div class="muted"><b id="dailyText" style="color:var(--gold2)">0 / 100 KR</b> дневного лимита</div><div class="statgrid"><div class="stat"><small>Монет в забеге</small><b id="runCoins">0</b></div><div class="stat"><small>Улучшения</small><b id="upgradeCount">0 / 20</b></div></div></section>
+   <section class="panel"><h3>Магазин улучшений</h3><div class="muted">Покупки списываются с твоего баланса KR. Улучшения остаются навсегда.</div><div class="shop" id="shop"></div><div class="note">Лимит заработка: 100 KR в сутки. Один забег — максимум 24 KR. Награды и покупки записываются в общий кошелёк KR.</div></section>
+  </aside>
+ </div>
+</div>
+<script>
+(function(){
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+const upgradeDefs=[
+ {id:'magnet',icon:'🧲',name:'Магнит',desc:'Монеты притягиваются издалека',base:50,effect:'радиус сбора'},
+ {id:'shield',icon:'🛡️',name:'Защита',desc:'Один раз спасает от столкновения',base:60,effect:'1 спасение'},
+ {id:'multiplier',icon:'✖️',name:'Множитель',desc:'Больше игровых монет на трассе',base:100,effect:'+частота монет'},
+ {id:'boost',icon:'⚡',name:'Ускоритель',desc:'Быстрее разгон и больше очков',base:80,effect:'+скорость'}
+];
+let profile={balance:0,upgrades:{magnet:0,shield:0,multiplier:0,boost:0},dailyEarned:0,dailyLimit:100};
+let state='idle',runId='',lane=1,coins=0,score=0,timeLeft=60,elapsed=0,last=0,spawn=0,objects=[],distance=0,shieldUsed=false,raf=0,finishBusy=false;
+let W=900,H=506,dpr=1;
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=Math.max(320,r.width);H=Math.max(380,r.height);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+window.addEventListener('resize',resize);
+function api(action,data){return fetch('/api/games/kr-run',{method:action==='get'?'GET':'POST',headers:action==='get'?{}:{'Content-Type':'application/json'},credentials:'same-origin',body:action==='get'?undefined:JSON.stringify(Object.assign({action},data||{}))}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Ошибка сервера');return j;});}
+function setBalance(v){profile.balance=Number(v||0);$('balance').textContent=profile.balance.toLocaleString('ru-RU')+' KR';}
+function renderShop(){
+ const root=$('shop');root.innerHTML='';
+ upgradeDefs.forEach(d=>{
+  const level=Number(profile.upgrades[d.id]||0),price=d.base*(level+1),max=level>=5;
+  const item=document.createElement('div');item.className='item';
+  item.innerHTML='<div class="ico">'+d.icon+'</div><div><b>'+d.name+' · '+level+'/5</b><small>'+d.desc+'</small></div><button '+(max||profile.balance<price?'disabled':'')+'>'+ (max?'MAX':price+' KR')+'</button>';
+  item.querySelector('button').addEventListener('click',()=>buy(d.id));root.appendChild(item);
+ });
+ $('upgradeCount').textContent=Object.values(profile.upgrades).reduce((a,b)=>a+Number(b||0),0)+' / 20';
+ $('dailyText').textContent=profile.dailyEarned+' / '+profile.dailyLimit+' KR';
+ $('dailyBar').style.width=Math.min(100,profile.dailyEarned/profile.dailyLimit*100)+'%';
+}
+async function load(){try{const d=await api('get');setBalance(d.balance);profile.upgrades=d.upgrades||profile.upgrades;profile.dailyEarned=d.dailyEarned||0;profile.dailyLimit=d.dailyLimit||100;renderShop();}catch(e){$('overlay').classList.remove('hidden');$('overlay').querySelector('p').textContent=e.message+' Войди в личный кабинет и обнови страницу.';$('start').disabled=true;}}
+async function buy(id){const b=$('shop').querySelectorAll('button');b.forEach(x=>x.disabled=true);try{const d=await api('buy',{upgradeId:id});setBalance(d.balance);profile.upgrades=d.upgrades;renderShop();}catch(e){alert(e.message);renderShop();}}
+function project(l,z){const horizon=H*.27,depth=Math.max(0,Math.min(1,z));const y=horizon+Math.pow(depth,1.65)*(H-horizon);const roadTop=W*.16,roadBottom=W*.47;const half=roadTop+(roadBottom-roadTop)*depth;const center=W/2;return {x:center+(l-1)*half*.66,y,scale:.25+depth*1.15,half};}
+function drawRoad(){
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#080e19');sky.addColorStop(.5,'#14202a');sky.addColorStop(1,'#101015');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<30;i++){const x=(i*137%W),y=(i*61%Math.max(1,H*.24));ctx.fillStyle=i%3?'#f7c85b55':'#d5f4ff66';ctx.fillRect(x,y,2,2);}
+ const horizon=H*.27,cx=W/2,top=W*.16,bottom=W*.47;
+ ctx.fillStyle='#11141a';ctx.beginPath();ctx.moveTo(cx-top,horizon);ctx.lineTo(cx+top,horizon);ctx.lineTo(cx+bottom,H);ctx.lineTo(cx-bottom,H);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#f5b027';ctx.lineWidth=2;ctx.shadowColor='#f5b027';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(cx-top,horizon);ctx.lineTo(cx-bottom,H);ctx.moveTo(cx+top,horizon);ctx.lineTo(cx+bottom,H);ctx.stroke();ctx.shadowBlur=0;
+ const phase=(distance%1);
+ for(let laneLine=1;laneLine<=2;laneLine++){for(let i=0;i<10;i++){let z=((i/10+phase)%1),p=project(laneLine,z);let w=1+z*3;ctx.fillStyle='#b9a16c';ctx.globalAlpha=.15+z*.6;ctx.fillRect(W/2+(laneLine-1.5)*p.half*.66-w/2,p.y,w,Math.max(2,z*12));}ctx.globalAlpha=1;}
+ for(let side=0;side<2;side++){for(let i=0;i<8;i++){const z=((i/8+phase)%1),p=project(1,z),x=W/2+(side?1:-1)*(p.half+18+z*24),y=p.y;ctx.fillStyle='#f5b027';ctx.globalAlpha=.18+z*.5;ctx.fillRect(x-2,y-12*z-2,4+z*3,5+z*4);}ctx.globalAlpha=1;}
+}
+function drawObject(o){const p=project(o.lane,o.z),s=p.scale;if(o.type==='coin'){ctx.save();ctx.translate(p.x,p.y-18*s);ctx.scale(s,s);ctx.shadowColor='#ffe066';ctx.shadowBlur=18;ctx.fillStyle='#f5b027';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff0a8';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#5b3907';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText('KR',0,4);ctx.restore();}else{ctx.save();ctx.translate(p.x,p.y-20*s);ctx.scale(s,s);ctx.shadowColor='#ff5b45';ctx.shadowBlur=12;ctx.fillStyle=o.type==='barrier'?'#d94b37':'#344b62';ctx.fillRect(-16,-27,32,30);ctx.shadowBlur=0;ctx.fillStyle='#f8c15b';ctx.fillRect(-16,-27,32,5);ctx.fillStyle='#17191e';ctx.fillRect(-10,-15,20,4);ctx.restore();}}
+function drawPlayer(){
+ const p=project(lane,1),x=p.x,y=H*.82,scale=Math.min(1.2,H/480);ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.shadowColor='#f5b027';ctx.shadowBlur=shieldUsed?0:16;
+ ctx.fillStyle='#171b25';ctx.beginPath();ctx.ellipse(0,5,18,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e5a33b';ctx.fillRect(-12,-32,9,24);ctx.fillRect(4,-32,9,24);
+ ctx.fillStyle='#f2c16b';ctx.fillRect(-15,-10,13,5);ctx.fillRect(3,-10,13,5);
+ ctx.fillStyle='#1d2735';ctx.beginPath();ctx.roundRect(-15,-62,30,35,9);ctx.fill();
+ ctx.fillStyle='#d99b47';ctx.beginPath();ctx.arc(0,-73,13,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#10141b';ctx.fillRect(-9,-77,18,5);ctx.fillStyle='#ffe066';ctx.fillRect(-5,-75,3,2);ctx.fillRect(3,-75,3,2);
+ if(profile.upgrades.shield>0&&!shieldUsed){ctx.strokeStyle='#64dfff';ctx.lineWidth=2;ctx.shadowColor='#64dfff';ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(0,-37,28,46,0,0,Math.PI*2);ctx.stroke();}
+ ctx.restore();
+}
+function draw(){if(!ctx)return;drawRoad();objects.slice().sort((a,b)=>a.z-b.z).forEach(drawObject);drawPlayer();if(state==='running'){ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.fillText('KR RUN',16,H-15);}}
+function update(dt){
+ elapsed+=dt;timeLeft=Math.max(0,60-elapsed);distance+=dt*(.35+profile.upgrades.boost*.045);
+ spawn+=dt;const interval=Math.max(.42,.95-profile.upgrades.multiplier*.07);
+ if(spawn>interval){spawn=0;const lanePick=Math.floor(Math.random()*3);const roll=Math.random();objects.push({lane:lanePick,z:0,type:roll<(.5+profile.upgrades.multiplier*.04)?'coin':(roll<.78?'barrier':'block'),hit:false});}
+ const speed=.46+profile.upgrades.boost*.055;
+ objects.forEach(o=>{o.z+=dt*speed; if(o.z>.87&&!o.hit&&o.lane===lane){o.hit=true;if(o.type==='coin'){coins++;score+=100*(1+profile.upgrades.boost*.1);}else if(profile.upgrades.shield>0&&!shieldUsed){shieldUsed=true;}else{score=Math.max(0,score-150);}}});
+ objects=objects.filter(o=>o.z<1.1);
+ score+=dt*(8+profile.upgrades.boost*2);
+ $('score').textContent=Math.floor(score).toLocaleString('ru-RU');$('coins').textContent=coins;$('runCoins').textContent=coins;$('time').textContent=Math.ceil(timeLeft);
+ if(timeLeft<=0)endRun();
+}
+function loop(ts){if(state!=='running')return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);draw();if(state==='running')raf=requestAnimationFrame(loop);}
+async function startRun(){
+ $('start').disabled=true;
+ try{const d=await api('start');runId=d.runId;coins=0;score=0;elapsed=0;timeLeft=60;lane=1;objects=[];spawn=0;distance=0;shieldUsed=false;finishBusy=false;state='running';$('score').textContent='0';$('coins').textContent='0';$('runCoins').textContent='0';$('overlay').classList.add('hidden');last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+ catch(e){alert(e.message);$('start').disabled=false;}
+}
+async function endRun(){
+ if(state!=='running'||finishBusy)return;finishBusy=true;state='finishing';cancelAnimationFrame(raf);draw();
+ try{const d=await api('finish',{runId,coins});setBalance(d.balance);profile.dailyEarned=d.dailyEarned;renderShop();$('overlay').innerHTML='<div class="modal"><div class="logo">🏆</div><span class="eyebrow">ЗАБЕГ ЗАВЕРШЁН</span><h2>+'+d.reward+' KR</h2><p>Собрано монет: '+d.coins+'. Награда зачислена на твой общий баланс KR.</p><button class="goldbtn" id="again">ЕЩЁ ЗАБЕГ</button></div>';$('again').addEventListener('click',()=>location.reload());}
+ catch(e){$('overlay').innerHTML='<div class="modal"><div class="logo">⚠️</div><h2>НЕ УДАЛОСЬ ЗАЧИСЛИТЬ KR</h2><p>'+e.message+'</p><button class="goldbtn" onclick="location.reload()">ОБНОВИТЬ</button></div>';}
+ $('overlay').classList.remove('hidden');$('start').disabled=false;$('time').textContent='0';load();
+}
+function move(dir){if(state!=='running')return;lane=Math.max(0,Math.min(2,lane+dir));draw();}
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){e.preventDefault();move(-1);}if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){e.preventDefault();move(1);}});
+$('left').addEventListener('click',()=>move(-1));$('right').addEventListener('click',()=>move(1));
+let touchX=null;canvas.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});canvas.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>24)move(dx>0?1:-1);touchX=null;},{passive:true});
+$('start').addEventListener('click',startRun);
+resize();load();
+})();
+</script>
+</body></html>
