@@ -160,6 +160,7 @@ try {
   window.__kvHomeIntroSeen = false;
 }
 if (!window.__kvHomeIntroSeen) document.documentElement.classList.add('kv-home-intro-first');
+else document.documentElement.classList.add('kv-home-intro-seen');
 </script>
 
 <style id="kv-home-cinematic-intro">
@@ -257,8 +258,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 .w-coins .yo{width:auto;height:auto;font-size:21px;font-weight:900;background:linear-gradient(180deg,#fff5b8,#f5b027 60%,#9e6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px #f5b02788)}
 .w-coins div:nth-child(1){left:6%}.w-coins div:nth-child(2){left:15%;animation-delay:1.4s}.w-coins div:nth-child(3){left:24%;animation-delay:2.8s}.w-coins div:nth-child(4){left:34%;animation-delay:4.1s}.w-coins div:nth-child(5){left:66%;animation-delay:.7s}.w-coins div:nth-child(6){left:76%;animation-delay:2.1s}.w-coins div:nth-child(7){left:85%;animation-delay:3.4s}.w-coins div:nth-child(8){left:93%;animation-delay:4.7s}
 @keyframes cU{0%{transform:translateY(0) rotate(-16deg) scale(.7);opacity:0}18%{opacity:.95}50%{transform:translateY(-240px) rotate(14deg) scale(1)}82%{opacity:.8}100%{transform:translateY(-490px) rotate(-12deg) scale(1.1);opacity:0}}
-.w-in{position:relative;z-index:3;max-width:900px;margin:0 auto}
-.w-bg{display:inline-block;color:var(--g1);font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:8px 20px;border:1.5px solid var(--g2);border-radius:30px;background:#14141c;box-shadow:0 0 24px #f5b02744;margin-bottom:20px;opacity:0;animation:bI .8s cubic-bezier(.34,1.56,.64,1) .1s forwards,bW 3.2s ease-in-out 1s infinite}
+.w-in{position:relative;z-index:3;max-width:900px;margin:0 auto}.w-bg{display:inline-block;color:var(--g1);font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:8px 20px;border:1.5px solid var(--g2);border-radius:30px;background:#14141c;box-shadow:0 0 24px #f5b02744;margin-bottom:20px;opacity:0;animation:bI .8s cubic-bezier(.34,1.56,.64,1) .1s forwards,bW 3.2s ease-in-out 1s infinite}
 @keyframes bW{25%{transform:rotate(-2deg) scale(1.04)}75%{transform:rotate(2deg) scale(1.04)}}
 .welcome h1{font-size:clamp(36px,5.6vw,72px);font-weight:900;line-height:1.06;margin-bottom:18px;opacity:0;animation:bI .85s cubic-bezier(.34,1.56,.64,1) .25s forwards}
 .g-sh{background:linear-gradient(110deg,#f5b027 20%,#fff8c9 45%,#ffe066 55%,#9e6600 85%);background-size:220% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:tS 3.2s linear infinite}
