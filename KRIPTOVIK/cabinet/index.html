@@ -544,6 +544,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 @media(max-width:600px){.kr-custom-banner{grid-template-columns:minmax(0,1fr) 94px;gap:8px 6px;padding:17px 14px}.kr-custom-coin{width:88px;height:88px}.kr-custom-copy .eyebrow{font-size:9px;letter-spacing:.08em}.kr-custom-copy h3{font-size:19px}.kr-custom-copy p{font-size:11px}.kr-custom-entry{padding:13px 12px}.kr-custom-controls{align-items:stretch}.kr-custom-input{flex-basis:100%;max-width:none}.kr-custom-controls .goldbtn{width:100%}}
 @media(prefers-reduced-motion:reduce){.kr-custom-coin-jump,.kr-custom-coin-spin,.kr-custom-coin:before{animation:none!important}}
 </style>
+<style id="kr-payment-modal-style">
+#krPaymentModal{position:fixed;inset:0;z-index:99999;background:#000e;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;visibility:hidden;transition:.22s}
+#krPaymentModal.open{opacity:1;visibility:visible}
+#krPaymentModal .krp-card{width:min(760px,100%);height:min(820px,92vh);background:linear-gradient(180deg,#17171f,#09090d);border:1.5px solid #f5b027;border-radius:20px;box-shadow:0 24px 70px #000,0 0 36px #f5b02733;display:flex;flex-direction:column;overflow:hidden}
+#krPaymentModal .krp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #f5b02744}
+#krPaymentModal .krp-title{font-size:17px;font-weight:900;color:#ffe066}
+#krPaymentModal .krp-close{width:36px;height:36px;border-radius:10px;border:1px solid #f5b02755;background:#17171f;color:#fff;font-size:20px;cursor:pointer}
+#krPaymentModal .krp-status{padding:10px 16px;color:#e5e7eb;font-size:13px;text-align:center;line-height:1.45}
+#krPaymentModal iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
+@media(max-width:600px){#krPaymentModal{padding:0}#krPaymentModal .krp-card{height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}#krPaymentModal .krp-title{font-size:15px}}
+</style>
 </head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="kr"><span class="ico">🎮</span><span>Заработать</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><div class="avatar-stack"><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><span class="avatar-kr-balance" id="avatarKrBalance">— KR</span></div><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
@@ -699,17 +710,61 @@ const KR_PACKAGES=[
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
  }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
 }
+let krPaymentPoll=null;
+function closeKRPaymentModal(){
+ const modal=document.getElementById('krPaymentModal');if(modal)modal.classList.remove('open');
+ const frame=document.getElementById('krPaymentFrame');if(frame)frame.src='about:blank';
+ if(krPaymentPoll){clearInterval(krPaymentPoll);krPaymentPoll=null;}
+ document.body.classList.remove('modal-open');
+}
+function openKRPaymentModal(title){
+ const modal=document.getElementById('krPaymentModal');if(!modal)return;
+ modal.classList.add('open');document.body.classList.add('modal-open');
+ document.getElementById('krPaymentTitle').textContent=title||'Пополнение баланса KR';
+ document.getElementById('krPaymentStatus').textContent='Создаём защищённый счёт на оплату…';
+ document.getElementById('krPaymentFrame').src='about:blank';
+}
+async function watchKRPayment(beforeBalance,expectedAmount){
+ if(krPaymentPoll)clearInterval(krPaymentPoll);
+ let checks=0,busy=false;
+ krPaymentPoll=setInterval(async()=>{
+  if(busy)return;busy=true;checks++;
+  try{
+   const r=await fetch('/api/kr/wallet',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
+   if(r.ok&&d.ok&&Number(d.balance||0)>=beforeBalance+expectedAmount){
+    clearInterval(krPaymentPoll);krPaymentPoll=null;
+    document.getElementById('krPaymentStatus').textContent='Оплата подтверждена! '+expectedAmount.toLocaleString('ru-RU')+' KR зачислены на баланс.';
+    document.getElementById('krPaymentFrame').src='about:blank';
+    await loadKRWallet();setTimeout(closeKRPaymentModal,1800);
+   }else if(checks>=240){
+    clearInterval(krPaymentPoll);krPaymentPoll=null;
+    document.getElementById('krPaymentStatus').textContent='Ожидание подтверждения остановлено. Если платёж уже прошёл, обнови баланс KR через кнопку «Обновить».';
+   }
+  }catch(e){}finally{busy=false;}
+ },3000);
+}
 async function createKRPayment(payload,button){
   if(!button||button.disabled)return;
-  const message=document.getElementById('krPayMessage'),old=button.textContent;
-  button.disabled=true;button.textContent='Создаём счёт…';if(message)message.textContent='Подготавливаем оплату в USDT…';
+  const old=button.textContent;let beforeBalance=0,expectedAmount=Number(payload.krAmount)||0;
+  if(!expectedAmount&&payload.productId){const pack=KR_PACKAGES.find(x=>x.id===payload.productId);expectedAmount=Number(pack?.kr)||0;}
+  button.disabled=true;button.textContent='Создаём счёт…';
   try{
+   const wallet=await fetch('/api/kr/wallet',{credentials:'same-origin',cache:'no-store'}),walletData=await wallet.json();
+   if(!wallet.ok||!walletData.ok)throw new Error(walletData.error||'Не удалось проверить баланс KR');
+   beforeBalance=Number(walletData.balance)||0;
+   openKRPaymentModal('Оплата пополнения KR');
    const r=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();
    if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось создать платёж');
    if(!d.payUrl||!/^https:\/\//i.test(d.payUrl))throw new Error('Платёжная система не вернула безопасную ссылку');
-   if(message)message.textContent='Счёт создан. Переходим к оплате…';
-   location.href=d.payUrl;
-  }catch(e){if(message)message.textContent=e.message||'Ошибка оплаты';button.disabled=false;button.textContent=old;}
+   document.getElementById('krPaymentStatus').textContent='Оплати счёт в окне ниже. После подтверждения KR автоматически поступят на баланс.';
+   document.getElementById('krPaymentFrame').src=d.payUrl;
+   watchKRPayment(beforeBalance,expectedAmount);
+  }catch(e){
+   const status=document.getElementById('krPaymentStatus');
+   if(status&&document.getElementById('krPaymentModal')?.classList.contains('open'))status.textContent=e.message||'Ошибка оплаты';
+   else alert(e.message||'Ошибка оплаты');
+   button.disabled=false;button.textContent=old;
+  }
  }
  async function buyKRPackage(productId,button){return createKRPayment({productId},button);}
 
@@ -1157,4 +1212,11 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
 .kr-sale-card:after{content:'−10%';position:absolute;right:-27px;top:14px;transform:rotate(35deg);padding:4px 32px;background:linear-gradient(90deg,#ffe066,#f5b027);color:#17120a;font-size:10px;font-weight:900}
 @media(max-width:520px){.avatar-kr-balance{font-size:10px}.avatar-stack{gap:3px}}
 </style>
+<div id="krPaymentModal" role="dialog" aria-modal="true" aria-label="Оплата пополнения KR">
+ <div class="krp-card">
+  <div class="krp-head"><div class="krp-title" id="krPaymentTitle">Оплата пополнения KR</div><button class="krp-close" type="button" aria-label="Закрыть" onclick="closeKRPaymentModal()">×</button></div>
+  <div class="krp-status" id="krPaymentStatus">Подготавливаем оплату…</div>
+  <iframe id="krPaymentFrame" title="Оплата через Telegram Crypto Pay" src="about:blank" allow="payment *; clipboard-read; clipboard-write"></iframe>
+ </div>
+</div>
 </body></html>
