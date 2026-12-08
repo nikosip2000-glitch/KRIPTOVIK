@@ -1,5 +1,10 @@
 import { json, currentUser } from '../auth/_utils.js';
 const PRODUCTS={
+'kr-topup-100':{type:'kr_topup',title:'100 KR',amount:'10.00'},
+'kr-topup-250':{type:'kr_topup',title:'250 KR',amount:'25.00'},
+'kr-topup-500':{type:'kr_topup',title:'500 KR',amount:'50.00'},
+'kr-topup-1000':{type:'kr_topup',title:'1 000 KR',amount:'100.00'},
+'kr-topup-2500':{type:'kr_topup',title:'2 500 KR',amount:'250.00'},
 'indicator-momentum-master':{type:'indicator',title:'MOMENTUM MASTER',amount:'65.00'},
 'indicator-kr-wavebeast':{type:'indicator',title:'WAVE BEAST',amount:'42.00'},
 'indicator-kr-pulseriot':{type:'indicator',title:'PULSE RIOT',amount:'74.00'},
@@ -35,8 +40,10 @@ export async function onRequestPost({request,env}){
   const body=await request.json().catch(()=>({})),productId=String(body.productId||body.courseId||''),product=PRODUCTS[productId];
   if(!product)return json({ok:false,error:'Неизвестный товар или курс.'},400);
   await ensureTables(env);
-  const owned=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active' LIMIT 1").bind(user.id,product.type,productId).first();
-  if(owned)return json({ok:false,alreadyOwned:true,error:'Доступ уже выдан.'},409);
+  if(product.type!=='kr_topup'){
+   const owned=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active' LIMIT 1").bind(user.id,product.type,productId).first();
+   if(owned)return json({ok:false,alreadyOwned:true,error:'Доступ уже выдан.'},409);
+  }
   const now=Math.floor(Date.now()/1000),orderId=crypto.randomUUID();
   await env.DB.prepare(`INSERT INTO kv_payment_orders(id,user_id,item_type,item_id,item_title,amount,fiat,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'creating',?,?)`).bind(orderId,user.id,product.type,productId,product.title,product.amount,'USD',now,now).run();
   const siteUrl=new URL(request.url).origin;
