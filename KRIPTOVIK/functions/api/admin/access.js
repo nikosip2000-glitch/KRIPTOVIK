@@ -9,11 +9,16 @@ const CATALOG = {
     ['robot-swing-trend-hunter','SWING TREND HUNTER'],['robot-smart-prop-helper','SMART PROP HELPER']
   ],
   indicator: [
-    ['indicator-momentum-master','MOMENTUM MASTER'],['indicator-smart-zones-pro','SMART ZONES PRO'],
-    ['indicator-volume-profile-ultra','VOLUME PROFILE ULTRA'],['indicator-divergence-hunter','DIVERGENCE HUNTER'],
-    ['indicator-risk-panel-mt5','RISK PANEL MT5'],['indicator-liquidity-sessions','LIQUIDITY SESSIONS'],
-    ['indicator-gold-scalp-radar','GOLD SCALP RADAR'],['indicator-dxy-correlation-meter','DXY CORRELATION METER'],
-    ['indicator-trend-structure-pro','TREND STRUCTURE PRO']
+    ['indicator-momentum-master','MOMENTUM MASTER'],
+    ['indicator-kr-wavebeast','WAVE BEAST'],
+    ['indicator-kr-pulseriot','PULSE RIOT'],
+    ['indicator-kr-trendreaper','TREND REAPER'],
+    ['indicator-kr-shadowflow','SHADOW FLOW'],
+    ['indicator-kr-liquidityghost','LIQUIDITY GHOST'],
+    ['indicator-kr-voltrage','VOLT RAGE'],
+    ['indicator-kr-reversalchaos','REVERSAL CHAOS'],
+    ['indicator-kr-breakoutbeast','BREAKOUT BEAST'],
+    ['indicator-kr-marketpredator','MARKET PREDATOR']
   ],
   tariff: [
     ['tariff-spk','СПК — СЧЕТ ПОД КОНТРОЛЕМ'],['tariff-nkp','НКП — НАБОР КРИПТОПОРТФЕЛЯ'],
