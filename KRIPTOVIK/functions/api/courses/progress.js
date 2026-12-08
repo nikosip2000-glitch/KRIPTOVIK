@@ -66,8 +66,17 @@ export async function onRequestPost({ request, env }) {
       VALUES (?, ?, ?, ?)
       ON CONFLICT(user_id, course_id) DO UPDATE SET progress_json = excluded.progress_json, updated_at = excluded.updated_at
     `).bind(user.id, courseId, JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
+    const stageCount = COURSE_STAGE_COUNTS[courseId];
+    const completed = Array.from({length:stageCount},(_,i)=>clean[i+'-0']===true).every(Boolean);
+    let rewardKR = 0;
+    if (completed) {
+      rewardKR = COURSE_REWARDS[courseId];
+      await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'reward',?,?,?)`)
+        .bind(crypto.randomUUID(),user.id,rewardKR,'Награда за завершение курса: '+courseId,'course-completion:'+courseId,Math.floor(Date.now()/1000)).run();
+    }
     if (courseId === 'intro-trading') await syncLearningRewards(env, user.id, clean);
-    return json({ ok: true, progress: clean });
+    const balance = await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(user.id).first();
+    return json({ ok: true, progress: clean, completed, rewardKR: completed ? rewardKR : 0, balance:Number(balance?.balance||0) });
   } catch (error) {
     const message = String(error?.message || 'Не удалось сохранить прогресс.');
     if (/no such column/i.test(message)) return json({ ok: false, error: 'Обновите структуру профиля: выполните миграцию 0007 в D1.' }, 503);
