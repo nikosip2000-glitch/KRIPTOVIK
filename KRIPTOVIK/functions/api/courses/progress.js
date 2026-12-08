@@ -27,8 +27,14 @@ async function syncLearningRewards(env, userId, progress) {
 }
 
 const COURSE_REWARDS = {"intro-trading":50,"crypto-basics":100,"crypto-everyday":80,"walt-wallet":150,"crypto-market":150,"crypto-wallets":100,"forex-basics":150,"forex-mt5":120,"gold-basics":200,"gold-tuda-suda":300,"algo-basics":100,"algo-mt5":120,"algo-strategies":150,"algo-testing":120,"algo-multibot":500};
-const COURSE_STAGE_COUNTS = {'intro-trading':7,'crypto-everyday':5,'walt-wallet':6,'crypto-basics':6,'crypto-market':6,'crypto-wallets':6,'forex-basics':6,'forex-mt5':6,'gold-basics':6,'gold-tuda-suda':6,'algo-basics':6,'algo-mt5':6,'algo-strategies':6,'algo-testing':6,'algo-multibot':6};
+const COURSE_STAGE_COUNTS = {'intro-trading':7,'crypto-everyday':6,'walt-wallet':6,'crypto-basics':6,'crypto-market':6,'crypto-wallets':6,'forex-basics':6,'forex-mt5':6,'gold-basics':6,'gold-tuda-suda':6,'algo-basics':6,'algo-mt5':6,'algo-strategies':6,'algo-testing':6,'algo-multibot':6};
 function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return Object.prototype.hasOwnProperty.call(COURSE_REWARDS,id) ? id : null; }
+const PAID_COURSES = new Set(["walt-wallet","crypto-market","crypto-wallets","forex-basics","forex-mt5","gold-basics","gold-tuda-suda","algo-mt5","algo-strategies","algo-testing","algo-multibot"]);
+async function hasCourseAccess(env,userId,courseId) {
+  if (!PAID_COURSES.has(courseId)) return true;
+  const grant = await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type='course' AND item_id=? AND status='active' LIMIT 1").bind(userId,courseId).first();
+  return !!grant;
+}
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -37,6 +43,7 @@ export async function onRequestGet({ request, env }) {
     if (!user) return json({ ok: false, error: 'Войдите в аккаунт.' }, 401);
     const courseId = requestedCourseId(request);
     if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
+    if (!(await hasCourseAccess(env,user.id,courseId))) return json({ ok:false,error:'Сначала приобрети курс или получи доступ от владельца.',paymentRequired:true },403);
     await ensureProgressTable(env);
     const row = await env.DB.prepare('SELECT progress_json FROM kv_course_progress WHERE user_id = ? AND course_id = ? LIMIT 1').bind(user.id, courseId).first();
     let progress = {};
@@ -55,6 +62,7 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request);
     const courseId = Object.prototype.hasOwnProperty.call(COURSE_REWARDS,String(body.courseId || 'intro-trading')) ? String(body.courseId || 'intro-trading') : null;
     if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
+    if (!(await hasCourseAccess(env,user.id,courseId))) return json({ ok:false,error:'Сначала приобрети курс или получи доступ от владельца.',paymentRequired:true },403);
     if (!body.progress || typeof body.progress !== 'object' || Array.isArray(body.progress)) return json({ ok: false, error: 'Некорректный прогресс.' }, 400);
     const clean = {};
     for (const [key, value] of Object.entries(body.progress).slice(0, 100)) {
