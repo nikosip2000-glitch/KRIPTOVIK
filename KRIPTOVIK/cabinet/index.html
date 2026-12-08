@@ -548,11 +548,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 <section id="page-onfin" class="hidden"><div class="panel empty"><div class="big">▰</div><h3>Подключение OnFin</h3><span class="pill">Ожидает подключения</span><p style="margin-top:16px">Когда будет настроена безопасная интеграция с OnFin, здесь появятся ваши реальные торговые счета, баланс, свободные средства и статус. Данные не подставляются вручную.</p><a href="https://secure.onfin.group/auth/signin" target="_blank" rel="noopener" class="goldbtn" style="display:inline-block;text-decoration:none">Открыть OnFin</a></div></section>
 <section id="page-kr" class="hidden">
 <div class="welcome" style="border-color:rgba(245,176,39,.45)">
- <span class="eyebrow">KRIPTOVIK COIN</span><h2>Твоя внутренняя валюта KR</h2>
+ <span class="eyebrow">KRIPTOVIK COIN</span><h2>KR — новая крипта</h2>
  <p>Зарабатывай KR в играх и обучении или пополняй баланс за USDT. Переводы между пользователями пока отключены.</p>
 </div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
- <div class="card"><div class="symbol">🪙</div><div class="k">Текущий баланс</div><strong id="krBalance">— KR</strong><p class="muted">Единый баланс KRIPTOVIK</p><button class="ghost" type="button" onclick="loadKRWallet()">↻ Обновить</button></div>
+ <div class="card"><div class="symbol"><img src="/cabinet/logo.png" alt="KR" style="width:48px;height:48px;object-fit:contain"></div><div class="k">Текущий баланс</div><strong id="krBalance">— KR</strong><p class="muted">Единый баланс KRIPTOVIK</p><button class="ghost" type="button" onclick="loadKRWallet()">↻ Обновить</button></div>
  <div class="card"><div class="symbol">💱</div><div class="k">Стартовый курс покупки</div><strong>1 USDT = 10 KR</strong><p class="muted">Курс внутреннего пополнения. Не является рыночной стоимостью будущего токена.</p></div>
 </div>
 <h2 class="sectiontitle">Пополнить баланс</h2>
@@ -603,15 +603,15 @@ const labels={profile:['Профиль','Добро пожаловать в KRIP
 function showPage(p){if(!labels[p]||(p==='admin'&&!isAdmin)||(p==='manager'&&!isManager))return;Object.keys(labels).forEach(k=>document.getElementById('page-'+k).classList.toggle('hidden',k!==p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('title').textContent=labels[p][0];document.getElementById('subtitle').textContent=labels[p][1];document.getElementById('dropdown').classList.remove('show');history.replaceState(null,'','#'+p);const reset=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;document.querySelector('.main').scrollTop=0};reset();requestAnimationFrame(reset);setTimeout(reset,80);if(p==='courses')loadMyCourses();if(p==='purchases')loadMyAccess();if(p==='kr')loadKRWallet();if(p==='admin')loadAdminUsers();if(p==='manager')loadManagerClients()}
 
 const KR_PACKAGES=[
- {id:'kr-topup-100',kr:100,usdt:9,old:10,label:'STARTER'},
- {id:'kr-topup-250',kr:250,usdt:22.5,old:25,label:'BRONZE'},
- {id:'kr-topup-500',kr:500,usdt:45,old:50,label:'SILVER'},
- {id:'kr-topup-1000',kr:1000,usdt:90,old:100,label:'GOLD'},
- {id:'kr-topup-2500',kr:2500,usdt:225,old:250,label:'DIAMOND'}
+ {id:'kr-topup-100',kr:100,usdt:10,label:'STARTER'},
+ {id:'kr-topup-250',kr:250,usdt:24,label:'BRONZE'},
+ {id:'kr-topup-500',kr:500,usdt:45,label:'SILVER'},
+ {id:'kr-topup-1000',kr:1000,usdt:85,label:'GOLD'},
+ {id:'kr-topup-2500',kr:2500,usdt:200,label:'DIAMOND'}
 ];
 function renderKRPackages(){
  const root=document.getElementById('krPackages');if(!root)return;
- root.innerHTML=KR_PACKAGES.map(p=>'<article class="card kr-sale-card"><div class="eyebrow">'+p.label+' • АКЦИЯ −10%</div><strong style="font-size:25px;color:var(--gold2);margin:9px 0">'+p.kr.toLocaleString('ru-RU')+' KR</strong><div class="kr-sale-prices"><s>'+p.old.toLocaleString('ru-RU')+' USDT</s><b>'+p.usdt.toLocaleString('ru-RU')+' USDT</b></div><p class="muted">Скидка 10% на покупку KR</p><button class="goldbtn" style="width:100%;margin-top:8px" type="button" onclick="buyKRPackage(\''+p.id+'\',this)">Купить за USDT</button></article>').join('');
+ root.innerHTML=KR_PACKAGES.map(p=>'<article class="card"><div class="eyebrow">'+p.label+'</div><strong style="font-size:25px;color:var(--gold2);margin:9px 0">'+p.kr.toLocaleString('ru-RU')+' KR</strong><div class="k">'+p.usdt.toLocaleString('ru-RU')+' USDT</div><p class="muted">Цена пакета</p><button class="goldbtn" style="width:100%;margin-top:8px" type="button" onclick="buyKRPackage(\''+p.id+'\',this)">Купить за USDT</button></article>').join('');
 }
 async function loadKRWallet(){
  renderKRPackages();
