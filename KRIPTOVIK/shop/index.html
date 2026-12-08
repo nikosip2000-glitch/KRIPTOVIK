@@ -112,6 +112,21 @@ footer{position:relative;z-index:2;margin-top:auto;padding:24px 0;color:#6b7280;
 
 /* Signed-in account stays visible in the shared site header */
 .site-account{display:none;align-items:center;flex-shrink:0}.site-account-link{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none!important}.site-account-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.site-account-meta b{font-size:13px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-account-meta small{font-size:11px;color:var(--g2);margin-top:3px}.site-account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe28a,#a86a08);color:#17120a;font-weight:800}.site-account-avatar img{width:100%;height:100%;object-fit:cover}@media(max-width:900px){.site-account-link{gap:7px}.site-account-avatar{width:38px;height:38px}}
+
+/* Indicator product cards and expanded product guide; keeps the existing modal shell */
+.indicator-box{grid-template-columns:minmax(0,1fr) 220px}
+.ind-card-layout{display:flex;align-items:center;gap:15px;margin-bottom:10px}
+.ind-emblem{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:16px;background:radial-gradient(circle at 35% 25%,#3b2b0d,#101016 72%);border:1px solid #f5b02788;box-shadow:inset 0 0 18px #f5b02722,0 0 18px #f5b02718;font-size:30px}
+.ind-card-title{min-width:0}.ind-card-title .b-top{margin-bottom:6px}.ind-card-title h2{margin:0}
+.m-card{overflow-y:auto;overscroll-behavior:contain}
+.m-summary{color:#d1d5db;font-size:15px;line-height:1.6;margin:8px 0 14px}
+.m-pills{margin-bottom:14px}
+.m-grid.indicator-details{grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.indicator-details .m-sec{min-width:0}
+.m-note{font-size:12px;line-height:1.5;color:#9ca3af;margin:10px 2px 0}
+@media(max-width:820px){.indicator-box{grid-template-columns:1fr}.m-grid.indicator-details{grid-template-columns:1fr}}
+@media(max-width:640px){.ind-emblem{width:52px;height:52px;flex-basis:52px;font-size:25px}.ind-card-layout{gap:11px}.ind-card-title .tag{font-size:9px;padding:4px 7px}.m-grid.indicator-details{gap:9px}.m-summary{font-size:14px}}
+
 </style>
 <style>
 /* Shared master header — identical across all pages */
@@ -476,18 +491,7 @@ const SHOP={
     {tag:'Трендовый • Свинги',p:'480 $',ps:'Вечная лицензия MT5',t:'SWING TREND HUNTER',s:'Среднесрочный трендовый робот для спокойной торговли без суеты. Находит зарождение глобальной волны на H1–H4 и удерживает позицию до смены структуры.',pills:['Доходность: <b>+10.5%/мес</b>','Винрейт: <b>71%</b>','Депозит: <b>от 250 $</b>'],l:['Определение глобального тренда по структуре свингов','Вход на откатах к зонам динамической поддержки/сопротивления','Пирамидинг (добавление к прибыльной позиции) по тренду','Минимальная нагрузка на депозит и низкая чувствительность к спреду'],inc:['Файл робота Swing_Trend.ex5 для MT5','Пресеты для валют, индексов и нефти','Инструкция по установке на MT5','Бесплатные обновления']},
     {tag:'Помощник • Полуавтомат',p:'320 $',ps:'Вечная лицензия MT5',t:'SMART PROP HELPER',s:'Идеальный робот-ассистент для прохождения челленджей в проп-компаниях: сам контролирует дневную просадку, тралит прибыль и закрывает сделки по правилам пропа.',pills:['Защита: <b>100% от слива</b>','Режим: <b>Проп-счета</b>','Депозит: <b>любой</b>'],l:['Жесткая блокировка торговли при достижении дневного лимита просадки','Автоматический расчет лота строго под заданный процент риска','Умный частичный закрыватель позиций на заданных целях','Защита от случайного открытия лишних ордеров на эмоциях'],inc:['Файл помощника Smart_Prop.ex5 для MT5','Пресеты под правила FTMO и других пропов','Видеогайд по настройке за 3 минуты','Пожизненная лицензия']}
   ],
-  ind:[
-    {tag:'Платный сигнальный индикатор MT5',best:false,p:'$65',ps:'Оплата криптовалютой • MetaTrader 5',t:'MOMENTUM MASTER',s:'Momentum Master — стрелочный индикатор для MetaTrader 5, который помогает замечать потенциальные точки входа прямо на графике. Зелёная стрелка BUY показывает сигнал на покупку, красная SELL — на продажу. При появлении нового сигнала индикатор может подать звуковое и всплывающее уведомление.',pills:['Сигналы: <b>BUY / SELL</b>','Подтверждение: <b>Закрытая свеча</b>','Оповещения: <b>Звук + окно</b>'],l:['EMA 9 и EMA 21: пересечение быстрой и медленной скользящих средних формирует направление сигнала','RSI 14: дополнительное подтверждение — выше 55 для BUY и ниже 45 для SELL','Стрелки отображаются прямо на ценовом графике: зелёная вверх для покупки, красная вниз для продажи','Сигнал рассчитывается по закрытой свече — формирующаяся свеча не используется','Расстояние стрелки от свечи автоматически подстраивается под волатильность через ATR','Настраиваемые периоды EMA, RSI и ATR, уровни RSI, расстояние стрелки и звуковой файл','Всплывающее сообщение и звуковой сигнал при появлении нового сигнала; старые сигналы при первом подключении не озвучиваются'],inc:['Файл исходного индикатора MomentumMaster.mq5 для MetaTrader 5','Возможность скомпилировать индикатор в MetaEditor и получить файл .ex5','Пошаговая инструкция по установке в папку MQL5 → Indicators','Настройки звукового и всплывающего оповещения внутри параметров индикатора','Доступ к Momentum Master после подтверждения оплаты']},
-    {"ready":false,"tag":"Трендовый • ADX + EMA","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"TREND PULSE","s":"Трендовый сигнальщик: пересечение EMA с фильтром силы движения ADX.","pills":["Сигналы: <b>BUY / SELL</b>","Фильтр: <b>ADX</b>","Таймфрейм: <b>Любой</b>"],"l":["EMA задаёт направление","ADX фильтрует слабые движения","сигналы по закрытым свечам","периоды и порог ADX настраиваются."],"inc":["Исходный файл TrendPulse.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Разворот • RSI","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"RSI REVERSAL","s":"Разворотный сигнальщик: выход RSI из зон перекупленности и перепроданности с подтверждением свечой.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>RSI</b>","Подтверждение: <b>Свеча</b>"],"l":["BUY при выходе RSI вверх из перепроданности","SELL при выходе вниз из перекупленности","свеча подтверждает направление","уровни RSI настраиваются."],"inc":["Исходный файл RSIReversal.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Импульс • MACD","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"MACD CONFIRM","s":"Сигнальщик импульса на пересечении линий MACD с фильтром нулевой линии.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>MACD</b>","Фильтр: <b>Нулевая линия</b>"],"l":["Пересечение линий MACD","BUY выше нулевой линии","SELL ниже нулевой линии","периоды индикатора настраиваются."],"inc":["Исходный файл MACDConfirm.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Пробой • Bollinger Bands","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"BOLLINGER BREAKOUT","s":"Пробойный сигнальщик: закрытие свечи за верхней или нижней полосой Боллинджера.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>Bollinger Bands</b>","Тип: <b>Пробой</b>"],"l":["BUY при закрытии выше верхней полосы","SELL ниже нижней","период и отклонение полос настраиваются","сигналы по закрытым свечам."],"inc":["Исходный файл BollingerBreakout.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Осциллятор • Stochastic","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"STOCHASTIC SWING","s":"Сигнальщик возможного разворота по пересечению линий Stochastic в крайних зонах.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>Stochastic</b>","Зоны: <b>20 / 80</b>"],"l":["BUY при пересечении вверх в перепроданности","SELL при пересечении вниз в перекупленности","параметры %K, %D и уровни настраиваются."],"inc":["Исходный файл StochasticSwing.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Пробой диапазона • ATR","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"ATR RANGE BREAK","s":"Сигнальщик пробоя максимума или минимума диапазона с фильтром волатильности ATR.","pills":["Сигналы: <b>BUY / SELL</b>","Фильтр: <b>ATR</b>","Диапазон: <b>N свечей</b>"],"l":["Определяет максимум и минимум диапазона","BUY при закрытии выше","SELL ниже","ATR фильтрует низкую волатильность."],"inc":["Исходный файл ATRRangeBreak.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"ATR • Следование за движением","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"SUPERTREND SIGNAL","s":"Сигнальщик направления на основе ATR-границ, отмечает подтверждённую смену движения.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>ATR</b>","Множитель: <b>Настраиваемый</b>"],"l":["Рассчитывает ATR-границы","BUY при выходе выше верхней","SELL ниже нижней","период и множитель настраиваются."],"inc":["Исходный файл SupertrendSignal.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Объём • VWAP + EMA","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"VWAP TREND","s":"Внутридневной сигнальщик: сопоставляет цену с VWAP и подтверждает направление фильтром EMA.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>VWAP</b>","Фильтр: <b>EMA</b>"],"l":["Расчёт VWAP по типичной цене и тиковому объёму","сигналы возврата через VWAP","EMA подтверждает направление","есть дневной сброс."],"inc":["Исходный файл VWAPTrend.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]},
-    {"ready":false,"tag":"Импульс • CCI","p":"БЕСПЛАТНО","ps":"MetaTrader 5","t":"CCI MOMENTUM","s":"Сигнальщик импульса: пробой уровней CCI с подтверждением направления по EMA.","pills":["Сигналы: <b>BUY / SELL</b>","Основа: <b>CCI</b>","Фильтр: <b>EMA</b>"],"l":["BUY при пробое положительного порога CCI","SELL при пробое отрицательного","EMA фильтрует направление","периоды настраиваются."],"inc":["Исходный файл CCIMomentum.mq5 для MetaTrader 5","Индивидуальные настройки и сигнальные уведомления","Инструкция по установке после загрузки проверенной версии"]}
-  ]
+  ind:[{"id":"indicator-momentum-master","slug":"momentum-master","tag":"Сигнальный индикатор • MT5","kind":"BUY / SELL","icon":"🎯","p":"$65","ps":"Единоразовая покупка • MT5","t":"MOMENTUM MASTER","s":"Сигнальный инструмент для поиска потенциальных точек входа. Показывает BUY и SELL только при совпадении пересечения EMA с подтверждением RSI на закрытой свече. Расстояние стрелок адаптируется к волатильности через ATR.","pills":["Сигналы: <b>BUY / SELL</b>","Фильтр: <b>EMA + RSI</b>","Подтверждение: <b>Закрытая свеча</b>","Оповещения: <b>Звук + окно</b>"],"l":["EMA 9 и EMA 21 определяют пересечение и направление потенциального входа.","RSI 14 подтверждает импульс: отдельные пороги для BUY и SELL.","ATR регулирует отступ стрелок от свечей, чтобы метки не перекрывали цену.","Исторические сигналы отображаются при подключении; старые сигналы не озвучиваются повторно."],"use":["Добавь индикатор на график выбранного инструмента и таймфрейма.","BUY/SELL рассматривай как условие для анализа, а не автоматическую команду открыть сделку.","Настрой периоды EMA, RSI, уровни подтверждения и ATR под свою стратегию.","Проверь сигнал после закрытия свечи; используй собственный стоп-лосс и риск-менеджмент."],"install":["Скачай MomentumMaster.mq5 из раздела «Мои покупки → Индикаторы».","В MT5 выбери Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй туда файл .mq5.","Открой файл в MetaEditor и нажми F7 (Compile). После успешной компиляции появится .ex5.","Вернись в MT5, обнови раздел «Индикаторы» в Навигаторе и перетащи Momentum Master на график."],"inc":["Исходный файл MomentumMaster.mq5 для MetaTrader 5.","Настраиваемые параметры EMA, RSI и ATR.","Всплывающие и звуковые уведомления.","Доступ к загрузке после подтверждения оплаты."]},{"id":"indicator-wave-beast","slug":"wave-beast","tag":"Волновая разметка • MT5","kind":"АНАЛИЗ","icon":"〰️","p":"$49","ps":"Единоразовая покупка • MT5","t":"WAVE BEAST","s":"Визуальный помощник для чтения рыночных волн. Отмечает подтверждённые локальные максимумы и минимумы, соединяя их в наглядную карту колебаний цены. Не выдаёт BUY/SELL.","pills":["Режим: <b>Волны</b>","Отображение: <b>На графике</b>","Сигналы: <b>Нет</b>","Период: <b>Настраиваемый</b>"],"l":["Находит локальные swing-high и swing-low по заданному числу соседних свечей.","Соединяет подтверждённые экстремумы зигзагообразной линией.","Помогает видеть последовательность импульсов и коррекций.","Экстремум подтверждается с задержкой на число свечей lookback — это нормальная особенность разметки."],"use":["Открой график и таймфрейм, на котором анализируешь структуру волн.","Начни с небольшого Lookback для более детальной разметки; увеличивай его для крупных движений.","Сравнивай последовательность максимумов и минимумов, чтобы оценить импульс и коррекцию.","Используй разметку вместе с уровнями и старшим таймфреймом; стрелок входа индикатор не даёт."],"install":["Скачай WAVE BEAST из раздела «Мои покупки → Индикаторы».","В MT5 выбери Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй файл KR_WaveBeast.ex5.","Вернись в MT5, в Навигаторе нажми правой кнопкой на «Индикаторы» → Обновить.","Перетащи WAVE BEAST на график и настрой Lookback."],"inc":["Скомпилированный файл KR_WaveBeast.ex5.","Волновая карта локальных экстремумов.","Настраиваемый период подтверждения swing-точек.","Инструкция по установке и применению."]},{"id":"indicator-pulse-riot","slug":"pulse-riot","tag":"Импульс цены • MT5","kind":"АНАЛИЗ","icon":"⚡","p":"$39","ps":"Единоразовая покупка • MT5","t":"PULSE RIOT","s":"Осциллятор силы свечного импульса. Сопоставляет тело свечи и положение закрытия внутри диапазона с текущей волатильностью, показывая ускорение и ослабление движения.","pills":["Режим: <b>Импульс</b>","Окно: <b>Отдельное</b>","Сигналы: <b>Нет</b>","Линия сглаживания: <b>Есть</b>"],"l":["Гистограмма оценивает направленный толчок свечи относительно ATR.","Учитывает не только размер тела, но и положение цены закрытия внутри свечного диапазона.","Сглаженная линия помогает оценить устойчивость импульса.","Положительные и отрицательные значения показывают направление давления, но не являются торговыми сигналами."],"use":["Добавь PULSE RIOT в отдельное окно под графиком.","Сравнивай высоту столбцов: рост модуля указывает на усиление импульса, снижение — на его затухание.","Следи за пересечением гистограммы и линии сглаживания как за аналитическим изменением динамики.","Не используй одно значение осциллятора как самостоятельную причину входа."],"install":["Скачай PULSE RIOT из «Мои покупки → Индикаторы».","Открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_PulseRiot.ex5.","В Навигаторе MT5 обнови список индикаторов.","Добавь PULSE RIOT на график — он откроется в отдельном окне."],"inc":["Скомпилированный файл KR_PulseRiot.ex5.","Гистограмма импульса и линия сглаживания.","Параметры Lookback и Smooth.","Инструкция по установке и применению."]},{"id":"indicator-trend-reaper","slug":"trend-reaper","tag":"Трендовая структура • MT5","kind":"АНАЛИЗ","icon":"📈","p":"$49","ps":"Единоразовая покупка • MT5","t":"TREND REAPER","s":"Инструмент визуального анализа направления тренда. Строит быструю адаптирующуюся линию и медленную базовую линию; цвет быстрой линии помогает замечать смену направления.","pills":["Режим: <b>Тренд</b>","Отображение: <b>На графике</b>","Сигналы: <b>Нет</b>","Цвет линии: <b>Зелёный / красный</b>"],"l":["Быстрая линия рассчитывается по короткому EMA-периоду.","Медленная серая линия служит базовой линией сравнения.","Зелёный цвет быстрой линии соответствует положительному наклону относительно базы; красный — отрицательному.","Наклон и расстояние линий помогают оценить направленность и силу движения."],"use":["Используй на графике цены, начиная с H1 или другого удобного для твоей системы таймфрейма.","Смотри на положение быстрой линии относительно серой базовой линии.","При сближении линий учитывай вероятность ослабления тренда, но не считай это гарантией разворота.","Настрой Lookback: большее значение делает структуру плавнее, меньшее — чувствительнее."],"install":["Скачай TREND REAPER в «Мои покупки → Индикаторы».","В MT5 открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_TrendReaper.ex5.","Обнови список индикаторов в Навигаторе.","Перетащи TREND REAPER на график цены и настрой Lookback."],"inc":["Скомпилированный файл KR_TrendReaper.ex5.","Цветная трендовая линия и базовая линия.","Настраиваемый период расчёта.","Инструкция по установке и применению."]},{"id":"indicator-shadow-flow","slug":"shadow-flow","tag":"Давление цены и tick volume • MT5","kind":"АНАЛИЗ","icon":"🌊","p":"$59","ps":"Единоразовая покупка • MT5","t":"SHADOW FLOW","s":"Осциллятор давления цены с учётом тикового объёма. Оценивает направление свечного движения и положение закрытия, взвешивая вклад баров по tick volume. Это не биржевой стакан и не реальный поток заявок.","pills":["Режим: <b>Давление</b>","Данные: <b>Tick Volume</b>","Окно: <b>Отдельное</b>","Сигналы: <b>Нет</b>"],"l":["Оценивает силу тела свечи и положение закрытия относительно её диапазона.","Взвешивает расчёт по тиковому объёму каждого бара.","Показывает линию Flow Pressure и сглаженную линию Flow Balance.","Помогает сравнивать давление покупателей и продавцов по истории; не отображает реальные лимитные заявки."],"use":["Добавь индикатор в отдельное окно.","Сравнивай Flow Pressure с Flow Balance: устойчивое расхождение может указывать на изменение давления.","Проверяй показания на нескольких участках графика и таймфреймах.","Помни, что используется tick volume брокера, а не централизованный объём всех сделок рынка."],"install":["Скачай SHADOW FLOW из «Мои покупки → Индикаторы».","Открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай KRIPTOVIK и скопируй KR_ShadowFlow.ex5.","Обнови список в Навигаторе MT5.","Перетащи SHADOW FLOW на график — индикатор откроется в отдельном окне."],"inc":["Скомпилированный файл KR_ShadowFlow.ex5.","Линии Flow Pressure и Flow Balance.","Параметры Lookback и Smooth.","Инструкция по установке и применению."]},{"id":"indicator-liquidity-ghost","slug":"liquidity-ghost","tag":"Уровни ликвидности • MT5","kind":"АНАЛИЗ","icon":"👻","p":"$59","ps":"Единоразовая покупка • MT5","t":"LIQUIDITY GHOST","s":"Помогает отслеживать ближайшие подтверждённые swing-максимумы и минимумы, за которыми могут находиться скопления стоп-приказов. Отображает верхний и нижний уровни до их пробоя закрытием цены.","pills":["Режим: <b>Уровни</b>","Отображение: <b>На графике</b>","Сигналы: <b>Нет</b>","Уровни: <b>Динамические</b>"],"l":["Находит локальные swing-high и swing-low по параметру Lookback.","Верхняя линия показывает последний непоглощённый максимум, нижняя — минимум.","После закрытия цены за уровнем соответствующая линия сбрасывается.","Уровни — технические ориентиры, а не подтверждение фактических заявок или гарантированного снятия ликвидности."],"use":["Смотри, где цена подходит к верхней или нижней линии.","Отмечай реакцию цены возле уровня: быстрый возврат, консолидацию или уверенный пробой.","Сопоставляй уровни с дневными/недельными экстремумами и структурой старшего таймфрейма.","Увеличение Lookback оставляет более крупные swing-уровни; уменьшение повышает чувствительность."],"install":["Скачай LIQUIDITY GHOST в «Мои покупки → Индикаторы».","Открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_LiquidityGhost.ex5.","В MT5 обнови список индикаторов в Навигаторе.","Добавь LIQUIDITY GHOST на график цены и настрой Lookback."],"inc":["Скомпилированный файл KR_LiquidityGhost.ex5.","Линии верхнего и нижнего уровней.","Настраиваемый Lookback для swing-экстремумов.","Инструкция по установке и применению."]},{"id":"indicator-volt-rage","slug":"volt-rage","tag":"Волатильность • MT5","kind":"АНАЛИЗ","icon":"🔥","p":"$39","ps":"Единоразовая покупка • MT5","t":"VOLT RAGE","s":"Осциллятор изменения волатильности. Сравнивает короткий и длинный ATR, показывая, когда рынок ускоряется или переходит в более спокойное состояние. Направление BUY/SELL не определяет.","pills":["Режим: <b>Волатильность</b>","Окно: <b>Отдельное</b>","Сигналы: <b>Нет</b>","Сравнение: <b>ATR / ATR</b>"],"l":["Сравнивает краткосрочную волатильность с более длинной базой.","Положительные значения показывают расширение текущего диапазона относительно базы.","Отрицательные значения указывают на сжатие волатильности.","Линия Energy Baseline помогает видеть средний фон изменения волатильности."],"use":["Добавь VOLT RAGE в отдельное окно под графиком.","Следи за переходом значений из отрицательной области в положительную — это может указывать на расширение диапазона.","Используй периоды Lookback и Smooth для сравнения краткосрочного и долгосрочного фона.","Сочетай с анализом направления: высокая волатильность сама по себе не говорит, куда пойдёт цена."],"install":["Скачай VOLT RAGE из «Мои покупки → Индикаторы».","В MT5 выбери Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_VoltRage.ex5.","Обнови раздел «Индикаторы» в Навигаторе.","Перетащи VOLT RAGE на график — он откроется в отдельном окне."],"inc":["Скомпилированный файл KR_VoltRage.ex5.","Гистограмма Volatility Energy и базовая линия.","Настраиваемые периоды Lookback и Smooth.","Инструкция по установке и применению."]},{"id":"indicator-reversal-chaos","slug":"reversal-chaos","tag":"Свечные развороты • MT5","kind":"ПОТЕНЦИАЛЬНЫЕ РАЗВОРОТЫ","icon":"↩️","p":"$49","ps":"Единоразовая покупка • MT5","t":"REVERSAL CHAOS","s":"Отмечает свечи с выраженным отбоем от экстремума: длинной нижней или верхней тенью и диапазоном, превышающим заданную долю ATR. Метки показывают потенциальное отвержение цены, а не гарантированный разворот.","pills":["Режим: <b>Отбой</b>","Метки: <b>Стрелки</b>","BUY / SELL: <b>Нет торговых команд</b>","Фильтр: <b>ATR</b>"],"l":["Оценивает длину верхней и нижней теней относительно тела свечи.","Проверяет, достаточно ли широк диапазон свечи относительно ATR.","Зелёная метка указывает на сильную нижнюю тень и закрытие ближе к верхней части диапазона.","Красная метка указывает на сильную верхнюю тень и закрытие ближе к нижней части диапазона."],"use":["Ищи метки возле заранее отмеченных уровней поддержки, сопротивления и экстремумов.","Проверяй следующую свечу: индикатор не подтверждает продолжение движения.","Настрой Lookback, чтобы изменить период оценки ATR.","Не путай метку отвержения цены с готовым приказом BUY или SELL."],"install":["Скачай REVERSAL CHAOS из «Мои покупки → Индикаторы».","Открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_ReversalChaos.ex5.","Обнови список индикаторов в Навигаторе MT5.","Перетащи REVERSAL CHAOS на график цены."],"inc":["Скомпилированный файл KR_ReversalChaos.ex5.","Метки свечного отвержения цены.","Фильтр диапазона через ATR и настройка Lookback.","Инструкция по установке и применению."]},{"id":"indicator-breakout-beast","slug":"breakout-beast","tag":"Сжатие и пробой диапазона • MT5","kind":"ПРОБОЙНЫЕ МЕТКИ","icon":"💥","p":"$59","ps":"Единоразовая покупка • MT5","t":"BREAKOUT BEAST","s":"Ищет периоды сжатия диапазона и отмечает закрытие цены за границами такого диапазона. Стрелка появляется только при выполнении условия сжатия и пробоя — это не универсальный BUY/SELL-сигнальщик.","pills":["Режим: <b>Пробой</b>","Метки: <b>Стрелки</b>","Фильтр: <b>ATR</b>","Границы: <b>Верх / низ</b>"],"l":["Строит потолок и пол диапазона по предыдущим свечам.","Оценивает ширину диапазона относительно ATR.","При выполнении фильтра сжатия отмечает закрытие за верхней или нижней границей.","Параметры Lookback и Smooth управляют размером диапазона и периодом ATR-фильтра."],"use":["Дождись появления границ диапазона и наблюдай, как цена ведёт себя внутри него.","Стрелка указывает на пробой после условия сжатия; оценивай закрытие свечи за границей.","Проверяй пробой на старшем таймфрейме и учитывай возможные ложные выходы.","Подбирай Lookback под инструмент: слишком короткий период создаёт много локальных диапазонов."],"install":["Скачай BREAKOUT BEAST из «Мои покупки → Индикаторы».","Открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_BreakoutBeast.ex5.","Обнови список индикаторов в Навигаторе.","Добавь BREAKOUT BEAST на график и настрой Lookback / Smooth."],"inc":["Скомпилированный файл KR_BreakoutBeast.ex5.","Границы диапазона и метки пробоя.","ATR-фильтр сжатия волатильности.","Инструкция по установке и применению."]},{"id":"indicator-market-predator","slug":"market-predator","tag":"Структура рынка • MT5","kind":"АНАЛИЗ","icon":"🐺","p":"$59","ps":"Единоразовая покупка • MT5","t":"MARKET PREDATOR","s":"Инструмент визуального разбора структуры рынка. Отмечает локальные swing-максимумы и минимумы и выводит срединный ориентир между последними найденными экстремумами. Не выдаёт торговых сигналов.","pills":["Режим: <b>Структура</b>","Отображение: <b>На графике</b>","Сигналы: <b>Нет</b>","Метки: <b>High / Low</b>"],"l":["Отмечает подтверждённые swing-high и swing-low.","Золотые и голубые метки помогают различать локальные максимумы и минимумы.","Пунктирная линия показывает срединный ориентир между найденными экстремумами.","Параметр Lookback задаёт чувствительность поиска локальной структуры."],"use":["Используй метки для визуального чтения последовательности локальных максимумов и минимумов.","Сопоставляй структуру с направлением старшего таймфрейма.","Срединную линию рассматривай как ориентир диапазона, а не как автоматический уровень входа.","Увеличивай Lookback для более крупных swing-точек и уменьшай для более частых локальных меток."],"install":["Скачай MARKET PREDATOR в «Мои покупки → Индикаторы».","Открой Файл → Открыть каталог данных → MQL5 → Indicators.","Создай папку KRIPTOVIK и скопируй KR_MarketPredator.ex5.","В Навигаторе MT5 нажми правой кнопкой на «Индикаторы» → Обновить.","Перетащи MARKET PREDATOR на график и настрой Lookback."],"inc":["Скомпилированный файл KR_MarketPredator.ex5.","Метки swing-high и swing-low.","Срединный ориентир структуры.","Инструкция по установке и применению."]}]
 };
 const BG={
   bots:[`<span style="font-size:28px">🤖</span>`,`<span style="font-size:15px;font-family:monospace;font-weight:900;color:#ffe066;background:#14141c;border:1px solid #f5b02766;padding:5px 9px;border-radius:8px">{MT5}</span>`,`<span style="font-size:26px">⚙️</span>`,`<span style="font-size:15px;font-weight:900;background:linear-gradient(180deg,#ffe066,#f5b027);color:#1a1100;padding:5px 10px;border-radius:8px">XAU</span>`],
@@ -498,10 +502,9 @@ function setTab(cat){
   document.querySelectorAll('.s-tab').forEach(b=>b.classList.remove('act'));
   document.getElementById('tab-'+cat).classList.add('act');
   document.getElementById('shelf').innerHTML=SHOP[cat].map((x,i)=>`
-    <div class="box ${x.best?'hit':''}" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-r.left)+'px');this.style.setProperty('--my',(event.clientY-r.top)+'px')">
-      <div>
-        <div class="b-top"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div>
-        <h2>${x.t}</h2>
+    <div class="box ${x.best?'hit':''} ${cat==='ind'?'indicator-box':''}" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-r.left)+'px');this.style.setProperty('--my',(event.clientY-r.top)+'px')">
+      <div class="product-copy">
+        ${cat==='ind'?'<div class="ind-card-layout"><div class="ind-emblem">'+ '${x.icon}' +'</div><div class="ind-card-title"><div class="b-top"><span class="tag">${x.tag}</span><span class="tag grn">${x.kind}</span></div><h2>${x.t}</h2></div></div>':`<div class="b-top"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2>${x.t}</h2>`}
         <p>${x.s}</p>
         <div class="pills">${x.pills.map(pl=>`<span class="pill">${pl}</span>`).join('')}</div>
       </div>
@@ -509,10 +512,11 @@ function setTab(cat){
         <div class="price">${x.p}<span>${x.ps}</span></div>
         <div class="b-btns">
           <button class="btn-o" onclick="openP('${cat}',${i})">Подробнее</button>
-          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">${cat==='ind'?(x.t==='MOMENTUM MASTER'?'Оплатить $65':(x.ready===false?'Скоро':'Скачать')):'Скачать'}</button>
+          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">${cat==='ind'?'Купить '+x.p:'Скачать'}</button>
         </div>
       </div>
     </div>`).join('');
+  if(cat==='ind')syncShopIndicatorButtons();
   const items=BG[cat];
   document.getElementById('floatBg').innerHTML=Array.from({length:12},(_,k)=>{
     const left=4+k*8,delay=(k*0.75)%7,dur=8+(k%4);
@@ -523,17 +527,31 @@ function setTab(cat){
 function openP(cat,i){
   const x=SHOP[cat][i];
   document.body.classList.add('modal-open');
+  const isIndicator=cat==='ind';
+  const content=isIndicator?`
+    <p class="m-summary">${x.s}</p>
+    <div class="pills m-pills">${x.pills.map(pl=>'<span class="pill">'+pl+'</span>').join('')}</div>
+    <div class="m-grid indicator-details">
+      <div class="m-sec"><h4>Что делает индикатор</h4><ol class="m-ol">${x.l.map(li=>'<li>'+li+'</li>').join('')}</ol></div>
+      <div class="m-sec"><h4>Как пользоваться</h4><ol class="m-ol">${x.use.map(li=>'<li>'+li+'</li>').join('')}</ol></div>
+      <div class="m-sec"><h4>Установка в MetaTrader 5</h4><ol class="m-ol">${x.install.map(li=>'<li>'+li+'</li>').join('')}</ol></div>
+      <div class="m-sec"><h4>Что входит в покупку</h4><ol class="m-ol">${x.inc.map(li=>'<li>'+li+'</li>').join('')}</ol></div>
+    </div>
+    <p class="m-note">Индикатор — инструмент технического анализа. Он не гарантирует прибыль и не заменяет управление риском.</p>`
+    :`<p style="color:#d1d5db;font-size:15px;line-height:1.58;margin:18px 0">${x.s}</p><div class="pills" style="margin-bottom:22px">${x.pills.map(pl=>'<span class="pill">'+pl+'</span>').join('')}</div><div class="m-grid"><div class="m-sec"><h4>Ключевые возможности и логика</h4><ol class="m-ol">${x.l.map(li=>'<li>'+li+'</li>').join('')}</ol></div><div class="m-sec"><h4>Что входит в комплект</h4><ol class="m-ol">${x.inc.map(li=>'<li>'+li+'</li>').join('')}</ol></div></div>`;
   document.getElementById('mBody').innerHTML=`
-    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">✕</button></div>
-    ${cat==='ind' && x.t==='MOMENTUM MASTER'
-      ? '<p style="color:#d1d5db;font-size:14px;line-height:1.45;margin:10px 0 14px">Стрелочный индикатор MT5: показывает потенциальные точки BUY и SELL по закрытой свече.</p><div class="pills" style="margin-bottom:14px"><span class="pill"><b>BUY</b> — покупка</span><span class="pill"><b>SELL</b> — продажа</span><span class="pill">Звук + уведомление</span></div><div class="m-sec" style="padding:14px"><h4 style="margin-bottom:8px">Главное</h4><ol class="m-ol" style="gap:6px"><li>EMA 9/21 определяют направление сигнала</li><li>RSI 14 подтверждает импульс</li><li>ATR регулирует расстояние стрелок от свечи</li></ol></div>'
-      : '<p style="color:#d1d5db;font-size:15px;line-height:1.58;margin:18px 0">'+x.s+'</p><div class="pills" style="margin-bottom:22px">'+x.pills.map(pl=>'<span class="pill">'+pl+'</span>').join('')+'</div><div class="m-grid"><div class="m-sec"><h4>Ключевые возможности и логика</h4><ol class="m-ol">'+x.l.map(li=>'<li>'+li+'</li>').join('')+'</ol></div><div class="m-sec"><h4>Что входит в комплект</h4><ol class="m-ol">'+x.inc.map(li=>'<li>'+li+'</li>').join('')+'</ol></div></div>'}
+    <div class="m-h"><div><div class="b-top" style="margin-bottom:6px"><span class="tag">${x.tag}</span>${isIndicator?'<span class="tag grn">'+x.kind+'</span>':(x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':'')}</div><h2><span class="gold">${x.t}</span></h2></div><button class="m-x" onclick="closeProductModal()">✕</button></div>
+    ${content}
     <div class="m-foot">
       <div class="price">${x.p}<span>${x.ps}</span></div>
-      <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open');document.body.classList.remove('modal-open')">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">${cat==='ind'?(x.t==='MOMENTUM MASTER'?'Оплатить $65 →':(x.ready===false?'Скоро':'Скачать →')):`Скачать за ${x.p} →`}</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-o" onclick="closeProductModal()">Закрыть</button><button type="button" class="btn-g" style="padding:12px 26px" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">${isIndicator?'Купить за '+x.p:'Скачать за '+x.p} →</button></div>
     </div>`;
   document.getElementById('mod').classList.add('open');
   wink();
+}
+function closeProductModal(){
+  document.getElementById('mod').classList.remove('open');
+  document.body.classList.remove('modal-open');
 }
 
 const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
@@ -570,54 +588,78 @@ function closeCryptoPayModal(){
  if(cryptoPayPoll){clearInterval(cryptoPayPoll);cryptoPayPoll=null;}
  document.body.classList.remove('modal-open');
 }
-function openCryptoPayModal(){
- const modal=document.getElementById('cryptoPayModal');
- modal.classList.add('open');
- document.body.classList.add('modal-open');
- document.getElementById('cryptoPayFrame').src='about:blank';
- document.getElementById('cryptoPayStatus').textContent='Создаём защищённый счёт на оплату…';
+function openCryptoPayModal(title){
+  const modal=document.getElementById('cryptoPayModal');
+  modal.classList.add('open');
+  document.body.classList.add('modal-open');
+  document.getElementById('cryptoPayFrame').src='about:blank';
+  document.getElementById('cryptoPayTitle').textContent='Оплата '+title;
+  document.getElementById('cryptoPayStatus').textContent='Создаём защищённый счёт на оплату…';
 }
-async function watchMomentumMasterPayment(){
- if(cryptoPayPoll)clearInterval(cryptoPayPoll);
- let checks=0,busy=false;
- cryptoPayPoll=setInterval(async()=>{
-  if(busy)return;
-  busy=true;checks++;
+async function watchIndicatorPayment(itemId,title){
+  if(cryptoPayPoll)clearInterval(cryptoPayPoll);
+  let checks=0,busy=false;
+  cryptoPayPoll=setInterval(async()=>{
+   if(busy)return;
+   busy=true;checks++;
+   try{
+    const response=await fetch('/api/my-access',{credentials:'same-origin',cache:'no-store'});
+    const data=await response.json().catch(()=>({}));
+    const paid=response.ok&&data.ok&&(data.access||[]).some(x=>x.itemId===itemId);
+    if(paid){
+     clearInterval(cryptoPayPoll);cryptoPayPoll=null;
+     document.getElementById('cryptoPayStatus').textContent='Оплата подтверждена! '+title+' уже доступен в личном кабинете → Мои покупки → Индикаторы.';
+     document.getElementById('cryptoPayFrame').src='about:blank';
+     setTimeout(closeCryptoPayModal,2600);
+    }else if(checks>=180){
+     clearInterval(cryptoPayPoll);cryptoPayPoll=null;
+     document.getElementById('cryptoPayStatus').textContent='Проверка приостановлена. Если оплата прошла, доступ появится в «Мои покупки» после подтверждения.';
+    }
+   }catch(e){}finally{busy=false;}
+  },3000);
+}
+async function syncShopIndicatorButtons(){
   try{
-   const response=await fetch('/api/my-access',{credentials:'same-origin',cache:'no-store'});
-   const data=await response.json().catch(()=>({}));
-   const paid=response.ok&&data.ok&&(data.access||[]).some(x=>x.itemId==='indicator-momentum-master');
-   if(paid){
-    clearInterval(cryptoPayPoll);cryptoPayPoll=null;
-    document.getElementById('cryptoPayStatus').textContent='Оплата подтверждена! Momentum Master уже доступен в личном кабинете.';
-    document.getElementById('cryptoPayFrame').src='about:blank';
-    setTimeout(closeCryptoPayModal,1800);
-   }else if(checks>=180){
-    clearInterval(cryptoPayPoll);cryptoPayPoll=null;
-    document.getElementById('cryptoPayStatus').textContent='Проверка приостановлена. Если оплата прошла, доступ появится в «Мои покупки» после подтверждения.';
-   }
-  }catch(e){}finally{busy=false;}
- },3000);
+    const r=await fetch('/api/my-access',{credentials:'same-origin',cache:'no-store'});
+    if(!r.ok)return;
+    const d=await r.json();if(!d.ok)return;
+    const owned=new Set((d.access||[]).map(x=>x.itemId));
+    document.querySelectorAll('.shelf button[data-cat="ind"]').forEach(btn=>{
+      const item=SHOP.ind[Number(btn.dataset.index)];if(!item)return;
+      const has=owned.has(item.id);btn.dataset.owned=has?'true':'false';
+      btn.textContent=has?'Скачать':'Купить '+item.p;
+    });
+  }catch(e){}
 }
 async function getMomentumMaster(event){
- if(event)event.preventDefault();
- const button=event?.currentTarget;
- const item=SHOP[button?.dataset.cat]?.[Number(button?.dataset.index)];
- if(!item)return;
- if(button.dataset.ready==='false'){alert('Этот индикатор пока недоступен.');return;}
- if(button.dataset.cat!=='ind'||item.t!=='MOMENTUM MASTER'){alert('Оплата и загрузка этого товара пока не подключены.');return;}
- button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Создаём счёт…';
- openCryptoPayModal();
- try{
-  const response=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({productId:'indicator-momentum-master'})});
-  const data=await response.json().catch(()=>({}));
-  if(response.status===401){closeCryptoPayModal();location.href='/login/';return;}
-  if(!response.ok||!data.ok||!data.payUrl)throw new Error(data.error||'Не удалось создать счёт на оплату.');
-  document.getElementById('cryptoPayStatus').textContent='Заверши оплату в Telegram. После подтверждения доступ откроется автоматически.';
-  document.getElementById('cryptoPayFrame').src=data.payUrl;
-  watchMomentumMasterPayment();
- }catch(error){closeCryptoPayModal();alert(error.message||'Не удалось начать оплату.');}
- finally{button.disabled=false;button.textContent=button.dataset.oldText||'Оплатить $65';}
+  if(event)event.preventDefault();
+  const button=event?.currentTarget;
+  const item=SHOP[button?.dataset.cat]?.[Number(button?.dataset.index)];
+  if(!item)return;
+  if(button.dataset.ready==='false'){alert('Этот индикатор пока недоступен.');return;}
+  if(button.dataset.cat!=='ind'){alert('Загрузка этого товара пока не подключена.');return;}
+  const productId=item.id;
+  button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Проверяем доступ…';
+  try{
+    const accessResponse=await fetch('/api/my-access',{credentials:'same-origin',cache:'no-store'});
+    if(accessResponse.status===401){location.href='/login/';return;}
+    const accessData=await accessResponse.json().catch(()=>({}));
+    if(accessResponse.ok&&(accessData.access||[]).some(x=>x.itemId===productId)){
+      location.href='/api/indicators/'+item.slug;
+      return;
+    }
+    button.textContent='Создаём счёт…';
+    openCryptoPayModal(item.t);
+    const response=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({productId})});
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401){closeCryptoPayModal();location.href='/login/';return;}
+    if(response.status===409&&data.alreadyOwned){closeCryptoPayModal();location.href='/api/indicators/'+item.slug;return;}
+    if(!response.ok||!data.ok||!data.payUrl)throw new Error(data.error||'Не удалось создать счёт на оплату.');
+    document.getElementById('cryptoPayStatus').textContent='Заверши оплату в Telegram. После подтверждения доступ откроется автоматически.';
+    document.getElementById('cryptoPayFrame').src=data.payUrl;
+    watchIndicatorPayment(productId,item.t);
+  }catch(error){closeCryptoPayModal();alert(error.message||'Не удалось начать оплату.');}
+  finally{button.disabled=false;button.textContent=button.dataset.oldText||'Купить';}
 }
 const openHash=()=>setTab((location.hash||'#bots').slice(1));openHash();window.addEventListener('hashchange',openHash);
 </script>
@@ -634,9 +676,9 @@ const openHash=()=>setTab((location.hash||'#bots').slice(1));openHash();window.a
 window.koreshVisitorName='Незнакомец';
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=await r.json(),u=d.user||d;if(!u)return;const name=String(u.fullName||u.full_name||u.displayName||u.display_name||u.name||u.login||u.username||'').trim();if(!name)return;window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';}catch(e){}})();
 </script>
-<div id="cryptoPayModal" role="dialog" aria-modal="true" aria-label="Оплата Momentum Master">
+<div id="cryptoPayModal" role="dialog" aria-modal="true" aria-label="Оплата индикатора">
  <div class="cp-card">
-  <div class="cp-head"><div class="cp-title">Оплата MOMENTUM MASTER</div><button class="cp-close" type="button" aria-label="Закрыть" onclick="closeCryptoPayModal()">×</button></div>
+  <div class="cp-head"><div class="cp-title" id="cryptoPayTitle">Оплата индикатора</div><button class="cp-close" type="button" aria-label="Закрыть" onclick="closeCryptoPayModal()">×</button></div>
   <div class="cp-status" id="cryptoPayStatus">Подготавливаем оплату…</div>
   <iframe id="cryptoPayFrame" title="Оплата через Telegram Crypto Pay" src="about:blank" allow="payment *; clipboard-read; clipboard-write"></iframe>
  </div>
