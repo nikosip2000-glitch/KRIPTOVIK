@@ -44,12 +44,11 @@ export async function onRequestPost({request,env}){
    if(!Number.isSafeInteger(amount)||amount<50||amount>30000)return json({ok:false,error:'Количество KR должно быть целым числом от 50 до 30 000.'},400);
    if(body.productId||body.courseId)return json({ok:false,error:'Некорректный запрос покупки KR.'},400);
    const tiers=[
-    {limit:250,discount:0},
-    {limit:500,discount:10},
-    {limit:1000,discount:15},
-    {limit:2500,discount:20},
-    {limit:10000,discount:25},
-    {limit:30000,discount:30}
+    {limit:500,discount:0},
+    {limit:1000,discount:10},
+    {limit:2500,discount:15},
+    {limit:10000,discount:20},
+    {limit:30000,discount:25}
    ];
    let previous=0,total=0;
    for(const tier of tiers){
