@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
       'UPDATE kv_users SET login = ?, display_name = ?, full_name = ?, phone = ?, avatar_data = ?, password_hash = ?, password_salt = ? WHERE id = ?'
     ).bind(login, fullName || login, fullName, phone, avatarData, passwordHashValue, passwordSalt, current.id).run();
 
-    return json({ ok: true, user: { id: current.id, login, name: fullName || login, fullName, phone, avatarData, role: sessionUser.role || 'user' } });
+    return json({ ok: true, user: { id: current.id, login, name: fullName || login, fullName, phone, avatarData, avatar_data: avatarData, role: sessionUser.role || 'user' } });
   } catch (error) {
     const message = String(error?.message || 'Внутренняя ошибка сервера.');
     if (/no such column/i.test(message)) return json({ ok: false, error: /avatar_data/i.test(message) ? 'Сначала выполните миграцию 0003_avatar_data.sql в базе D1.' : 'Сначала выполните миграцию 0002_profile_fields.sql в базе D1.' }, 503);
