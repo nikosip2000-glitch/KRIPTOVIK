@@ -33,9 +33,12 @@ export async function onRequestPost({request,env,params}){
   const now=Math.floor(Date.now()/1000);
   await env.DB.prepare("UPDATE kv_payment_orders SET status='paid',paid_at=COALESCE(paid_at,?),updated_at=? WHERE invoice_id=? AND status IN ('creating','pending','paid')").bind(now,now,invoiceId).run();
   if(order.item_type==='kr_topup'){
-   const credit=Number(order.item_id.replace('kr-topup-',''));
-   if(!Number.isSafeInteger(credit)||credit<=0)return json({ok:false,error:'Invalid KR top-up amount.'},400);
-   await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'purchase','Покупка KR за USDT',?,?)`).bind(crypto.randomUUID(),order.user_id,credit,order.id,now).run();
+   const packageMatch=order.item_id.match(/^kr-topup-(100|250|500|1000|2500)$/);
+   const customMatch=order.item_id.match(/^kr-custom-([1-9][0-9]{0,4})$/);
+   const credit=Number((packageMatch||customMatch||[])[1]);
+   if(!Number.isSafeInteger(credit)||credit<1||credit>30000)return json({ok:false,error:'Invalid KR top-up amount.'},400);
+   const description='Покупка '+credit.toLocaleString('ru-RU')+' KR за USDT';
+   await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'purchase',?,?,?)`).bind(crypto.randomUUID(),order.user_id,credit,description,order.id,now).run();
    return json({ok:true,paid:true,credited:credit});
   }
   if(order.item_type==='course'){
