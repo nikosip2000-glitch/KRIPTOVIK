@@ -1,6 +1,15 @@
 import { json, currentUser } from '../auth/_utils.js';
 const PRODUCTS={
 'indicator-momentum-master':{type:'indicator',title:'MOMENTUM MASTER',amount:'65.00'},
+'indicator-wave-beast':{type:'indicator',title:'WAVE BEAST',amount:'49.00'},
+'indicator-pulse-riot':{type:'indicator',title:'PULSE RIOT',amount:'39.00'},
+'indicator-trend-reaper':{type:'indicator',title:'TREND REAPER',amount:'49.00'},
+'indicator-shadow-flow':{type:'indicator',title:'SHADOW FLOW',amount:'59.00'},
+'indicator-liquidity-ghost':{type:'indicator',title:'LIQUIDITY GHOST',amount:'59.00'},
+'indicator-volt-rage':{type:'indicator',title:'VOLT RAGE',amount:'39.00'},
+'indicator-reversal-chaos':{type:'indicator',title:'REVERSAL CHAOS',amount:'49.00'},
+'indicator-breakout-beast':{type:'indicator',title:'BREAKOUT BEAST',amount:'59.00'},
+'indicator-market-predator':{type:'indicator',title:'MARKET PREDATOR',amount:'59.00'},
 "walt-wallet":{type:'course',title:"WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА",amount:"100.00"},
 "crypto-market":{type:'course',title:"КАК РАБОТАЕТ КРИПТОРЫНОК",amount:"100.00"},
 "crypto-wallets":{type:'course',title:"КОШЕЛЬКИ И БЕЗОПАСНОСТЬ",amount:"40.00"},
