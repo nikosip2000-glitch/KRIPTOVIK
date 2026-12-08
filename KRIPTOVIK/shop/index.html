@@ -506,10 +506,10 @@ function setTab(cat){
         <div class="pills">${x.pills.map(pl=>`<span class="pill">${pl}</span>`).join('')}</div>
       </div>
       <div class="b-side">
-        <div class="price">${x.p}<span>${x.ps}</span></div>
+        <div class="price">${x.p}<span>${x.ps}</span></div><div style="color:#ffe066;font-size:13px;font-weight:800;margin-top:5px">${shopKRPrice(x).toLocaleString('ru-RU')} KR · скидка 10%</div>
         <div class="b-btns">
           <button class="btn-o" onclick="openP('${cat}',${i})">Подробнее</button>
-          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">Купить за USDT</button><button type="button" class="btn-o" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="buyProductWithKR(event)">Купить за KR</button>
+          <button type="button" class="btn-g" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="getMomentumMaster(event)">Купить за USDT</button><button type="button" class="btn-o" data-ready="${x.ready!==false}" data-cat="${cat}" data-index="${i}" onclick="buyProductWithKR(event)">Купить за ${shopKRPrice(x).toLocaleString('ru-RU')} KR</button>
         </div>
       </div>
     </div>`).join('');
@@ -599,6 +599,7 @@ async function watchMomentumMasterPayment(productId='indicator-momentum-master',
   }catch(e){}finally{busy=false;}
  },3000);
 }
+function shopKRPrice(item){const usd=Number(String(item?.p||'').replace(/[^0-9.]/g,''));return Number.isFinite(usd)?Math.round(usd*9):0;}
 function shopProductId(cat,item){
  if(cat==='ind')return item.id||'indicator-momentum-master';
  const ids={'MULTIBOT':'robot-multibot','DXY':'robot-dxy','GOLD BREAKOUT':'robot-gold-breakout','NIGHT SCALPER PRO':'robot-night-scalper-pro','CRYPTO MOMENTUM BOT':'robot-crypto-momentum-bot','LIQUIDITY REVERSAL':'robot-liquidity-reversal','TUDA-SYUDA AUTO EA':'robot-tuda-syuda-auto-ea','SWING TREND HUNTER':'robot-swing-trend-hunter','SMART PROP HELPER':'robot-smart-prop-helper'};
