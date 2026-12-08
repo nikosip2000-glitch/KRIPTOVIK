@@ -1,10 +1,10 @@
 import { json, currentUser } from '../auth/_utils.js';
 const PRODUCTS={
-'kr-topup-100':{type:'kr_topup',title:'100 KR',amount:'9.00'},
-'kr-topup-250':{type:'kr_topup',title:'250 KR',amount:'22.50'},
-'kr-topup-500':{type:'kr_topup',title:'500 KR',amount:'45.00'},
-'kr-topup-1000':{type:'kr_topup',title:'1 000 KR',amount:'90.00'},
-'kr-topup-2500':{type:'kr_topup',title:'2 500 KR',amount:'225.00'},
+'kr-topup-100':{type:'kr_topup',title:'100 KR',amount:'10.00'},
+'kr-topup-250':{type:'kr_topup',title:'250 KR',amount:'25.00'},
+'kr-topup-500':{type:'kr_topup',title:'500 KR',amount:'42.50'},
+'kr-topup-1000':{type:'kr_topup',title:'1 000 KR',amount:'85.00'},
+'kr-topup-2500':{type:'kr_topup',title:'2 500 KR',amount:'200.00'},
 'indicator-momentum-master':{type:'indicator',title:'MOMENTUM MASTER',amount:'65.00'},
 'indicator-kr-wavebeast':{type:'indicator',title:'WAVE BEAST',amount:'42.00'},
 'indicator-kr-pulseriot':{type:'indicator',title:'PULSE RIOT',amount:'74.00'},
@@ -37,7 +37,17 @@ export async function onRequestPost({request,env}){
   if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
   if(!env.CRYPTOPAY_API_TOKEN)return json({ok:false,error:'Crypto Pay не настроен.'},503);
   const user=await currentUser(request,env);if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
-  const body=await request.json().catch(()=>({})),productId=String(body.productId||body.courseId||''),product=PRODUCTS[productId];
+  const body=await request.json().catch(()=>({}));
+  let productId=String(body.productId||body.courseId||''),product=PRODUCTS[productId];
+  if(body.krAmount!==undefined){
+   const amount=Number(body.krAmount);
+   if(!Number.isSafeInteger(amount)||amount<1||amount>30000)return json({ok:false,error:'Количество KR должно быть целым числом от 1 до 30 000.'},400);
+   if(body.productId||body.courseId)return json({ok:false,error:'Некорректный запрос покупки KR.'},400);
+   const discount=amount<=250?0:amount<=500?10:amount<=1000?15:amount<=2500?20:amount<=10000?25:30;
+   const price=(Math.round(amount/10*(1-discount/100)*100)/100).toFixed(2);
+   productId='kr-custom-'+amount;
+   product={type:'kr_topup',title:amount.toLocaleString('ru-RU')+' KR',amount:price};
+  }
   if(!product)return json({ok:false,error:'Неизвестный товар или курс.'},400);
   await ensureTables(env);
   if(product.type!=='kr_topup'){
