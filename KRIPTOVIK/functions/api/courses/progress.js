@@ -70,9 +70,10 @@ export async function onRequestPost({ request, env }) {
     const completed = Array.from({length:stageCount},(_,i)=>clean[i+'-0']===true).every(Boolean);
     let rewardKR = 0;
     if (completed) {
-      rewardKR = COURSE_REWARDS[courseId];
-      await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'reward',?,?,?)`)
-        .bind(crypto.randomUUID(),user.id,rewardKR,'Награда за завершение курса: '+courseId,'course-completion:'+courseId,Math.floor(Date.now()/1000)).run();
+      const rewardAmount = COURSE_REWARDS[courseId];
+      const rewardResult = await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'reward',?,?,?)`)
+        .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+courseId,'course-completion:'+courseId,Math.floor(Date.now()/1000)).run();
+      if (rewardResult?.meta?.changes) rewardKR = rewardAmount;
     }
     if (courseId === 'intro-trading') await syncLearningRewards(env, user.id, clean);
     const balance = await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(user.id).first();
