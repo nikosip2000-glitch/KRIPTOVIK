@@ -557,7 +557,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 </div>
 <h2 class="sectiontitle">Пополнить баланс</h2>
 <p class="muted">Выбери пакет. Оплата проходит через тот же Crypto Pay, который используется в магазине KRIPTOVIK; расчёт — в USDT.</p>
-<div id="krPackages" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+ <div class="panel" style="margin:18px 0">
+  <h3 style="margin-top:0">Своя сумма KR</h3>
+  <p class="muted">Укажи количество от 1 до 30 000 KR. Скидка рассчитывается автоматически по объёму покупки.</p>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <input id="krCustomAmount" type="number" min="1" max="30000" step="1" inputmode="numeric" placeholder="Например, 750 KR" oninput="updateCustomKRPrice()" style="flex:1;min-width:180px;max-width:320px">
+   <button class="goldbtn" id="krCustomBuy" type="button" disabled onclick="buyCustomKR(this)">Купить KR за USDT</button>
+  </div>
+  <div id="krCustomPreview" class="muted" role="status" aria-live="polite" style="margin-top:12px">Введи количество KR — покажу стоимость и скидку.</div>
+ </div>
+ <div id="krPackages" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
  <article class="card"><div class="k">ЗАГРУЗКА</div><strong>Пакеты KR</strong></article>
 </div>
 <p id="krPayMessage" class="muted" role="status" aria-live="polite"></p>
@@ -603,15 +612,41 @@ const labels={profile:['Профиль','Добро пожаловать в KRIP
 function showPage(p){if(!labels[p]||(p==='admin'&&!isAdmin)||(p==='manager'&&!isManager))return;Object.keys(labels).forEach(k=>document.getElementById('page-'+k).classList.toggle('hidden',k!==p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('title').textContent=labels[p][0];document.getElementById('subtitle').textContent=labels[p][1];document.getElementById('dropdown').classList.remove('show');history.replaceState(null,'','#'+p);const reset=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;document.querySelector('.main').scrollTop=0};reset();requestAnimationFrame(reset);setTimeout(reset,80);if(p==='courses')loadMyCourses();if(p==='purchases')loadMyAccess();if(p==='kr')loadKRWallet();if(p==='admin')loadAdminUsers();if(p==='manager')loadManagerClients()}
 
 const KR_PACKAGES=[
- {id:'kr-topup-100',kr:100,usdt:9,label:'STARTER'},
- {id:'kr-topup-250',kr:250,usdt:22.5,label:'BRONZE'},
- {id:'kr-topup-500',kr:500,usdt:45,label:'SILVER'},
- {id:'kr-topup-1000',kr:1000,usdt:90,label:'GOLD'},
- {id:'kr-topup-2500',kr:2500,usdt:225,label:'DIAMOND'}
+ {id:'kr-topup-100',kr:100,usdt:10,discount:0,label:'STARTER'},
+ {id:'kr-topup-250',kr:250,usdt:25,discount:0,label:'BRONZE'},
+ {id:'kr-topup-500',kr:500,usdt:42.5,discount:15,label:'SILVER'},
+ {id:'kr-topup-1000',kr:1000,usdt:85,discount:15,label:'GOLD'},
+ {id:'kr-topup-2500',kr:2500,usdt:200,discount:20,label:'DIAMOND'}
  ];
  function renderKRPackages(){
   const root=document.getElementById('krPackages');if(!root)return;
-  root.innerHTML=KR_PACKAGES.map(p=>'<article class="card"><div class="eyebrow">'+p.label+' <span style="color:var(--green);font-weight:800;margin-left:6px">−10%</span></div><strong style="font-size:25px;color:var(--gold2);margin:9px 0">'+p.kr.toLocaleString('ru-RU')+' KR</strong><div style="display:flex;align-items:baseline;gap:9px"><s class="muted">'+(p.kr/10).toLocaleString('ru-RU')+' USDT</s><div class="k" style="color:var(--green);font-weight:800">'+p.usdt.toLocaleString('ru-RU')+' USDT</div></div><p class="muted">Цена со скидкой 10%</p><button class="goldbtn" style="width:100%;margin-top:8px" type="button" onclick="buyKRPackage(\''+p.id+'\',this)">Купить за USDT</button></article>').join('');
+  root.innerHTML=KR_PACKAGES.map(p=>'<article class="card"><div class="eyebrow">'+p.label+(p.discount?' <span style="color:var(--green);font-weight:800;margin-left:6px">−'+p.discount+'%</span>':'')+'</div><strong style="font-size:25px;color:var(--gold2);margin:9px 0">'+p.kr.toLocaleString('ru-RU')+' KR</strong><div style="display:flex;align-items:baseline;gap:9px">'+(p.discount?'<s class="muted">'+(p.kr/10).toLocaleString('ru-RU')+' USDT</s>':'')+'<div class="k" style="'+(p.discount?'color:var(--green);':'')+'font-weight:800">'+p.usdt.toLocaleString('ru-RU')+' USDT</div></div><p class="muted">'+(p.discount?'Скидка '+p.discount+'%':'Без скидки')+'</p><button class="goldbtn" style="width:100%;margin-top:8px" type="button" onclick="buyKRPackage(\\''+p.id+'\\',this)">Купить за USDT</button></article>').join('');
+  updateCustomKRPrice();
+ }
+ function getKRDiscount(amount){
+  if(amount<=250)return 0;
+  if(amount<=500)return 10;
+  if(amount<=1000)return 15;
+  if(amount<=2500)return 20;
+  if(amount<=10000)return 25;
+  return 30;
+ }
+ function updateCustomKRPrice(){
+  const input=document.getElementById('krCustomAmount'),preview=document.getElementById('krCustomPreview'),button=document.getElementById('krCustomBuy');
+  if(!input||!preview)return;
+  const amount=Number(input.value);
+  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){
+   preview.textContent=input.value?'Введи целое число от 1 до 30 000 KR.':'Введи количество KR — покажу стоимость и скидку.';
+   if(button)button.disabled=true;return;
+  }
+  const discount=getKRDiscount(amount),price=Math.round(amount/10*(1-discount/100)*100)/100;
+  preview.innerHTML='К оплате: <b style="color:var(--gold2)">'+price.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT</b> · Скидка: <b style="color:var(--green)">'+discount+'%</b>';
+  if(button)button.disabled=false;
+ }
+ async function buyCustomKR(button){
+  const input=document.getElementById('krCustomAmount'),amount=Number(input?.value);
+  if(!Number.isSafeInteger(amount)||amount<1||amount>30000){updateCustomKRPrice();return;}
+  await createKRPayment({krAmount:amount},button);
  }
  async function loadKRWallet(){
  renderKRPackages();
@@ -627,18 +662,20 @@ const KR_PACKAGES=[
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
  }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
 }
-async function buyKRPackage(productId,button){
- if(!button||button.disabled)return;
- const message=document.getElementById('krPayMessage'),old=button.textContent;
- button.disabled=true;button.textContent='Создаём счёт…';if(message)message.textContent='Подготавливаем оплату в USDT…';
- try{
-  const r=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId})}),d=await r.json();
-  if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось создать платёж');
-  if(!d.payUrl||!/^https:\/\//i.test(d.payUrl))throw new Error('Платёжная система не вернула безопасную ссылку');
-  if(message)message.textContent='Счёт создан. Переходим к оплате…';
-  location.href=d.payUrl;
- }catch(e){if(message)message.textContent=e.message||'Ошибка оплаты';button.disabled=false;button.textContent=old;}
-}
+async function createKRPayment(payload,button){
+  if(!button||button.disabled)return;
+  const message=document.getElementById('krPayMessage'),old=button.textContent;
+  button.disabled=true;button.textContent='Создаём счёт…';if(message)message.textContent='Подготавливаем оплату в USDT…';
+  try{
+   const r=await fetch('/api/payments/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();
+   if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось создать платёж');
+   if(!d.payUrl||!/^https:\/\//i.test(d.payUrl))throw new Error('Платёжная система не вернула безопасную ссылку');
+   if(message)message.textContent='Счёт создан. Переходим к оплате…';
+   location.href=d.payUrl;
+  }catch(e){if(message)message.textContent=e.message||'Ошибка оплаты';button.disabled=false;button.textContent=old;}
+ }
+ async function buyKRPackage(productId,button){return createKRPayment({productId},button);}
+
 
 let courseQuizSubmitted=false,courseQuizScore=0,courseQuizAnswers=[];
 function renderCourseQuiz(){
