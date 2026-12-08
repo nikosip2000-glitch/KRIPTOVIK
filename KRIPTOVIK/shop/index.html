@@ -504,7 +504,7 @@ function setTab(cat){
   document.getElementById('shelf').innerHTML=SHOP[cat].map((x,i)=>`
     <div class="box ${x.best?'hit':''} ${cat==='ind'?'indicator-box':''}" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-r.left)+'px');this.style.setProperty('--my',(event.clientY-r.top)+'px')">
       <div class="product-copy">
-        ${cat==='ind'?'<div class="ind-card-layout"><div class="ind-emblem">'+ '${x.icon}' +'</div><div class="ind-card-title"><div class="b-top"><span class="tag">${x.tag}</span><span class="tag grn">${x.kind}</span></div><h2>${x.t}</h2></div></div>':`<div class="b-top"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2>${x.t}</h2>`}
+        ${cat==='ind'?'<div class="ind-card-layout"><div class="ind-emblem">'+x.icon+'</div><div class="ind-card-title"><div class="b-top"><span class="tag">${x.tag}</span><span class="tag grn">${x.kind}</span></div><h2>${x.t}</h2></div></div>':`<div class="b-top"><span class="tag">${x.tag}</span>${x.best?'<span class="tag best">★ ЛУЧШЕЕ</span>':''}</div><h2>${x.t}</h2>`}
         <p>${x.s}</p>
         <div class="pills">${x.pills.map(pl=>`<span class="pill">${pl}</span>`).join('')}</div>
       </div>
