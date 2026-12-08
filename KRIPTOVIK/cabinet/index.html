@@ -488,6 +488,41 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
   .topright{top:10px!important;right:10px!important;inset:10px 10px auto auto!important}
 }
 </style>
+<style id="kr-mobile-cabinet-top-navigation">
+@media screen and (max-width:850px){
+ .shell{display:flex!important;flex-direction:column!important;min-height:100vh!important}
+ .side{order:0!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important;padding:10px 12px 8px!important;border-right:0!important;border-bottom:1px solid var(--line)!important;gap:8px!important}
+ .side>.brand{display:flex!important;align-items:center!important;padding:0 4px 4px!important;min-height:42px!important}
+ .side>.brand img{width:40px!important;height:40px!important;object-fit:contain!important;flex:0 0 40px!important}
+ .side>.brand b{display:block!important;font-size:17px!important}
+ .side>.navlabel{display:none!important}
+ .side>.nav{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:6px!important;width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:3px 1px 8px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important}
+ .side>.nav::-webkit-scrollbar{display:none!important}
+ .side>.nav button{display:flex!important;flex:0 0 auto!important;justify-content:center!important;align-items:center!important;gap:7px!important;min-height:42px!important;padding:9px 12px!important;white-space:nowrap!important;border:1px solid var(--line)!important;border-radius:11px!important;font-size:13px!important}
+ .side>.nav button span:not(.ico){display:inline!important}
+ .side>.nav .ico{width:auto!important;font-size:15px!important}
+ .side>.sidebottom,.side .side-toggle{display:none!important}
+ .main{order:1!important;width:100%!important;min-width:0!important;max-width:none!important;padding:18px 14px 38px!important}
+ .topright{top:10px!important;right:12px!important}
+ .avatar{overflow:hidden!important}
+ .avatar img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+}
+@media screen and (max-width:520px){
+ .side{padding:8px 9px 6px!important}
+ .side>.brand{min-height:38px!important;padding-bottom:2px!important}
+ .side>.brand img{width:36px!important;height:36px!important;flex-basis:36px!important}
+ .side>.brand b{font-size:16px!important}
+ .side>.nav{gap:5px!important;padding-bottom:7px!important}
+ .side>.nav button{min-height:40px!important;padding:8px 10px!important;font-size:12px!important}
+ .side>.nav .ico{font-size:14px!important}
+ .main{padding:15px 11px 32px!important}
+ .topright{top:8px!important;right:9px!important;gap:7px!important;padding:5px 7px 5px 9px!important}
+ .user-name{max-width:105px!important;font-size:12px!important}
+ .user-status{font-size:10px!important}
+ .topright .avatar{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+}
+@media(max-width:380px){.side>.nav button{padding:8px 9px!important}.side>.nav{gap:4px!important}}
+</style>
 </head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
@@ -875,8 +910,8 @@ function setMyCourseTab(category,button){
  cards.forEach(card=>{const show=card.dataset.courseCategory===category;card.hidden=!show;if(show)visible++;});
  const empty=root.querySelector('#myCourseCategoryEmpty');if(empty)empty.classList.toggle('show',visible===0);
 }
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));document.getElementById('collapse').onclick=()=>{const collapsed=document.body.classList.toggle('collapsed');document.querySelector('#collapse span').textContent=collapsed?'›':'‹';document.getElementById('collapse').title=collapsed?'Развернуть меню':'Свернуть меню';};document.getElementById('avatar').onclick=()=>document.getElementById('avatarUpload').click();document.getElementById('chooseAvatar').onclick=()=>document.getElementById('avatarUpload').click();
-function setAvatar(data){const avatar=document.getElementById('avatar'),preview=document.getElementById('avatarPreview');[avatar,preview].forEach(el=>{if(!el)return;el.innerHTML='';if(data){const img=document.createElement('img');img.src=data;img.alt='Фото профиля';el.appendChild(img)}else{el.textContent=(document.getElementById('userName').textContent||'П')[0].toUpperCase()}})}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));document.getElementById('collapse').onclick=()=>{if(window.matchMedia('(max-width:850px)').matches)return;const collapsed=document.body.classList.toggle('collapsed');document.querySelector('#collapse span').textContent=collapsed?'›':'‹';document.getElementById('collapse').title=collapsed?'Развернуть меню':'Свернуть меню';};document.getElementById('avatar').onclick=()=>document.getElementById('avatarUpload').click();document.getElementById('chooseAvatar').onclick=()=>document.getElementById('avatarUpload').click();
+function setAvatar(data){const avatar=document.getElementById('avatar'),preview=document.getElementById('avatarPreview');[avatar,preview].forEach(el=>{if(!el)return;el.replaceChildren();if(data){const img=new Image();img.alt='Фото профиля';img.decoding='async';img.onload=()=>el.replaceChildren(img);img.onerror=()=>{el.textContent=(document.getElementById('userName').textContent||'П').trim()[0].toUpperCase()};img.src=data}else{el.textContent=(document.getElementById('userName').textContent||'П').trim()[0].toUpperCase()}})}
 document.getElementById('avatarUpload').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const msg=document.getElementById('avatarMessage');if(!/^image\/(png|jpeg|webp)$/.test(file.type)){msg.textContent='Выбери PNG, JPG или WebP.';return}msg.textContent='Подготавливаю фото…';try{const image=await createImageBitmap(file);const canvas=document.createElement('canvas');const scale=Math.min(1,256/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();const avatarData=canvas.toDataURL('image/jpeg',.78);const response=await fetch('/api/auth/profile',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({avatarData:avatarData})});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Не удалось сохранить фото');setAvatar(result.user.avatarData||avatarData);msg.textContent='Фото профиля сохранено.'}catch(err){msg.textContent=err.message||'Не удалось обработать фото.'}finally{e.target.value=''}});
 document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profileMessage'),btn=document.getElementById('saveProfile');msg.textContent='Сохраняю…';btn.disabled=true;try{const payload={fullName:document.getElementById('settingFullName').value,phone:document.getElementById('settingPhone').value,login:document.getElementById('settingLogin').value,currentPassword:document.getElementById('currentPassword').value,newPassword:document.getElementById('newPassword').value};const response=await fetch('/api/auth/profile',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Не удалось сохранить данные');const user=result.user;document.getElementById('userName').textContent=user.name||'Пользователь';document.getElementById('welcomeName').textContent=user.name||'трейдер';setAvatar(user.avatarData||user.avatar_data||user.avatarUrl||user.photoUrl||'');document.getElementById('currentPassword').value='';document.getElementById('newPassword').value='';msg.textContent='Изменения сохранены.';}catch(err){msg.textContent=err.message;}finally{btn.disabled=false;}});
 
