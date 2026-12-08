@@ -1313,13 +1313,13 @@ let activeAchievementId='';const achievementModal=document.getElementById('achie
  window.openKRGameModal=function(){
   if(!modal||!frame)return;
   modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('kr-run-modal-open');
-  if(!frame.src||frame.src==='about:blank')frame.src='/cabinet/kr-run/?modal=1';
+  if(!frame.src||frame.src==='about:blank'){frame.addEventListener('load',()=>frame.contentWindow?.postMessage('kr-run-resume',location.origin),{once:true});frame.src='/cabinet/kr-run/?modal=1';}else{frame.contentWindow?.postMessage('kr-run-resume',location.origin);}
   const close=modal.querySelector('.kr-run-close');if(close)close.focus();
  };
  window.closeKRGameModal=function(){
   if(!modal||!frame)return;
+  frame.contentWindow?.postMessage('kr-run-pause',location.origin);
   modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('kr-run-modal-open');
-  frame.src='about:blank';
  };
  modal?.addEventListener('click',e=>{if(e.target===modal)window.closeKRGameModal();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal?.classList.contains('open'))window.closeKRGameModal();});
