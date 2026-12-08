@@ -460,6 +460,34 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
   .course-step-actions>*{width:100%;min-width:0}
 }
 </style>
+
+<style id="kr-mobile-cabinet-menu-avatar-fix">
+@media screen and (max-width:850px){
+  .side{width:100%!important;height:auto!important;min-height:0!important;padding:10px 12px 8px!important;display:flex!important;flex-direction:column!important}
+  .side .brand{display:flex!important;align-items:center!important;padding:0 4px 6px!important}
+  .side .brand b{display:block!important}
+  .side .navlabel{display:none!important}
+  .side .nav{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;padding:2px 0 7px!important}
+  .side .nav::-webkit-scrollbar{display:none!important}
+  .side .nav button{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:70px!important;min-height:52px!important;padding:7px 8px!important;text-align:center!important;white-space:nowrap!important}
+  .side .nav button span:not(.ico){display:inline!important;font-size:10px!important}
+  .side .ico{width:auto!important;font-size:17px!important}
+  .side .sidebottom,.side .side-toggle,#collapse{display:none!important}
+  body.collapsed .side{width:100%!important;padding:10px 12px 8px!important}
+  body.collapsed .side .brand b,body.collapsed .side .nav button span:not(.ico){display:inline!important}
+  body.collapsed .side .nav button{justify-content:center!important;padding:7px 8px!important}
+  .topright .avatar{overflow:hidden!important;padding:0!important}
+  .topright .avatar img,.avatar img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+}
+@media screen and (max-width:520px){
+  .side{padding:9px 10px 7px!important}
+  .side .nav{gap:5px!important}
+  .side .nav button{min-width:66px!important;min-height:50px!important;padding:6px 6px!important}
+  .side .nav button span:not(.ico){font-size:9px!important}
+  .side .brand img{width:38px!important;height:38px!important;object-fit:contain!important}
+  .topright{top:10px!important;right:10px!important;inset:10px 10px auto auto!important}
+}
+</style>
 </head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>
 <main class="main"><header class="top"><div class="topright"><div class="user-meta"><span class="user-name" id="userName">Пользователь</span><span class="user-status" id="userStatus">Новичок</span></div><button class="avatar" id="avatar" type="button" aria-label="Аватар пользователя">K</button><div class="dropdown" id="dropdown"><button data-goto="profile">Мой профиль</button><button data-goto="settings">Настройки</button><button data-goto="purchases">Мои покупки</button> </div></div></header>
@@ -878,7 +906,39 @@ async function send(){
 }
 async function logout(){try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'})}finally{location.href='/login/'}}document.getElementById('logoutMenu').onclick=logout;document.getElementById('logout2').onclick=logout;
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const u=data.user||data;isAdmin=u.role==='admin'&&String(u.login||'').toLowerCase()==='nikosip2000';isManager=['krменеджер','manager'].includes(String(u.accountType||'').trim().toLowerCase())&&!isAdmin;const adminNav=document.getElementById('adminNav');if(adminNav)adminNav.classList.toggle('hidden',!isAdmin);const managerNav=document.getElementById('managerNav');if(managerNav)managerNav.classList.toggle('hidden',!isManager);const displayName=u.fullName||u.name||u.display_name||u.login||u.username||'Пользователь';window.koreshVisitorName=displayName;const chatWelcome=document.querySelector('#cb .msg.ai');if(chatWelcome)chatWelcome.textContent='ЁУЁУЁУ, '+displayName+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';const login=u.login||u.username||'';document.getElementById('settingLogin').value=login;document.getElementById('settingFullName').value=u.fullName||u.name||'';document.getElementById('settingPhone').value=u.phone||'';document.getElementById('welcomeName').textContent=displayName;document.getElementById('userName').textContent=displayName;document.getElementById('userStatus').textContent=u.status||'Новичок';setAvatar(u.avatarData||u.avatar_data||u.avatarUrl||u.photoUrl||'');const status=u.status||'Новичок';document.getElementById('status').textContent=status;const launchCourse=new URLSearchParams(location.search).get('course');if(['intro-trading','crypto-everyday','walt-wallet','crypto-basics','crypto-market','crypto-wallets','forex-basics','forex-mt5','gold-basics','gold-tuda-suda','algo-basics','algo-mt5','algo-strategies','algo-testing','algo-multibot'].includes(launchCourse)){activeCourseId=launchCourse;document.body.classList.add('course-focus');showPage('courses');mountCourseFixedChrome();loadCabinetCourseWorkspace();requestAnimationFrame(mountCourseFixedChrome)}else if(isManager){showPage('manager')}else{const p=location.hash.slice(1);if(labels[p])showPage(p);else showPage('profile')}}catch(e){location.replace('/login/')}})();
-</script></body></html>
+</script>
+<script id="kr-mobile-avatar-refresh">
+(()=> {
+  const fallback=(el)=>{
+    if(!el)return;
+    const name=(document.getElementById('userName')?.textContent||'П').trim();
+    el.replaceChildren(document.createTextNode((name[0]||'П').toUpperCase()));
+  };
+  const render=(el,src)=>{
+    if(!el)return;
+    if(!src){fallback(el);return}
+    const img=new Image();
+    img.alt='Фото профиля';img.decoding='async';img.loading='eager';
+    img.onload=()=>{el.replaceChildren(img)};
+    img.onerror=()=>fallback(el);
+    img.src=src;
+  };
+  const refresh=async()=>{
+    try{
+      const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+      if(!response.ok)return;
+      const data=await response.json(),user=data.user||data;
+      if(!user)return;
+      const src=user.avatarData||user.avatar_data||user.avatarUrl||user.photoUrl||'';
+      render(document.getElementById('avatar'),src);
+      render(document.getElementById('avatarPreview'),src);
+    }catch(error){}
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
+  window.addEventListener('pageshow',refresh);
+})();
+</script>
+</body></html>
 
 <style id="course-only-header-polish">
 body.course-focus .course-work-head{display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;min-height:58px!important;margin:0 0 16px!important;padding:0!important;overflow:visible!important}
