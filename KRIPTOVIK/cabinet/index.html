@@ -582,7 +582,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
   <div class="kr-custom-copy">
    <span class="eyebrow">KRIPTOVIK COIN • CUSTOM TOP-UP</span>
    <h3>Выбери своё количество KR</h3>
-   <p>От 1 до 30 000 KR за одну покупку. Стоимость и скидка рассчитываются автоматически.</p>
+   <p>От 50 до 30 000 KR за одну покупку. Фиксированный курс: 1 USDT = 10 KR, без скидок.</p>
   </div>
   <div class="kr-custom-coin" role="img" aria-label="Объёмная золотая монета KR в движении">
    <div class="kr-custom-coin-jump"><div class="kr-custom-coin-spin">
@@ -602,7 +602,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
     <input class="kr-custom-input" id="krCustomAmount" type="number" min="50" max="30000" step="1" inputmode="numeric" placeholder="Например, 750" oninput="updateCustomKRPrice()">
     <button class="goldbtn" id="krCustomBuy" type="button" disabled onclick="buyCustomKR(this)">— $</button>
    </div>
-   <div id="krCustomPreview" class="kr-custom-preview" role="status" aria-live="polite">Введи количество KR — покажу стоимость и скидку.</div>
+   <div id="krCustomPreview" class="kr-custom-preview" role="status" aria-live="polite">Введи количество KR — покажу стоимость по фиксированному курсу.</div>
   </div>
  </div>
  <div id="krPackages" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
@@ -663,7 +663,7 @@ const KR_PACKAGES=[
   updateCustomKRPrice();
  }
  function getKRPriceDetails(amount){
-  const price=Math.round((amount*10+Number.EPSILON)*100)/100;
+  const price=Math.round((amount*0.1+Number.EPSILON)*100)/100;
   return {price,discount:0};
  }
  function updateCustomKRPrice(){
@@ -671,13 +671,13 @@ const KR_PACKAGES=[
   if(!input||!preview)return;
   const amount=Number(input.value);
   if(!Number.isSafeInteger(amount)||amount<50||amount>30000){
-   preview.textContent=input.value?'Введи целое число от 50 до 30 000 KR.':'Курс фиксированный: 1 KR = $10.';
+   preview.textContent=input.value?'Введи целое число от 50 до 30 000 KR.':'Курс фиксированный: 1 USDT = 10 KR.';
    if(button){button.disabled=true;button.textContent='— $';}
    return;
   }
   const details=getKRPriceDetails(amount);
   const priceText=details.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  preview.innerHTML='К оплате: <b style="color:var(--gold2)">
+  preview.innerHTML='К оплате: <b style="color:var(--gold2)">$'+priceText+'</b> · Курс: <b style="color:var(--green)">1 USDT = 10 KR</b>';
   if(button){button.disabled=false;button.textContent='$'+priceText;}
  }
  async function buyCustomKR(button){
@@ -1143,7 +1143,7 @@ body.course-focus .course-work-layout{width:100%!important;max-width:none!import
 @media(max-width:520px){.avatar-kr-balance{font-size:10px}.avatar-stack{gap:3px}}
 </style>
 </body></html>
-+priceText+'</b> · Курс: <b style="color:var(--green)">1 KR = $10</b>';
++priceText+'</b> · Курс: <b style="color:var(--green)">1 USDT = 10 KR</b>';
   if(button){button.disabled=false;button.textContent='$'+priceText;}
  }
  async function buyCustomKR(button){
