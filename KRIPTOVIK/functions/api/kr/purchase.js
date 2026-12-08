@@ -57,7 +57,11 @@ export async function onRequestPost({request,env}){
    SELECT ?,?,?,?,?,'active','kr',?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)
    AND NOT EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
    .bind(crypto.randomUUID(),user.id,product.type,productId,product.title,now,now,ref,user.id,product.type,productId);
-  const purchaseReward=Math.round(product.usd); // 10% of USD price converted at 1 USDT = 10 KR\n  const reward=env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)\n   SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)\n   .bind(crypto.randomUUID(),user.id,purchaseReward,'Бонус 10% за покупку: '+product.title,'purchase-reward:'+purchaseId,now,user.id,product.type,productId);\n  const statements=[debit,grant,reward];
+  const purchaseReward=Math.round(product.usd); // 10% of USD price converted at 1 USDT = 10 KR
+  const reward=env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+   SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
+   .bind(crypto.randomUUID(),user.id,purchaseReward,'Бонус 10% за покупку: '+product.title,'purchase-reward:'+purchaseId,now,user.id,product.type,productId);
+  const statements=[debit,grant,reward];
   if(product.type==='course'){
    statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_course_access(user_id,course_id,course_title,access_type,created_at)
     SELECT ?,?,?,'purchased',? WHERE EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type='course' AND item_id=? AND status='active')`).bind(user.id,productId,product.title,now,user.id,productId));
