@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>KRIPTOVIK</title>
 <link rel="icon" type="image/png" href="/logo.png">
 <style>
@@ -363,6 +364,101 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 .chat-b{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;}
 .chat-f{flex:0 0 auto!important;}
 @media(max-width:640px){.chat{right:12px!important;bottom:78px!important;width:calc(100vw - 24px)!important;height:56vh!important;min-height:300px!important}.chat.expanded{width:calc(100vw - 24px)!important;height:78vh!important}}
+</style>
+
+<style id="kr-mobile-final-audit">
+/* Mobile-only quality pass. Desktop rules and layout remain untouched. */
+@media screen and (max-width:640px) {
+  html {
+    overflow-x:hidden;
+    overflow-x:clip;
+    -webkit-text-size-adjust:100%;
+    scroll-behavior:auto;
+  }
+  body {
+    min-width:320px;
+    max-width:100%;
+    overflow-x:hidden;
+    overflow-x:clip;
+  }
+  img,svg,video,iframe,canvas {max-width:100%}
+  main,section,article,.wrap,.main,.panel,.card,.shelf,.m-card,.study-content {min-width:0}
+  button,a,[role="button"],input[type="button"],input[type="submit"] {touch-action:manipulation}
+  input,select,textarea {max-width:100%;font-size:16px}
+  .chat {
+    right:10px!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important;
+    width:calc(100vw - 20px)!important;
+    max-width:460px!important;
+    height:min(64dvh,580px)!important;
+    min-height:min(300px,calc(100dvh - 112px))!important;
+    max-height:calc(100dvh - 96px)!important;
+  }
+  .chat.expanded {
+    right:10px!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important;
+    width:calc(100vw - 20px)!important;
+    max-width:none!important;
+    height:calc(100dvh - 96px)!important;
+    max-height:calc(100dvh - 96px)!important;
+  }
+  .chat-f {padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .chat-f input {min-width:0;font-size:16px!important}
+  .mod {
+    padding-top:max(8px,env(safe-area-inset-top,0px));
+    padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
+    overscroll-behavior:contain;
+  }
+  .m-card {
+    max-height:calc(100dvh - 16px)!important;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #cryptoPayModal {padding:0}
+  #cryptoPayModal .cp-card {
+    width:100%;
+    height:100dvh;
+    max-height:100dvh;
+    border-radius:0;
+  }
+  #cryptoPayModal iframe {min-height:0}
+  table {max-width:100%;overflow-x:auto}
+}
+@media screen and (max-width:380px) {
+  body {font-size:14px}
+  .wrap {padding-left:12px!important;padding-right:12px!important}
+  .chat {right:8px!important;width:calc(100vw - 16px)!important}
+  .chat.expanded {right:8px!important;width:calc(100vw - 16px)!important}
+}
+@media (hover:none) and (pointer:coarse) {
+  a,button,[role="button"] {-webkit-tap-highlight-color:transparent}
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+}
+</style>
+
+<style id="kr-mobile-cabinet-finish">
+@media(max-width:640px){
+  .main{padding-bottom:calc(38px + env(safe-area-inset-bottom,0px))}
+  .nav{scroll-snap-type:x proximity}
+  .nav button{min-height:44px;scroll-snap-align:start}
+  .purchase-tabs,.my-course-tabs,.crm-access-tabs{display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .purchase-tabs::-webkit-scrollbar,.my-course-tabs::-webkit-scrollbar,.crm-access-tabs::-webkit-scrollbar{display:none}
+  .purchase-tab,.my-course-tab,.crm-access-tab{flex:0 0 auto;min-height:44px}
+  .crm-toolbar,.crm-head{align-items:stretch;flex-wrap:wrap}
+  .crm-input,.crm-toolbar select,.crm-toolbar input{width:100%;min-width:0;max-width:100%}
+  .crm-cards{grid-template-columns:minmax(0,1fr)}
+  .crm-user-card,.crm-detail-view,.crm-panel{min-width:0;max-width:100%}
+  .crm-detail-grid,.crm-edit-grid{grid-template-columns:minmax(0,1fr)}
+  .crm-access-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .crm-access-table{min-width:620px}
+  .course-work-layout{grid-template-columns:minmax(0,1fr)}
+  .course-step-nav{display:flex;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .course-step-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .course-step-actions>*{width:100%;min-width:0}
+}
 </style>
 </head>
 <body><div class="shell"><aside class="side"><a class="brand" href="/" aria-label="KRIPTOVIK — главная"><img src="/cabinet/logo.png" alt="KRIPTOVIK"><div><b>KRIPTOVIK</b></div></a><nav class="nav" id="nav"><button class="active" data-page="profile"><span class="ico">◉</span><span>Профиль</span></button><button data-page="onfin"><span class="ico">▰</span><span>Счета OnFin</span></button><button data-page="courses"><span class="ico">📚</span><span>Курсы</span></button><button data-page="purchases"><span class="ico">🛒</span><span>Мои покупки</span></button><button data-page="achievements"><span class="ico">🏅</span><span>Достижения</span></button><button data-page="settings"><span class="ico">⚙</span><span>Настройки</span></button><button data-page="admin" id="adminNav" class="hidden"><span class="ico">👥</span><span>Пользователи</span></button><button data-page="manager" id="managerNav" class="hidden"><span class="ico">🧭</span><span>Мои клиенты</span></button><button id="logoutMenu" type="button"><span class="ico">↪</span><span>Выйти</span></button></nav><div class="sidebottom"><button class="side-toggle" id="collapse" type="button" title="Свернуть меню" aria-label="Свернуть или развернуть меню"><span>‹</span></button></div></aside>

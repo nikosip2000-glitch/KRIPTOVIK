@@ -9,7 +9,6 @@ on:
       - "KRIPTOVIK/functions/api/owner/koresh/**"
       - "KRIPTOVIK/functions/api/koresh/**"
       - "KRIPTOVIK/functions/api/chat.js"
-      - "KRIPTOVIK/owner/index.html"
       - "KRIPTOVIK/index.html"
       - "KRIPTOVIK/cabinet/index.html"
       - ".github/workflows/koresh-check.yml"
@@ -44,10 +43,11 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const cp = require('node:child_process');
-          for (const htmlPath of ['KRIPTOVIK/owner/index.html','KRIPTOVIK/index.html','KRIPTOVIK/cabinet/index.html']) {
+          for (const htmlPath of ['KRIPTOVIK/index.html','KRIPTOVIK/cabinet/index.html','KRIPTOVIK/cabinet/course/index.html']) {
             const html = fs.readFileSync(htmlPath, 'utf8');
-            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-              .map(match => match[1]).filter(code => code.trim());
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+              .filter(match => !/application\/ld\+json/i.test(match[1]))
+              .map(match => match[2]).filter(code => code.trim());
             scripts.forEach((code, index) => {
               const temp = `/tmp/koresh-${htmlPath.replace(/[^a-z0-9]/gi,'-')}-${index}.js`;
               fs.writeFileSync(temp, code);

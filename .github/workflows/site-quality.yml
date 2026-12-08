@@ -1,0 +1,112 @@
+name: KRIPTOVIK site quality checks
+
+on:
+  pull_request:
+    paths:
+      - "KRIPTOVIK/**/*.html"
+      - "KRIPTOVIK/**/*.js"
+      - "KRIPTOVIK/robots.txt"
+      - "KRIPTOVIK/sitemap.xml"
+      - ".github/workflows/site-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript, HTML metadata and CSS structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          const path = require('node:path');
+          const { execFileSync } = cp;
+          const root = 'KRIPTOVIK';
+          const htmlFiles = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.isFile() && full.endsWith('.html')) htmlFiles.push(full);
+            }
+          }
+          walk(root);
+          if (!htmlFiles.length) throw new Error('No HTML pages found');
+
+          for (const file of htmlFiles) {
+            const html = fs.readFileSync(file, 'utf8');
+            if (!/<html[^>]+lang=["'][^"']+["']/i.test(html)) throw new Error(file + ': missing html lang');
+            if (!/<meta[^>]+name=["']viewport["']/i.test(html)) throw new Error(file + ': missing viewport');
+            const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(m => m[1]);
+            const duplicates = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+            if (duplicates.length) throw new Error(file + ': duplicate IDs: ' + duplicates.join(', '));
+
+            for (const match of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+              const css = match[1];
+              const opens = (css.match(/\{/g) || []).length;
+              const closes = (css.match(/\}/g) || []).length;
+              if (opens !== closes) throw new Error(file + ': unbalanced CSS braces');
+            }
+
+            let scriptIndex = 0;
+            for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+              const attrs = match[1];
+              const code = match[2].trim();
+              if (!code || /\bsrc\s*=/.test(attrs) || /application\/ld\+json/i.test(attrs)) continue;
+              const temp = '/tmp/kr-site-' + (++scriptIndex) + '.mjs';
+              fs.writeFileSync(temp, code);
+              execFileSync(process.execPath, ['--check', temp], { stdio: 'inherit' });
+              fs.unlinkSync(temp);
+            }
+            console.log('Validated ' + file);
+          }
+
+          const publicPages = [
+            'KRIPTOVIK/index.html',
+            'KRIPTOVIK/courses/index.html',
+            'KRIPTOVIK/shop/index.html',
+            'KRIPTOVIK/mentors/index.html'
+          ];
+          for (const file of publicPages) {
+            const html = fs.readFileSync(file, 'utf8');
+            if (!/<meta[^>]+name=["']description["']/i.test(html)) throw new Error(file + ': missing SEO description');
+            if (!/<link[^>]+rel=["']canonical["']/i.test(html)) throw new Error(file + ': missing canonical URL');
+          }
+
+          const privatePages = [
+            'KRIPTOVIK/login/index.html',
+            'KRIPTOVIK/cabinet/index.html',
+            'KRIPTOVIK/cabinet/course/index.html',
+            'KRIPTOVIK/intro-trading.html'
+          ];
+          for (const file of privatePages) {
+            const html = fs.readFileSync(file, 'utf8');
+            if (!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)) {
+              throw new Error(file + ': private page must be noindex');
+            }
+          }
+
+          const robots = fs.readFileSync('KRIPTOVIK/robots.txt', 'utf8');
+          const sitemap = fs.readFileSync('KRIPTOVIK/sitemap.xml', 'utf8');
+          if (!robots.includes('https://kriptovik-site.pages.dev/sitemap.xml')) throw new Error('robots.txt sitemap URL missing');
+          if (!sitemap.includes('<urlset') || !sitemap.includes('https://kriptovik-site.pages.dev/')) throw new Error('sitemap.xml invalid or missing domain');
+          console.log('All site quality checks passed (' + htmlFiles.length + ' HTML pages).');
+          NODE
+      - name: Check Cloudflare Pages Functions syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done < <(find KRIPTOVIK/functions -type f -name '*.js' -print0)
