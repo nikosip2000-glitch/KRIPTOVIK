@@ -41,7 +41,7 @@ export async function onRequestPost({request,env}){
   let productId=String(body.productId||body.courseId||''),product=PRODUCTS[productId];
   if(body.krAmount!==undefined){
    const amount=Number(body.krAmount);
-   if(!Number.isSafeInteger(amount)||amount<1||amount>30000)return json({ok:false,error:'Количество KR должно быть целым числом от 1 до 30 000.'},400);
+   if(!Number.isSafeInteger(amount)||amount<50||amount>30000)return json({ok:false,error:'Количество KR должно быть целым числом от 50 до 30 000.'},400);
    if(body.productId||body.courseId)return json({ok:false,error:'Некорректный запрос покупки KR.'},400);
    const tiers=[
     {limit:250,discount:0},
