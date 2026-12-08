@@ -10,6 +10,14 @@ async function ensureProgressTable(env) {
       FOREIGN KEY (user_id) REFERENCES kv_users(id) ON DELETE CASCADE
     )
   `).run();
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS kv_course_test_passes (
+      user_id TEXT NOT NULL, course_id TEXT NOT NULL,
+      score INTEGER NOT NULL, verified_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, course_id),
+      FOREIGN KEY (user_id) REFERENCES kv_users(id) ON DELETE CASCADE
+    )
+  `).run();
 }
 
 const STATUS_RANK = {'Новичок':0,'Ученик':1,'Мастер':2,'Трейдер':3,'Аналитик':4};
@@ -46,6 +54,34 @@ async function syncLearningRewards(env,userId,courseId,progress) {
 }
 
 const COURSE_REWARDS = {"intro-trading":50,"crypto-basics":100,"crypto-everyday":80,"walt-wallet":150,"crypto-market":150,"crypto-wallets":100,"forex-basics":150,"forex-mt5":120,"gold-basics":200,"gold-tuda-suda":300,"algo-basics":100,"algo-mt5":120,"algo-strategies":150,"algo-testing":120,"algo-multibot":500};
+const COURSE_TEST_ANSWERS = {
+  "intro-trading":[1,2,0,3,1,2,0,3,2,1],
+  "crypto-basics":[0,1,2,0,1,2,1,2,1,1],
+  "crypto-everyday":[1,1,2,1,1,1,1,2,1,3],
+  "walt-wallet":[0,1,2,1,0,2,1,2,0,2],
+  "crypto-market":[0,1,0,0,1,1,0,1,1,1],
+  "crypto-wallets":[0,1,2,1,0,1,1,0,2,1],
+  "forex-basics":[0,0,1,0,0,0,0,0,0,1],
+  "forex-mt5":[0,0,0,0,0,0,0,0,0,0],
+  "gold-basics":[0,0,1,0,0,0,0,0,0,1],
+  "gold-tuda-suda":[0,0,1,0,0,0,0,0,0,0],
+  "algo-basics":[0,1,0,2,0,0,0,0,0,1],
+  "algo-mt5":[0,0,0,0,0,0,0,0,1,1],
+  "algo-strategies":[0,0,0,0,0,0,1,0,0,1],
+  "algo-testing":[0,0,1,0,0,0,0,0,0,0],
+  "algo-multibot":[0,0,0,0,0,0,0,0,1,0]
+};
+function validateCourseQuiz(courseId, answers) {
+  const expected = COURSE_TEST_ANSWERS[courseId];
+  if (!expected || !Array.isArray(answers) || answers.length !== expected.length) return 0;
+  let score = 0;
+  for (let i = 0; i < expected.length; i++) {
+    const answer = answers[i];
+    if (!Number.isInteger(answer) || answer < 0 || answer > 3) return 0;
+    if (answer === expected[i]) score++;
+  }
+  return score;
+}
 const COURSE_STAGE_COUNTS = {'intro-trading':7,'crypto-everyday':6,'walt-wallet':6,'crypto-basics':6,'crypto-market':6,'crypto-wallets':6,'forex-basics':6,'forex-mt5':6,'gold-basics':6,'gold-tuda-suda':6,'algo-basics':6,'algo-mt5':6,'algo-strategies':6,'algo-testing':6,'algo-multibot':6};
 function requestedCourseId(request) { const id = new URL(request.url).searchParams.get('courseId') || 'intro-trading'; return Object.prototype.hasOwnProperty.call(COURSE_REWARDS,id) ? id : null; }
 const PAID_COURSES = new Set(["walt-wallet","crypto-market","crypto-wallets","forex-basics","forex-mt5","gold-basics","gold-tuda-suda","algo-mt5","algo-strategies","algo-testing","algo-multibot"]);
@@ -83,20 +119,40 @@ export async function onRequestPost({ request, env }) {
     if (!courseId) return json({ ok: false, error: 'Неизвестный курс.' }, 400);
     if (!(await hasCourseAccess(env,user.id,courseId))) return json({ ok:false,error:'Сначала приобрети курс или получи доступ от владельца.',paymentRequired:true },403);
     if (!body.progress || typeof body.progress !== 'object' || Array.isArray(body.progress)) return json({ ok: false, error: 'Некорректный прогресс.' }, 400);
+    await ensureProgressTable(env);
+    const stageCount = COURSE_STAGE_COUNTS[courseId];
+    const testIndex = stageCount - 1;
+    const testKey = testIndex + '-0';
+    const hasTestFlag = body.progress[testKey] === true;
+    const existingPass = await env.DB.prepare('SELECT score FROM kv_course_test_passes WHERE user_id=? AND course_id=? LIMIT 1').bind(user.id,courseId).first();
+    const submittedScore = hasTestFlag ? validateCourseQuiz(courseId, body.quizAnswers) : 0;
+    if (hasTestFlag && !existingPass && submittedScore < 8) {
+      return json({ ok:false, error:'Сервер не подтвердил итоговый тест. Ответь на вопросы ещё раз.', quizVerificationFailed:true },403);
+    }
+    if (hasTestFlag && submittedScore >= 8) {
+      await env.DB.prepare('INSERT OR IGNORE INTO kv_course_test_passes(user_id,course_id,score,verified_at) VALUES(?,?,?,?)')
+        .bind(user.id,courseId,submittedScore,Math.floor(Date.now()/1000)).run();
+    }
+    if (Object.keys(body.progress).length === 0) {
+      await env.DB.prepare('DELETE FROM kv_course_test_passes WHERE user_id=? AND course_id=?').bind(user.id,courseId).run();
+    }
+    const verifiedPass = hasTestFlag && (!!existingPass || submittedScore >= 8);
     const clean = {};
     for (const [key, value] of Object.entries(body.progress).slice(0, 100)) {
-      if (/^(?:[0-7]-[0-9]|module-[0-7]-passed)$/.test(key) && value === true) clean[key] = true;
+      const match = /^(\\d+)-0$/.exec(key);
+      if (!match || value !== true) continue;
+      const index = Number(match[1]);
+      if (index >= 0 && index < testIndex) clean[key] = true;
+      else if (index === testIndex && verifiedPass) clean[key] = true;
     }
-    await ensureProgressTable(env);
     await env.DB.prepare(`
       INSERT INTO kv_course_progress (user_id, course_id, progress_json, updated_at)
       VALUES (?, ?, ?, ?)
       ON CONFLICT(user_id, course_id) DO UPDATE SET progress_json = excluded.progress_json, updated_at = excluded.updated_at
     `).bind(user.id, courseId, JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
-    const stageCount = COURSE_STAGE_COUNTS[courseId];
-    const completed = stageCount>0 && Array.from({length:stageCount},(_,i)=>clean[i+'-0']===true).every(Boolean);
+    const completed = Array.from({length:stageCount},(_,i)=>clean[i+'-0']===true).every(Boolean);
     let rewardKR = 0;
-    if (completed) {
+    if (completed && verifiedPass) {
       const rewardAmount = COURSE_REWARDS[courseId];
       const rewardResult = await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,'reward',?,?,?)`)
         .bind(crypto.randomUUID(),user.id,rewardAmount,'Награда за завершение курса: '+courseId,'course-completion:'+user.id+':'+courseId,Math.floor(Date.now()/1000)).run();
