@@ -565,7 +565,7 @@ function setCat(cat){
         
       </div>
       <div class="b-side">
-        <div class="price">${x.p}<span>${x.ps}</span></div>
+        <div class="price">${x.p}<span>${x.ps}</span></div>${x.p!=='Бесплатно'?'<div style="color:#ffe066;font-size:13px;font-weight:800;margin-top:5px">Или '+courseKRPrice(x.courseId).toLocaleString('ru-RU')+' KR · скидка 10%</div>':''}
         <div class="b-btns">
           <button class="btn-g" onclick="openC('${cat}',${i})">Подробнее</button>
         </div>
