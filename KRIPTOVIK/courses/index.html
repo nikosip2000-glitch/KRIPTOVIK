@@ -749,7 +749,7 @@ async function startSelfStudy(button,currency='usdt'){
     if(response.status===401)throw new Error('Сессия завершилась. Войди снова.');
     if(data.alreadyOwned){location.href='../cabinet/?course='+encodeURIComponent(courseId);return;}
     if(!response.ok||!data.ok)throw new Error(data.error||(data.insufficientBalance?'Недостаточно KR на балансе.':'Не удалось оплатить курс за KR.'));
-    document.getElementById('cryptoPayStatus').textContent='Курс куплен! Списано '+formatKR(data.spentKR)+'. Доступ добавлен в личный кабинет.';
+    document.getElementById('cryptoPayStatus').textContent='Курс куплен! Списано '+formatKR(data.spentKR)+'. Начислено '+formatKR(data.rewardKR)+' бонуса за покупку. Доступ добавлен в личный кабинет.';
     document.getElementById('krConfirmBuy').textContent='Готово!';
     pendingKRPurchase=null;
     setTimeout(()=>location.href='../cabinet/?course='+encodeURIComponent(courseId),1400);
