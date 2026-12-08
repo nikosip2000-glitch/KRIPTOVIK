@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="KRIPTOVIK — Экосистема трейдинга и софт MT5">
 <meta name="twitter:description" content="KRIPTOVIK — обучение трейдингу криптовалютами, Forex, золотом и акциями. Курсы для начинающих и опытных трейдеров, торговые роботы и индикаторы для MetaTrader 5.">
 <title>KRIPTOVIK — Экосистема трейдинга и софт MT5</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="/logo.png">
 <style>
 :root{--bg:#060608;--g1:#ffe066;--g2:#f5b027;--g3:#9e6600;--bdr:#f5b02740}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -208,6 +208,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 @media(max-width:600px){.kv-intro-coin-stage{width:min(78vw,340px);height:min(78vw,340px);margin-bottom:20px}.kv-intro-coin-stage .course-transition__coin{width:80%}}
 .kv-intro-name{display:flex;justify-content:center;gap:clamp(0px,.5vw,6px);white-space:nowrap;font-size:clamp(42px,10vw,116px);font-weight:1000;letter-spacing:clamp(1px,.55vw,8px);line-height:1.04;text-shadow:0 0 35px #f5b02766}
 .kv-intro-name span{display:inline-block;background:linear-gradient(180deg,#fff9d8 0%,#ffe066 35%,#e8a51c 70%,#8c5700 100%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(55px) scale(.65) skewX(-12deg);filter:blur(8px);animation:kvLetterReveal .72s cubic-bezier(.16,1,.3,1) calc(1.75s + var(--i)*.075s) forwards}
+@media(max-width:600px){.kv-intro-name span{opacity:1!important;transform:none!important;filter:none!important;animation:kvLetterReveal .35s ease both!important;animation-delay:calc(.12s + var(--i)*.045s)!important}}
 .kv-intro-tag{margin-top:20px;color:#e8d7ad;font-size:clamp(11px,2vw,19px);font-weight:800;letter-spacing:clamp(2px,.75vw,8px);text-transform:uppercase;opacity:0;transform:translateY(14px);animation:kvTagReveal .75s ease 2.8s forwards}
 .kv-intro-line{width:min(520px,78vw);height:2px;margin-top:27px;background:linear-gradient(90deg,transparent,#ffe066,#f5b027,#fff2bf,#f5b027,transparent);transform:scaleX(0);box-shadow:0 0 18px #f5b027;animation:kvLineReveal .9s cubic-bezier(.16,1,.3,1) 3s forwards}
 .kv-intro-skip{position:absolute;z-index:5;right:clamp(16px,3vw,34px);bottom:clamp(16px,3vw,30px);border:1px solid #f5b02777;background:#09090dcc;color:#f8d77b;border-radius:999px;padding:10px 17px;font:700 11px system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:.2s}
@@ -321,6 +322,12 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   .onfin-box{padding:18px 15px}
 }
 </style>
+
+<style id="kr-mobile-navigation-fix">
+@media screen and (max-width:900px){.nav .brand-box{align-items:center!important;align-self:center!important}.nav .bot-slot{position:relative!important;inset:auto!important;right:auto!important;bottom:auto!important;top:auto!important;left:auto!important;transform:none!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;flex:0 0 42px!important;width:42px!important;height:42px!important}.nav .bot{position:relative!important;inset:auto!important;transform:none!important;margin:0!important}.nav .logo{align-items:center!important;min-height:42px}.nav .logo img{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;object-fit:contain!important;border-radius:50%;overflow:visible}.nav .menu{overflow-x:visible!important;overflow-y:visible!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4px!important}.nav .menu>li{position:relative!important}.nav .menu .drop{display:none!important;position:fixed!important;top:auto;left:auto;min-width:190px;max-width:calc(100vw - 24px);max-height:55vh;overflow-y:auto;z-index:10020!important;opacity:1!important;visibility:visible!important;transform:none!important;background:linear-gradient(180deg,#17171d,#09090d)!important;border:1px solid #f5b02766!important;box-shadow:0 16px 35px #000!important}.nav .menu>li.kv-mobile-open>.drop{display:block!important}.nav .menu .drop a{display:block!important;opacity:1!important;transform:none!important;white-space:normal!important;padding:12px 14px!important}.nav .menu>li.kv-mobile-open>a{color:#ffe066!important;background:#f5b02718!important}}
+@media screen and (max-width:640px){.nav .brand-box{gap:8px!important}.nav .logo{gap:7px!important}.nav .logo img{width:40px!important;height:40px!important;flex-basis:40px!important;max-width:40px!important;max-height:40px!important}.nav .bot-slot{width:40px!important;height:40px!important;flex-basis:40px!important}.nav .bot{width:40px!important;height:38px!important}.course-tabs,.category-tabs,.cat-tabs,.course-categories,.p-tabs,.my-course-tabs,.purchase-tabs{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none!important;padding:3px 4px 10px!important;margin-left:0!important;margin-right:0!important}.course-tabs>*,.category-tabs>*,.cat-tabs>*,.course-categories>*,.p-tabs>*,.my-course-tabs>*,.purchase-tabs>*{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start}.my-course-tab{flex:0 0 auto!important;min-width:max-content!important}.sidebottom,.side-toggle,#collapse{display:none!important}.side{min-height:0!important}.topright .avatar img,.site-account-avatar img,.home-account-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}}
+@media screen and (max-width:380px){.nav .logo span{font-size:13px!important}.nav .brand-box{gap:6px!important}}
+</style>
 </head>
 <body>
 
@@ -414,13 +421,13 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
     try{sessionStorage.setItem('kv_home_intro_seen','1')}catch(e){}
   }
   intro.addEventListener('animationend',e=>{if(e.animationName==='kvIntroExit')finish()});
-  document.getElementById('kvIntroSkip').addEventListener('click',finish);
+  document.getElementById('kvIntroSkip').addEventListener('click',finish);window.setTimeout(finish,7600);
   window.addEventListener('pageshow',()=>{if(window.__kvHomeIntroSeen)finish()},{once:true});
 })();
 </script>
 
 <header><div class="hdr-bg"></div><div class="nav">
-<div class="brand-box"><a href="index.html" class="logo"><img src="logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
+<div class="brand-box"><a href="index.html" class="logo"><img src="/logo.png" alt="Монета KR"><span class="gold">KRIPTOVIK</span></a><div class="bot-slot"><div class="bot" id="bot" role="button" tabindex="0" aria-label="Открыть AI-менеджера"><div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye" id="re"><div class="pupil"></div></div></div><div class="mouth"></div><div class="jet"></div></div></div></div>
 <ul class="menu"><li><a href="courses/index.html">Курсы <span>▾</span></a><div class="drop"><a href="courses/index.html#crypto">Крипта</a><a href="courses/index.html#forex">Форекс</a><a href="courses/index.html#algo">Алготрейдинг</a><a href="courses/index.html#psy">Психология</a></div></li>
 <li><a href="shop/index.html">Магазин <span>▾</span></a><div class="drop"><a href="shop/index.html#bots">Торговые боты</a><a href="shop/index.html#ind">Индикаторы</a><a href="shop/index.html#tariffs">Тарифы</a></div></li>
 <li><a href="mentors/index.html">Наставники <span>▾</span></a><div class="drop"><a href="mentors/index.html?mentor=kr">KRIPTOVIK</a><a href="mentors/index.html?mentor=baz">Александр Базылев</a><a href="mentors/index.html?mentor=gaz">Марат Газизов</a></div></li>
@@ -544,7 +551,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
   </div>
   <div class="m-grid">
     <a class="m-card mentor-link" href="mentors/index.html?mentor=kr" id="kr">
-      <div><div class="m-top"><div class="m-ava"><img src="logo.png" alt="KR"></div><div><span class="m-role">Основатель • Алго-лаборатория</span><div class="m-name">KRIPTOVIK</div></div></div><p class="m-desc">Архитектор торговых систем и софта для MetaTrader 5. Переводит хаос рынка в понятную математику, пишет логику роботов и индикаторов, держит вайб всей банды на максимуме.</p></div>
+      <div><div class="m-top"><div class="m-ava"><img src="/logo.png" alt="KR"></div><div><span class="m-role">Основатель • Алго-лаборатория</span><div class="m-name">KRIPTOVIK</div></div></div><p class="m-desc">Архитектор торговых систем и софта для MetaTrader 5. Переводит хаос рынка в понятную математику, пишет логику роботов и индикаторов, держит вайб всей банды на максимуме.</p></div>
       <div class="m-tags"><span>Алготрейдинг MT5</span><span>Авторские стратегии</span><span>Разработка индикаторов</span></div>
     </a>
     <a class="m-card mentor-link" href="mentors/index.html?mentor=baz" id="baz">
@@ -723,7 +730,7 @@ footer{padding:44px 0 26px;color:#9ca3af;font-size:13.5px}
 
 <footer><div class="wrap">
   <div class="ft-top">
-    <a href="index.html" class="logo"><img src="logo.png" alt=""><span class="gold">KRIPTOVIK</span></a>
+    <a href="index.html" class="logo"><img src="/logo.png" alt=""><span class="gold">KRIPTOVIK</span></a>
     <div class="ft-links"><a href="#about">О нас</a><a href="mentors/index.html">Наставники</a><a href="#process">Как работаем</a><a href="#program">8 уровней</a><a href="#faq">Вопросы</a><a href="#onfin">OnFin</a></div>
   </div>
   <div class="ft-bot">
@@ -786,10 +793,12 @@ bot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chat.cla
 async function send(){const input=document.getElementById('ci'),body=document.getElementById('cb'),btn=document.querySelector('.chat-f button');const message=input.value.trim();if(!message||send.busy)return;const history=[...body.querySelectorAll('.msg')].slice(-10).map(el=>({role:el.classList.contains('u')?'user':'assistant',content:el.textContent.trim()})).filter(x=>x.content);send.busy=true;btn.disabled=true;btn.textContent='…';const u=document.createElement('div');u.className='msg u';u.textContent=message;body.appendChild(u);input.value='';const p=document.createElement('div');p.className='msg ai';p.textContent='Думаю…';body.appendChild(p);body.scrollTop=body.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,userName:window.koreshVisitorName||'Незнакомец'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Не удалось связаться с ИИ.');p.textContent=d.reply||'Не удалось сформировать ответ.';}catch(e){p.textContent=e.message||'Сейчас не удалось связаться с ИИ. Попробуй ещё раз.';}finally{send.busy=false;btn.disabled=false;btn.textContent='➤';body.scrollTop=body.scrollHeight;}}
 
 window.koreshVisitorName='Незнакомец';
-(async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)return;const data=await response.json(),u=data.user||data;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.name||u.display_name||u.login||'Пользователь';window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';document.getElementById('homeLogin').style.display='none';document.getElementById('homeAccount').style.display='flex';document.getElementById('homeAccountName').textContent=name;document.getElementById('homeAccountStatus').textContent=u.status||'Новичок';const avatar=document.getElementById('homeAccountAvatar');if(u.avatarData||u.avatar_data){const img=document.createElement('img');img.src=u.avatarData||u.avatar_data;img.alt='Фото профиля';avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}catch(e){}})();
+(async()=>{try{const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});if(!response.ok)return;const data=await response.json(),u=data.user||data;if(!u||!(u.login||u.username||u.display_name||u.displayName||u.fullName||u.name))return;const name=u.fullName||u.full_name||u.name||u.display_name||u.displayName||u.login||u.username||'Пользователь';window.koreshVisitorName=name;const welcome=document.querySelector('#cb .msg.ai');if(welcome)welcome.textContent='ЁУЁУЁУ, '+name+'! Я ИИ-помощник KRIPTOVIK. Меня зовут Кореш. Спрашивай, что хочешь!)';document.getElementById('homeLogin').style.display='none';document.getElementById('homeAccount').style.display='flex';document.getElementById('homeAccountName').textContent=name;document.getElementById('homeAccountStatus').textContent=u.status||'Новичок';const avatar=document.getElementById('homeAccountAvatar');const avatarSrc=u.avatarData||u.avatar_data||u.avatarUrl||u.avatar_url||u.photoUrl||u.photo_url||u.avatar||'';if(avatarSrc){const img=document.createElement('img');img.src=avatarSrc;img.alt='Фото профиля';img.loading='eager';img.onerror=()=>{img.remove();avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'};avatar.textContent='';avatar.appendChild(img)}else avatar.textContent=name.trim().charAt(0).toUpperCase()||'K'}catch(e){}})();
 
 
 
 </script>
+
+<script id="kr-mobile-navigation-script">(function(){function init(){const mobile=()=>window.matchMedia('(max-width:900px)').matches;document.querySelectorAll('.nav .menu>li').forEach(li=>{const link=li.querySelector(':scope>a'),drop=li.querySelector(':scope>.drop');if(!link||!drop||li.dataset.kvMobileMenuBound)return;li.dataset.kvMobileMenuBound='1';link.addEventListener('click',function(e){if(!mobile())return;e.preventDefault();const opening=!li.classList.contains('kv-mobile-open');document.querySelectorAll('.nav .menu>li.kv-mobile-open').forEach(other=>{other.classList.remove('kv-mobile-open');const d=other.querySelector(':scope>.drop');if(d)d.style.cssText=''});if(opening){li.classList.add('kv-mobile-open');const r=link.getBoundingClientRect();drop.style.top=Math.min(window.innerHeight-180,r.bottom+6)+'px';drop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-220))+'px';}})});if(!document.documentElement.dataset.kvOutsideBound){document.documentElement.dataset.kvOutsideBound='1';document.addEventListener('click',e=>{if(!e.target.closest('.nav .menu'))document.querySelectorAll('.nav .menu>li.kv-mobile-open').forEach(li=>{li.classList.remove('kv-mobile-open');const d=li.querySelector(':scope>.drop');if(d)d.style.cssText=''})});window.addEventListener('resize',()=>{if(!mobile())document.querySelectorAll('.nav .menu>li.kv-mobile-open').forEach(li=>{li.classList.remove('kv-mobile-open');const d=li.querySelector(':scope>.drop');if(d)d.style.cssText=''})},{passive:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 </body>
 </html>
