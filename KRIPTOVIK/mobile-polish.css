@@ -197,3 +197,173 @@
   .course-step-nav { grid-template-columns: minmax(0, 1fr) !important; }
   .topright { gap: 5px !important; }
 }
+
+
+/* Telegram Mini App: unified compact mobile site header.
+   Kept in a mobile-only media query so desktop remains unchanged. */
+@media screen and (max-width: 760px) {
+  header { width: 100% !important; max-width: 100vw !important; overflow: visible !important; }
+  header .nav {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    gap: 7px 8px !important;
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px !important;
+  }
+  header .nav > .brand-box {
+    order: 0 !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  header .nav > .brand-box > .logo {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  header .nav > .brand-box > .logo img {
+    display: block !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    object-fit: contain !important;
+  }
+  header .nav > .brand-box > .logo span {
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+  }
+  header .nav > .brand-box > .bot-slot {
+    display: flex !important;
+    flex: 0 0 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+  }
+  header .nav > .brand-box > .bot-slot > .bot {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  header .nav > .btn-g,
+  header .nav > .home-account,
+  header .nav > .site-account {
+    order: 1 !important;
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    width: auto !important;
+    max-width: 44% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  header .nav > .home-account,
+  header .nav > .site-account { display: flex; align-items: center; }
+  header .home-account-link,
+  header .site-account-link { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
+  header .home-account-meta,
+  header .site-account-meta { display: none !important; }
+  header .home-account-avatar,
+  header .site-account-avatar { flex: 0 0 30px !important; width: 30px !important; height: 30px !important; }
+  header .nav > .menu {
+    order: 2 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    padding: 2px 0 0 !important;
+    overflow: visible !important;
+    flex-wrap: nowrap !important;
+    justify-content: stretch !important;
+    align-items: stretch !important;
+    list-style: none !important;
+  }
+  header .nav > .menu > li {
+    position: relative !important;
+    display: block !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  header .nav > .menu > li > a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 7px 3px !important;
+    border: 1px solid rgba(245,176,39,.18) !important;
+    border-radius: 8px !important;
+    font-size: 10.5px !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    transform: none !important;
+  }
+  header .nav > .menu > li > a span { font-size: 9px !important; }
+  header .nav > .menu > li > .drop {
+    display: none !important;
+    position: absolute !important;
+    top: calc(100% + 5px) !important;
+    left: 0 !important;
+    right: auto !important;
+    min-width: 170px !important;
+    max-width: min(82vw, 260px) !important;
+    padding: 6px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    z-index: 10020 !important;
+    background: linear-gradient(180deg,#14141a,#0b0b0f) !important;
+    border: 1px solid var(--bdr) !important;
+    border-radius: 11px !important;
+    box-shadow: 0 14px 30px #000c !important;
+  }
+  header .nav > .menu > li.kv-mobile-open > .drop { display: block !important; }
+  header .nav > .menu > li > .drop a {
+    display: block !important;
+    min-height: 40px !important;
+    padding: 10px 11px !important;
+    font-size: 12px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+@media screen and (max-width: 360px) {
+  header .nav { padding-left: 8px !important; padding-right: 8px !important; gap: 6px !important; }
+  header .nav > .brand-box > .logo { font-size: 13px !important; }
+  header .nav > .brand-box > .logo img { flex-basis: 32px !important; width: 32px !important; height: 32px !important; }
+  header .nav > .brand-box > .bot-slot { flex-basis: 32px !important; width: 32px !important; min-width: 32px !important; height: 32px !important; }
+  header .nav > .brand-box > .bot-slot > .bot { flex-basis: 32px !important; width: 32px !important; height: 30px !important; }
+  header .nav > .menu > li > a { font-size: 9.5px !important; }
+}
