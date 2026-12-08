@@ -20,8 +20,8 @@ const COURSE_GROUPS = {
 };
 async function syncLearningRewards(env,userId,courseId,progress) {
   const stageCount=COURSE_STAGE_COUNTS[courseId]||0;
-  const lessonsDone=stageCount>0&&Array.from({length:stageCount},(_,i)=>progress[i+'-0']===true).every(Boolean);
-  const testPassed=courseId==='intro-trading' ? progress['module-0-passed']===true : Object.keys(progress).some(k=>/module-\\d+-passed/.test(k)&&progress[k]===true);
+  const lessonsDone=stageCount>1&&Array.from({length:stageCount-1},(_,i)=>progress[i+'-0']===true).every(Boolean);
+  const testPassed=progress[(stageCount-1)+'-0']===true;
   if(!lessonsDone||!testPassed)return {unlocked:false,status:null};
   const row=await env.DB.prepare('SELECT status,achievements_json FROM kv_users WHERE id=? LIMIT 1').bind(userId).first();
   if(!row)return {unlocked:false,status:null};
@@ -94,7 +94,7 @@ export async function onRequestPost({ request, env }) {
       ON CONFLICT(user_id, course_id) DO UPDATE SET progress_json = excluded.progress_json, updated_at = excluded.updated_at
     `).bind(user.id, courseId, JSON.stringify(clean), Math.floor(Date.now() / 1000)).run();
     const stageCount = COURSE_STAGE_COUNTS[courseId];
-    const completed = Array.from({length:stageCount},(_,i)=>clean[i+'-0']===true).every(Boolean);
+    const completed = stageCount>0 && Array.from({length:stageCount},(_,i)=>clean[i+'-0']===true).every(Boolean);
     let rewardKR = 0;
     if (completed) {
       const rewardAmount = COURSE_REWARDS[courseId];
