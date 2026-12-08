@@ -43,7 +43,7 @@ export async function onRequestPost({request,env}){
    const amount=Number(body.krAmount);
    if(!Number.isSafeInteger(amount)||amount<50||amount>30000)return json({ok:false,error:'Количество KR должно быть целым числом от 50 до 30 000.'},400);
    if(body.productId||body.courseId)return json({ok:false,error:'Некорректный запрос покупки KR.'},400);
-   const price=(amount*10).toFixed(2);
+   const price=(amount*0.1).toFixed(2);
    productId='kr-custom-'+amount;
    product={type:'kr_topup',title:amount.toLocaleString('ru-RU')+' KR',amount:price};
   }
