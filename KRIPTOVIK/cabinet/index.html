@@ -665,12 +665,7 @@ body.achievement-modal-open{overflow:hidden}
 <p id="krPayMessage" class="muted" role="status" aria-live="polite"></p>
 <h2 class="sectiontitle">История операций</h2>
 <div id="krHistory" class="panel"><div class="muted">Загружаем историю…</div></div>
-<div class="panel" style="margin-top:18px;border-color:rgba(245,176,39,.3)">
- <span class="eyebrow">KRIPTOVIK COIN • KR → USDT</span><h3 style="margin:6px 0">Обмен KR на USDT</h3>
- <div id="krExchangeNotice" class="muted">Проверяем доступность обмена…</div>
- 
- <div id="krExchangeHistory" style="margin-top:14px"></div>
-</div>
+
 
 </section>
 <section id="page-games" class="hidden"><div class="kr-games-hero"><div class="kr-games-orbit">🎮</div><span class="eyebrow">KRIPTOVIK • GAME CENTER</span><h2>Игровой центр</h2><p>Здесь будут игры, в которых можно зарабатывать KR за активность, задания и достижения.</p><div class="kr-games-coming">Первые игры скоро появятся</div><button class="goldbtn" type="button" onclick="showPage('kr')">← Вернуться к балансу KR</button></div></section>
@@ -811,19 +806,6 @@ async function submitKRExchange(){
  if(msg)msg.textContent='Отправляем заявку…';
  try{const r=await fetch('/api/kr/exchange',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({krAmount:amount,network,walletAddress:address})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось создать заявку');if(msg)msg.textContent='Заявка создана. KR зарезервированы до решения владельца.';const amountField=document.getElementById('krExchangeAmount');if(amountField)amountField.value='';await loadKRWallet();setTimeout(closeKRWithdrawModal,1200);}
  catch(e){if(msg)msg.textContent=e.message||'Ошибка отправки заявки';}
-}
-async function loadKRExchange(){
- const notice=document.getElementById('krExchangeNotice'),history=document.getElementById('krExchangeHistory'),admin=document.getElementById('krExchangeAdmin');
- const amountInput=document.getElementById('krExchangeAmount');if(amountInput)amountInput.oninput=updateKRExchangeEstimate;
- if(admin)admin.classList.toggle('hidden',!isAdmin);
- try{
-  const r=await fetch('/api/kr/exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
-  if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить обмен');
-  const s=d.settings||{};
-  window.krExchangeRate=Number(s.rateKrPerUsdt)||10;const exchangeForm=document.getElementById('krExchangeForm');if(exchangeForm)exchangeForm.classList.toggle('hidden',!s.enabled);if(notice)notice.innerHTML=s.enabled?'<span style="color:var(--green);font-weight:800">Обмен доступен.</span> Курс: '+escapeAdminText(s.rateKrPerUsdt)+' KR за 1 USDT. Перед отправкой проверь сеть и адрес — ошибочную выплату нельзя отменить.':'<b>Обмен скоро будет доступен.</b><br>Создание заявок и списание KR сейчас отключены. Текущий курс '+escapeAdminText(s.rateKrPerUsdt)+' KR за 1 USDT — предварительная настройка, не предложение обмена.';
-  if(history)history.innerHTML=(d.requests||[]).length?(d.requests||[]).map(x=>'<div class="rowline"><div><b>'+Number(x.krAmount).toLocaleString('ru-RU')+' KR → '+(Number(x.usdtAmountCents)/100).toFixed(2)+' USDT</b><div class="muted" style="font-size:11px">'+escapeAdminText(x.network)+' · '+escapeAdminText(x.status)+' · '+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b>'+({pending:'Ожидает',approved:'Одобрена',rejected:'Отклонена',paid:'Выплачена',cancelled:'Отменена'}[x.status]||x.status)+'</b></div>').join(''):'<div class="muted">Заявок на обмен пока нет.</div>';
-
- }catch(e){if(notice)notice.textContent=e.message||'Ошибка загрузки обмена';if(history)history.textContent='История заявок временно недоступна.';}
 }
 async function loadKRExchangeAdminSettings(){const msg=document.getElementById('krExchangeAdminMessage');try{const r=await fetch('/api/admin/kr-exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить настройки обмена');const x=d.settings||{};document.getElementById('krExRate').value=x.rateKrPerUsdt||'10';document.getElementById('krExMin').value=x.minKr||50;document.getElementById('krExMax').value=x.maxKr||30000;document.getElementById('krExEnabled').value=x.enabled?'1':'0';[['krExTRC','TRC20'],['krExERC','ERC20'],['krExTON','TON']].forEach(([id,n])=>document.getElementById(id).checked=(x.allowedNetworks||[]).includes(n));if(msg)msg.textContent='Настройки загружены.';}catch(e){if(msg)msg.textContent=e.message||'Ошибка загрузки настроек';}}
 async function loadKRExchangeAdminRequests(){
