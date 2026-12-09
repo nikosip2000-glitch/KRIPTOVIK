@@ -543,6 +543,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 .kr-custom-preview{margin-top:11px;color:#aaa8b0;font-size:13px;line-height:1.5}.kr-custom-preview b{font-weight:900}
 @media(max-width:600px){.kr-custom-banner{grid-template-columns:minmax(0,1fr) 94px;gap:8px 6px;padding:17px 14px}.kr-custom-coin{width:88px;height:88px}.kr-custom-copy .eyebrow{font-size:9px;letter-spacing:.08em}.kr-custom-copy h3{font-size:19px}.kr-custom-copy p{font-size:11px}.kr-custom-entry{padding:13px 12px}.kr-custom-controls{align-items:stretch}.kr-custom-input{flex-basis:100%;max-width:none}.kr-custom-controls .goldbtn{width:100%}}
 @media(prefers-reduced-motion:reduce){.kr-custom-coin-jump,.kr-custom-coin-spin,.kr-custom-coin:before{animation:none!important}}
+
+/* Dedicated animation for the WITHDRAW modal coin */
+#krWithdrawModal .kr-custom-coin{perspective:1000px;filter:drop-shadow(0 0 12px #ffe066) drop-shadow(0 0 32px #f5b027);}
+#krWithdrawModal .kr-custom-coin:before{animation:krWithdrawGlow 2.6s ease-in-out infinite alternate!important;}
+#krWithdrawModal .kr-custom-coin-jump{transform-style:preserve-3d;will-change:transform;animation:krWithdrawFloat 3.2s ease-in-out infinite!important;}
+#krWithdrawModal .kr-custom-coin-spin{transform-style:preserve-3d;will-change:transform;animation:krWithdrawSpin 3.2s linear infinite!important;}
+@keyframes krWithdrawFloat{0%,100%{transform:translate3d(0,0,0) rotateZ(-2deg)}50%{transform:translate3d(0,-20px,0) rotateZ(2deg)}}
+@keyframes krWithdrawSpin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@keyframes krWithdrawGlow{from{opacity:.45;transform:scale(.88)}to{opacity:.95;transform:scale(1.16)}}
 </style>
 <style id="kr-payment-modal-style">
 #krPaymentModal{position:fixed;inset:0;z-index:99999;background:#000e;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;visibility:hidden;transition:.22s}
