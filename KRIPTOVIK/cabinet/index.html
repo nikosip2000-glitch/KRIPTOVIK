@@ -813,7 +813,7 @@ async function submitKRExchange(){
 }
 async function loadKRExchange(){
  const notice=document.getElementById('krExchangeNotice'),history=document.getElementById('krExchangeHistory'),admin=document.getElementById('krExchangeAdmin');
- document.getElementById('krExchangeAmount')?.addEventListener('input',updateKRExchangeEstimate);
+ const amountInput=document.getElementById('krExchangeAmount');if(amountInput)amountInput.oninput=updateKRExchangeEstimate;
  if(admin)admin.classList.toggle('hidden',!isAdmin);
  try{
   const r=await fetch('/api/kr/exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
