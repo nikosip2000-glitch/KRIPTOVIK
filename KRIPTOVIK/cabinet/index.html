@@ -828,16 +828,10 @@ async function submitKRExchange(){
 }
 async function loadKRExchangeAdminSettings(){const msg=document.getElementById('krExchangeAdminMessage');try{const r=await fetch('/api/admin/kr-exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить настройки обмена');const x=d.settings||{};document.getElementById('krExRate').value=x.rateKrPerUsdt||'10';document.getElementById('krExMin').value=x.minKr||50;document.getElementById('krExMax').value=x.maxKr||30000;document.getElementById('krExEnabled').value=x.enabled?'1':'0';[['krExTRC','TRC20'],['krExERC','ERC20'],['krExTON','TON']].forEach(([id,n])=>document.getElementById(id).checked=(x.allowedNetworks||[]).includes(n));if(msg)msg.textContent='Настройки загружены.';}catch(e){if(msg)msg.textContent=e.message||'Ошибка загрузки настроек';}}
 async function loadKRExchangeAdminRequests(){
- const root=document.getElementById('krExchangeAdminRequests');if(!root)return;
- if(!isAdmin){root.textContent='Доступно только владельцу KRIPTOVIK.';return;}
- root.textContent='Загружаем заявки…';
- try{
-  const r=await fetch('/api/admin/kr-exchange',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.ok)throw new Error(d.error||('Ошибка загрузки заявок ('+r.status+').'));
-  const rows=Array.isArray(d.requests)?d.requests:[];
-  root.innerHTML=rows.length?rows.map(x=>'<article class="card" style="margin:10px 0"><b>'+escapeAdminText(x.fullName||x.login||'Пользователь')+' · '+escapeAdminText(x.login||'')+'</b><p>'+Number(x.krAmount||0).toLocaleString('ru-RU')+' KR → '+(Number(x.usdtAmountCents||0)/100).toFixed(2)+' USDT · '+escapeAdminText(x.network||'—')+'</p><p style="overflow-wrap:anywhere">Кошелёк: '+escapeAdminText(x.walletAddress||'—')+'</p><p>Статус: <b>'+escapeAdminText(x.status||'—')+'</b> · '+(Number(x.createdAt)?new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU'):'—')+'</p>'+(x.adminNote?'<p>Примечание: '+escapeAdminText(x.adminNote)+'</p>':'')+(x.payoutTxHash?'<p>TXID: '+escapeAdminText(x.payoutTxHash)+'</p>':'')+(x.status==='pending'?'<button class="goldbtn" type="button" onclick="actKRExchange(\\''+x.id+'\\',\\'approve\\')">Одобрить</button> <button class="ghost" type="button" onclick="actKRExchange(\\''+x.id+'\\',\\'reject\\')">Отклонить и вернуть KR</button>':x.status==='approved'?'<button class="goldbtn" type="button" onclick="actKRExchange(\\''+x.id+'\\',\\'paid\\')">Отметить выплаченной</button>':'')+'</article>').join(''):'<div class="muted">Заявок на вывод пока нет.</div>';
- }catch(e){root.innerHTML='<div class="muted" role="alert">Не удалось загрузить заявки: '+escapeAdminText(e.message||'Ошибка запроса')+'</div>';}
+ const root=document.getElementById('krExchangeAdminRequests');if(!root||!isAdmin)return;
+ try{const r=await fetch('/api/admin/kr-exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка загрузки');
+ const rows=d.requests||[];root.innerHTML=rows.length?rows.map(x=>'<article class="card" style="margin:10px 0"><b>'+escapeAdminText(x.fullName||x.login)+' · '+escapeAdminText(x.login)+'</b><p>'+Number(x.krAmount).toLocaleString('ru-RU')+' KR → '+(Number(x.usdtAmountCents)/100).toFixed(2)+' USDT · '+escapeAdminText(x.network)+'</p><p style="overflow-wrap:anywhere">Кошелёк: '+escapeAdminText(x.walletAddress)+'</p><p>Статус: <b>'+escapeAdminText(x.status)+'</b> · '+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</p>'+(x.adminNote?'<p>Примечание: '+escapeAdminText(x.adminNote)+'</p>':'')+(x.payoutTxHash?'<p>TXID: '+escapeAdminText(x.payoutTxHash)+'</p>':'')+(x.status==='pending'?'<button class="goldbtn" type="button" onclick="actKRExchange(\''+x.id+'\',\'approve\')">Одобрить</button> <button class="ghost" type="button" onclick="actKRExchange(\''+x.id+'\',\'reject\')">Отклонить и вернуть KR</button>':x.status==='approved'?'<button class="goldbtn" type="button" onclick="actKRExchange(\''+x.id+'\',\'paid\')">Отметить выплаченной</button>':'')+'</article>').join(''):'<div class="muted">Заявок пока нет.</div>';
+ }catch(e){root.textContent=e.message||'Ошибка загрузки заявок';}
 }
 async function saveKRExchangeSettings(){
  const msg=document.getElementById('krExchangeAdminMessage');if(msg)msg.textContent='Сохраняем…';
@@ -850,7 +844,7 @@ async function actKRExchange(id,action){
  if(action==='paid'){payoutTxHash=prompt('Вставь TXID подтверждённой выплаты USDT:')||'';if(!payoutTxHash)return;}
  note=prompt(action==='reject'?'Причина отказа (необязательно):':'Примечание (необязательно):')||'';
  if(action==='reject'&&!confirm('Отклонить заявку и вернуть пользователю KR?'))return;
- try{const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,payoutTxHash,note})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось обработать заявку');await loadKRExchangeAdminRequests();await loadKRWallet();}catch(e){alert(e.message||'Ошибка обработки заявки');}
+ try{const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,payoutTxHash,note})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось обработать заявку');await loadKRWallet();}catch(e){alert(e.message||'Ошибка обработки заявки');}
 }
 let krPaymentPoll=null,krPaymentButton=null,krPaymentButtonText='';
 function restoreKRPaymentButton(){if(krPaymentButton){krPaymentButton.disabled=false;krPaymentButton.textContent=krPaymentButtonText;krPaymentButton=null;krPaymentButtonText='';}}
@@ -1049,7 +1043,7 @@ async function loadAdminUsers(){
  msg.textContent='Открой карточку клиента, чтобы посмотреть обучение и отредактировать данные.';renderAdminCRM();
  }catch(e){msg.textContent=e.message||'Не удалось загрузить CRM.';}
 }
-function setCrmTab(tab,btn){crmTab=tab;document.querySelectorAll('#page-admin .crm-tabs button').forEach(x=>x.classList.toggle('active',x===btn));const req=document.getElementById('adminKRExchangeRequests'),cards=document.getElementById('adminCrmCards'),detail=document.getElementById('adminCrmDetail'),toolbar=document.querySelector('#page-admin .crm-toolbar'),stats=document.getElementById('adminUsersStats'),msg=document.getElementById('adminUsersMessage'),show=tab==='exchange';[req,cards,detail,toolbar,stats,msg].forEach(el=>{if(el)el.classList.toggle('hidden',show);});if(show){if(req)req.classList.remove('hidden');loadKRExchangeAdminSettings();loadKRExchangeAdminRequests();}else renderAdminCRM();}
+function setCrmTab(tab,btn){crmTab=tab;document.querySelectorAll('.crm-tabs button').forEach(x=>x.classList.toggle('active',x===btn));const req=document.getElementById('adminKRExchangeRequests'),cards=document.getElementById('adminCrmCards'),detail=document.getElementById('adminCrmDetail'),toolbar=document.querySelector('#page-admin .crm-toolbar'),stats=document.getElementById('adminUsersStats'),msg=document.getElementById('adminUsersMessage'),show=tab==='exchange';[req,cards,detail,toolbar,stats,msg].forEach(el=>{if(el)el.classList.toggle('hidden',show);});if(show){loadKRExchangeAdminSettings();loadKRExchangeAdminRequests();}else renderAdminCRM();}
 function renderAdminCRM(){
  if(crmTab==='exchange')return;
  const root=document.getElementById('adminCrmCards');if(!root)return;
