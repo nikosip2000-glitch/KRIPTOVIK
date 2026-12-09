@@ -1043,7 +1043,7 @@ async function loadAdminUsers(){
  msg.textContent='Открой карточку клиента, чтобы посмотреть обучение и отредактировать данные.';renderAdminCRM();
  }catch(e){msg.textContent=e.message||'Не удалось загрузить CRM.';}
 }
-function setCrmTab(tab,btn){crmTab=tab;document.querySelectorAll('.crm-tabs button').forEach(x=>x.classList.toggle('active',x===btn));const req=document.getElementById('adminKRExchangeRequests'),cards=document.getElementById('adminCrmCards'),detail=document.getElementById('adminCrmDetail'),toolbar=document.querySelector('#page-admin .crm-toolbar'),stats=document.getElementById('adminUsersStats'),msg=document.getElementById('adminUsersMessage'),show=tab==='exchange';[req,cards,detail,toolbar,stats,msg].forEach(el=>{if(el)el.classList.toggle('hidden',show);});if(show){loadKRExchangeAdminSettings();loadKRExchangeAdminRequests();}else renderAdminCRM();}
+function setCrmTab(tab,btn){crmTab=tab;document.querySelectorAll('#page-admin .crm-tabs button').forEach(x=>x.classList.toggle('active',x===btn));const req=document.getElementById('adminKRExchangeRequests'),cards=document.getElementById('adminCrmCards'),detail=document.getElementById('adminCrmDetail'),toolbar=document.querySelector('#page-admin .crm-toolbar'),stats=document.getElementById('adminUsersStats'),msg=document.getElementById('adminUsersMessage'),show=tab==='exchange';[req,cards,detail,toolbar,stats,msg].forEach(el=>{if(el)el.classList.toggle('hidden',show);});if(show){if(req)req.classList.remove('hidden');loadKRExchangeAdminSettings();loadKRExchangeAdminRequests();}else renderAdminCRM();}
 function renderAdminCRM(){
  if(crmTab==='exchange')return;
  const root=document.getElementById('adminCrmCards');if(!root)return;
