@@ -75,17 +75,6 @@ export async function onRequestPatch({request,env}) {
       if(!results?.[1]?.meta?.changes)return json({ok:false,error:'Не удалось отклонить заявку или она уже обработана.'},409);
       return json({ok:true,status:'rejected',refundedKR:row.kr_amount});
     }
-    if(action==='cancel_approved'){
-      const refundRef='kr-exchange-cancel-refund:'+id;
-      const refund=env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-        SELECT ?,?,?,'exchange_refund',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_exchange_requests WHERE id=? AND status='approved')`)
-        .bind(crypto.randomUUID(),row.user_id,row.kr_amount,'Возврат KR: одобренная заявка на вывод отменена',refundRef,now,id);
-      const update=env.DB.prepare("UPDATE kv_kr_exchange_requests SET status='cancelled',admin_note=?,updated_at=?,processed_at=? WHERE id=? AND status='approved' AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)")
-        .bind(note||null,now,now,id,refundRef);
-      const results=await env.DB.batch([refund,update]);
-      if(!results?.[1]?.meta?.changes)return json({ok:false,error:'Не удалось отменить одобренную заявку или её статус уже изменился.'},409);
-      return json({ok:true,status:'cancelled',refundedKR:row.kr_amount});
-    }
     if(action==='paid'){
       const tx=String(body.payoutTxHash||'').trim();
       if(row.status!=='approved')return json({ok:false,error:'Выплатить можно только одобренную заявку.'},409);
