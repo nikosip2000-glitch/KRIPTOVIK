@@ -790,6 +790,7 @@ const KR_PACKAGES=[
   const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent=formattedKR;const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent=formattedKR;
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
  }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
+ loadKRExchange();
 }
 async function loadKRExchange(){
  const notice=document.getElementById('krExchangeNotice'),history=document.getElementById('krExchangeHistory'),admin=document.getElementById('krExchangeAdmin');
