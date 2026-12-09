@@ -793,7 +793,6 @@ const KR_PACKAGES=[
   const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent=formattedKR;const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent=formattedKR;
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
  }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
- loadKRExchange();
 }
 function updateKRExchangeEstimate(){
  const amount=Number(document.getElementById('krExchangeAmount')?.value),rate=Number(window.krExchangeRate||10),el=document.getElementById('krExchangeEstimate');
@@ -817,7 +816,7 @@ async function loadKRExchangeAdminRequests(){
 async function saveKRExchangeSettings(){
  const msg=document.getElementById('krExchangeAdminMessage');if(msg)msg.textContent='Сохраняем…';
  try{const body={action:'settings',rateKrPerUsdt:document.getElementById('krExRate').value,minKr:Number(document.getElementById('krExMin').value),maxKr:Number(document.getElementById('krExMax').value),enabled:document.getElementById('krExEnabled').value==='1',allowedNetworks:[['krExTRC','TRC20'],['krExERC','ERC20'],['krExTON','TON']].filter(x=>document.getElementById(x[0]).checked).map(x=>x[1])};
- const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить');if(msg)msg.textContent='Настройки сохранены. Обмен '+(body.enabled?'включён':'выключен')+'.';await loadKRExchange();
+ const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить');if(msg)msg.textContent='Настройки сохранены. Обмен '+(body.enabled?'включён':'выключен')+'.';
  }catch(e){if(msg)msg.textContent=e.message||'Ошибка сохранения';}
 }
 async function actKRExchange(id,action){
@@ -825,7 +824,7 @@ async function actKRExchange(id,action){
  if(action==='paid'){payoutTxHash=prompt('Вставь TXID подтверждённой выплаты USDT:')||'';if(!payoutTxHash)return;}
  note=prompt(action==='reject'?'Причина отказа (необязательно):':'Примечание (необязательно):')||'';
  if(action==='reject'&&!confirm('Отклонить заявку и вернуть пользователю KR?'))return;
- try{const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,payoutTxHash,note})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось обработать заявку');await loadKRExchange();await loadKRWallet();}catch(e){alert(e.message||'Ошибка обработки заявки');}
+ try{const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,payoutTxHash,note})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось обработать заявку');await loadKRWallet();}catch(e){alert(e.message||'Ошибка обработки заявки');}
 }
 let krPaymentPoll=null,krPaymentButton=null,krPaymentButtonText='';
 function restoreKRPaymentButton(){if(krPaymentButton){krPaymentButton.disabled=false;krPaymentButton.textContent=krPaymentButtonText;krPaymentButton=null;krPaymentButtonText='';}}
