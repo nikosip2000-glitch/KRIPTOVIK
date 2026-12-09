@@ -685,6 +685,23 @@ body.achievement-modal-open{overflow:hidden}
 <p id="krPayMessage" class="muted" role="status" aria-live="polite"></p>
 <h2 class="sectiontitle">История операций</h2>
 <div id="krHistory" class="panel"><div class="muted">Загружаем историю…</div></div>
+<div class="panel" style="margin-top:18px;border-color:rgba(245,176,39,.3)">
+ <span class="eyebrow">KRIPTOVIK COIN • KR → USDT</span><h3 style="margin:6px 0">Обмен KR на USDT</h3>
+ <div id="krExchangeNotice" class="muted">Проверяем доступность обмена…</div>
+ <div id="krExchangeHistory" style="margin-top:14px"></div>
+</div>
+<div id="krExchangeAdmin" class="panel hidden" style="margin-top:18px;border-color:rgba(245,176,39,.45)">
+ <span class="eyebrow">OWNER CONTROL</span><h3 style="margin:6px 0">Управление обменом KR</h3>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+  <label>Курс KR за 1 USDT<input id="krExRate" class="crm-input" value="10"></label>
+  <label>Минимум KR<input id="krExMin" class="crm-input" type="number" min="1" value="50"></label>
+  <label>Максимум KR<input id="krExMax" class="crm-input" type="number" min="1" value="30000"></label>
+  <label>Статус обмена<select id="krExEnabled" class="crm-input"><option value="0">Выключен</option><option value="1">Включён</option></select></label>
+ </div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><label><input type="checkbox" id="krExTRC" checked> TRC20</label><label><input type="checkbox" id="krExERC" checked> ERC20</label><label><input type="checkbox" id="krExTON" checked> TON</label></div>
+ <button class="goldbtn" type="button" onclick="saveKRExchangeSettings()">Сохранить настройки</button><p id="krExchangeAdminMessage" class="muted" role="status"></p>
+ <h3 style="margin-top:20px">Заявки пользователей</h3><div id="krExchangeAdminRequests" class="muted">Загружаем…</div>
+</div>
 </section>
 <section id="page-games" class="hidden"><div class="kr-games-hero"><div class="kr-games-orbit">🎮</div><span class="eyebrow">KRIPTOVIK • GAME CENTER</span><h2>Игровой центр</h2><p>Здесь будут игры, в которых можно зарабатывать KR за активность, задания и достижения.</p><div class="kr-games-coming">Первые игры скоро появятся</div><button class="goldbtn" type="button" onclick="showPage('kr')">← Вернуться к балансу KR</button></div></section>
 <div class="achievement-modal" id="achievementInfoModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="achievementModalTitle"><div class="achievement-modal-backdrop" data-achievement-modal-close></div><div class="achievement-modal-panel"><button class="achievement-modal-close" type="button" aria-label="Закрыть" data-achievement-modal-close>×</button><div class="achievement-modal-icon" id="achievementModalIcon">🎓</div><span class="eyebrow">KRIPTOVIK • ДОСТИЖЕНИЕ</span><h2 id="achievementModalTitle">Название достижения</h2><p class="achievement-modal-course" id="achievementModalCourse"></p><p id="achievementModalText"></p><button class="goldbtn" type="button" id="achievementModalGo">Перейти к курсу</button></div></div><section id="page-achievements" class="hidden"><div class="welcome"><span class="eyebrow">KRIPTOVIK • HALL OF FAME</span><h2>Коллекция достижений</h2><p>Каждый значок открывается после завершения курса и успешной сдачи итогового теста.</p><div class="achievement-summary"><b id="achievementCount">0 / 15</b><span>достижений открыто</span><strong id="achievementRank">Новичок</strong></div></div><div class="achievement-grid" id="achievementGrid"></div></section>
@@ -773,6 +790,37 @@ const KR_PACKAGES=[
   const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent=formattedKR;const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent=formattedKR;
   if(history)history.innerHTML=(d.history||[]).length?(d.history||[]).map(x=>'<div class="rowline"><div><b>'+escapeAdminText(x.description)+'</b><div class="muted" style="font-size:11px">'+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b style="color:'+(Number(x.amount)>=0?'var(--green)':'#ff9b91')+'">'+(Number(x.amount)>0?'+':'')+Number(x.amount).toLocaleString('ru-RU')+' KR</b></div>').join(''):'<div class="empty"><div class="big">🪙</div><h3>Пока операций нет</h3><p>Пополнения и игровые награды появятся здесь.</p></div>';
  }catch(e){if(balance)balance.textContent='— KR';const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent='— KR';const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent='— KR';if(history)history.innerHTML='<div class="muted">'+escapeAdminText(e.message||'Ошибка загрузки')+'</div>';}
+}
+async function loadKRExchange(){
+ const notice=document.getElementById('krExchangeNotice'),history=document.getElementById('krExchangeHistory'),admin=document.getElementById('krExchangeAdmin');
+ if(admin)admin.classList.toggle('hidden',!isAdmin);
+ try{
+  const r=await fetch('/api/kr/exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить обмен');
+  const s=d.settings||{};
+  if(notice)notice.innerHTML=s.enabled?'<span style="color:var(--green);font-weight:800">Обмен доступен.</span> Курс: '+escapeAdminText(s.rateKrPerUsdt)+' KR за 1 USDT.':'<b>Обмен скоро будет доступен.</b><br>Создание заявок и списание KR сейчас отключены. Текущий курс '+escapeAdminText(s.rateKrPerUsdt)+' KR за 1 USDT — предварительная настройка, не предложение обмена.';
+  if(history)history.innerHTML=(d.requests||[]).length?(d.requests||[]).map(x=>'<div class="rowline"><div><b>'+Number(x.krAmount).toLocaleString('ru-RU')+' KR → '+(Number(x.usdtAmountCents)/100).toFixed(2)+' USDT</b><div class="muted" style="font-size:11px">'+escapeAdminText(x.network)+' · '+escapeAdminText(x.status)+' · '+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</div></div><b>'+({pending:'Ожидает',approved:'Одобрена',rejected:'Отклонена',paid:'Выплачена',cancelled:'Отменена'}[x.status]||x.status)+'</b></div>').join(''):'<div class="muted">Заявок на обмен пока нет.</div>';
+  if(isAdmin){const rate=document.getElementById('krExRate'),min=document.getElementById('krExMin'),max=document.getElementById('krExMax'),enabled=document.getElementById('krExEnabled');if(rate)rate.value=s.rateKrPerUsdt;if(min)min.value=s.minKr;if(max)max.value=s.maxKr;if(enabled)enabled.value=s.enabled?'1':'0';['TRC','ERC','TON'].forEach((n)=>{const el=document.getElementById('krEx'+n);if(el)el.checked=(s.allowedNetworks||[]).includes(n==='TRC'?'TRC20':n==='ERC'?'ERC20':'TON');});await loadKRExchangeAdminRequests();}
+ }catch(e){if(notice)notice.textContent=e.message||'Ошибка загрузки обмена';if(history)history.textContent='История заявок временно недоступна.';}
+}
+async function loadKRExchangeAdminRequests(){
+ const root=document.getElementById('krExchangeAdminRequests');if(!root||!isAdmin)return;
+ try{const r=await fetch('/api/admin/kr-exchange',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка загрузки');
+ const rows=d.requests||[];root.innerHTML=rows.length?rows.map(x=>'<article class="card" style="margin:10px 0"><b>'+escapeAdminText(x.fullName||x.login)+' · '+escapeAdminText(x.login)+'</b><p>'+Number(x.krAmount).toLocaleString('ru-RU')+' KR → '+(Number(x.usdtAmountCents)/100).toFixed(2)+' USDT · '+escapeAdminText(x.network)+'</p><p style="overflow-wrap:anywhere">Кошелёк: '+escapeAdminText(x.walletAddress)+'</p><p>Статус: <b>'+escapeAdminText(x.status)+'</b> · '+new Date(Number(x.createdAt)*1000).toLocaleString('ru-RU')+'</p>'+(x.adminNote?'<p>Примечание: '+escapeAdminText(x.adminNote)+'</p>':'')+(x.payoutTxHash?'<p>TXID: '+escapeAdminText(x.payoutTxHash)+'</p>':'')+(x.status==='pending'?'<button class="goldbtn" type="button" onclick="actKRExchange(\''+x.id+'\',\'approve\')">Одобрить</button> <button class="ghost" type="button" onclick="actKRExchange(\''+x.id+'\',\'reject\')">Отклонить и вернуть KR</button>':x.status==='approved'?'<button class="goldbtn" type="button" onclick="actKRExchange(\''+x.id+'\',\'paid\')">Отметить выплаченной</button>':'')+'</article>').join(''):'<div class="muted">Заявок пока нет.</div>';
+ }catch(e){root.textContent=e.message||'Ошибка загрузки заявок';}
+}
+async function saveKRExchangeSettings(){
+ const msg=document.getElementById('krExchangeAdminMessage');if(msg)msg.textContent='Сохраняем…';
+ try{const body={action:'settings',rateKrPerUsdt:document.getElementById('krExRate').value,minKr:Number(document.getElementById('krExMin').value),maxKr:Number(document.getElementById('krExMax').value),enabled:document.getElementById('krExEnabled').value==='1',allowedNetworks:[['krExTRC','TRC20'],['krExERC','ERC20'],['krExTON','TON']].filter(x=>document.getElementById(x[0]).checked).map(x=>x[1])};
+ const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось сохранить');if(msg)msg.textContent='Настройки сохранены. Обмен '+(body.enabled?'включён':'выключен')+'.';await loadKRExchange();
+ }catch(e){if(msg)msg.textContent=e.message||'Ошибка сохранения';}
+}
+async function actKRExchange(id,action){
+ let payoutTxHash='',note='';
+ if(action==='paid'){payoutTxHash=prompt('Вставь TXID подтверждённой выплаты USDT:')||'';if(!payoutTxHash)return;}
+ note=prompt(action==='reject'?'Причина отказа (необязательно):':'Примечание (необязательно):')||'';
+ if(action==='reject'&&!confirm('Отклонить заявку и вернуть пользователю KR?'))return;
+ try{const r=await fetch('/api/admin/kr-exchange',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,payoutTxHash,note})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось обработать заявку');await loadKRExchange();await loadKRWallet();}catch(e){alert(e.message||'Ошибка обработки заявки');}
 }
 let krPaymentPoll=null,krPaymentButton=null,krPaymentButtonText='';
 function restoreKRPaymentButton(){if(krPaymentButton){krPaymentButton.disabled=false;krPaymentButton.textContent=krPaymentButtonText;krPaymentButton=null;krPaymentButtonText='';}}
