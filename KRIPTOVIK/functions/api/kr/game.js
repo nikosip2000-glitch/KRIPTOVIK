@@ -219,6 +219,16 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+?
           WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
           .bind(dailyReward,dailyReward,user.id,claimId),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER)-daily_kr_paid,'reward',
+          'Награда KR за ежедневный бонус KR TAP',
+          'kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
+          FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND CAST(day_points/? AS INTEGER)>daily_kr_paid`)
+          .bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
+        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER)
+          WHERE user_id=? AND daily_kr_paid<day_points/? AND EXISTS(
+            SELECT 1 FROM kv_kr_transactions WHERE reference_id='kr-game-mining:'||kv_kr_game_state_v2.user_id||':'||kv_kr_game_state_v2.day_key||':'||(kv_kr_game_state_v2.day_points/?))`)
+          .bind(POINTS_PER_KR,user.id,POINTS_PER_KR,POINTS_PER_KR),
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET streak_days=?,last_daily_day=?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)')
           .bind(streak,day,t,user.id,claimId),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
