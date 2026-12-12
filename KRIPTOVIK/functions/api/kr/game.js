@@ -63,6 +63,9 @@ async function ensureTables(env) {
     BEGIN UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=NEW.user_id AND item_id IN ('gear-blade','gear-edge') AND item_id<>NEW.item_id; END`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_heroes(user_id TEXT NOT NULL,hero_id TEXT NOT NULL,level INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(user_id,hero_id))`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_actions(user_id TEXT NOT NULL,action_id TEXT NOT NULL,action TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(user_id,action_id))`).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS kv_kr_game_actions_created ON kv_kr_game_actions(created_at)').run();
+  await env.DB.prepare('UPDATE kv_kr_game_state SET last_hero_tick_at=unixepoch() WHERE last_hero_tick_at=0').run();
+  await env.DB.prepare('DELETE FROM kv_kr_game_actions WHERE created_at < unixepoch()-3600').run();
   try { await env.DB.prepare('ALTER TABLE kv_kr_game_profile ADD COLUMN boss_kills INTEGER NOT NULL DEFAULT 0').run(); } catch (_) {}
 
 }
