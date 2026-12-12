@@ -134,6 +134,11 @@ jobs:
           if (!script.includes("fetch('/api/kr/game'")) throw new Error('KR TAP API route is missing');
           console.log('KR TAP DOM and gameplay contract passed.');
           NODE
+      - name: KR TAP D1 integration test
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --experimental-default-type=module scripts/kr-tap-integration.mjs
       - name: Check Cloudflare Pages Functions syntax
         shell: bash
         run: |
