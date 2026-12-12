@@ -109,7 +109,9 @@ export async function onRequestGet({request,env}) {
   try {
     if(!env.DB) return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user) return json({ok:false,error:'Войди в личный кабинет, чтобы играть.'},401);
-    await ensureTables(env); return json(await payload(env,user.id));
+    await ensureTables(env);
+    await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_profile(user_id,updated_at) VALUES(?,?)').bind(user.id,Math.floor(Date.now()/1000)).run();
+    return json(await payload(env,user.id));
   } catch(e) { return json({ok:false,error:String(e?.message||'Не удалось загрузить игру.')},500); }
 }
 
@@ -119,6 +121,7 @@ export async function onRequestPost({request,env}) {
     const user=await currentUser(request,env); if(!user) return json({ok:false,error:'Необходима авторизация.'},401);
     const body=await request.json().catch(()=>({})), action=String(body.action||'');
     await ensureTables(env);
+    await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_profile(user_id,updated_at) VALUES(?,?)').bind(user.id,Math.floor(Date.now()/1000)).run();
     const s=await getState(env,user.id), now=Math.floor(Date.now()/1000), day=DAY();
     if(action==='tap') {
       const count=Math.max(1,Math.min(20,Math.floor(Number(body.count)||1)));
