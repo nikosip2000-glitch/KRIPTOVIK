@@ -171,7 +171,7 @@ export async function onRequestPost({request,env}) {
       const claimId='tap:'+user.id+':'+requestId;
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
-          VALUES(?,?,'tap',0,0,?)`).bind(claimId,user.id,t),
+          SELECT ?,?,'tap',0,0,? WHERE (SELECT energy FROM kv_kr_game_state_v2 WHERE user_id=?)>=?`).bind(claimId,user.id,t,user.id,count),
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET
           points_total=points_total+CAST(? AS INTEGER),day_points=day_points+CAST(? AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?
           WHERE user_id=? AND day_key=? AND EXISTS(
