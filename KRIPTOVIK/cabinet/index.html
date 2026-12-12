@@ -98,6 +98,21 @@ body.collapsed .side{width:82px;padding-inline:12px}body.collapsed .brand b,body
 @media(max-width:600px){.kr-games-coin{right:12px;top:24px;width:clamp(88px,24vw,118px);height:clamp(88px,24vw,118px);transform:none;opacity:.92}.kr-games-hero-copy{padding-right:52px}}
 @media(prefers-reduced-motion:reduce){.course-transition__coin-jump,.course-transition__coin-spin{animation:none!important}}
 
+
+/* Game Center hero: compact split layout with the same animated coin as the course transition. */
+.kr-games-hero{min-height:250px!important;height:250px;padding:28px clamp(22px,4vw,48px)!important;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.kr-games-hero-copy{max-width:min(720px,72%)!important;padding-right:0!important}
+.kr-games-hero h2{font-size:clamp(29px,3.8vw,42px)!important;margin:10px 0!important}
+.kr-games-hero p{max-width:640px!important;line-height:1.55!important}
+.kr-games-tags{margin-top:16px!important}
+.kr-games-coin{position:absolute!important;z-index:3;right:8%;top:50%;width:clamp(128px,14vw,158px)!important;height:clamp(128px,14vw,158px)!important;display:block!important;perspective:900px;transform:translateY(-50%);filter:drop-shadow(0 0 10px #ffe066) drop-shadow(0 0 28px #f5b027);pointer-events:none}
+.kr-games-coin .kr-custom-coin-jump{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:krBannerJump 3.3s ease-in-out infinite}
+.kr-games-coin .kr-custom-coin-spin{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:krBannerSpin 3.3s linear infinite}
+.kr-games-coin .kr-custom-coin-edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,#ffe875,#8a6614);transform-style:preserve-3d}
+.kr-games-coin .kr-custom-coin-edge:nth-child(1){transform:translateZ(-9px)}.kr-games-coin .kr-custom-coin-edge:nth-child(2){transform:translateZ(-7.5px)}.kr-games-coin .kr-custom-coin-edge:nth-child(3){transform:translateZ(-6px)}.kr-games-coin .kr-custom-coin-edge:nth-child(4){transform:translateZ(-4.5px)}.kr-games-coin .kr-custom-coin-edge:nth-child(5){transform:translateZ(-3px)}.kr-games-coin .kr-custom-coin-edge:nth-child(6){transform:translateZ(-1.5px)}.kr-games-coin .kr-custom-coin-edge:nth-child(7){transform:translateZ(0)}.kr-games-coin .kr-custom-coin-edge:nth-child(8){transform:translateZ(1.5px)}.kr-games-coin .kr-custom-coin-edge:nth-child(9){transform:translateZ(3px)}.kr-games-coin .kr-custom-coin-edge:nth-child(10){transform:translateZ(4.5px)}.kr-games-coin .kr-custom-coin-edge:nth-child(11){transform:translateZ(6px)}.kr-games-coin .kr-custom-coin-edge:nth-child(12){transform:translateZ(7.5px)}.kr-games-coin .kr-custom-coin-edge:nth-child(13){transform:translateZ(9px)}
+.kr-games-coin .kr-custom-coin-face{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden}.kr-games-coin .kr-custom-coin-front{transform:translateZ(10px)}.kr-games-coin .kr-custom-coin-back{transform:rotateY(180deg) translateZ(10px)}.kr-games-coin .kr-custom-coin-face svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.kr-games-coin .kr-custom-coin-kr{transform:translateZ(6px);filter:drop-shadow(0 3px 2px #01120c)}
+@media(max-width:700px){.kr-games-hero{min-height:220px!important;height:auto;min-height:220px!important;padding:25px 20px!important}.kr-games-hero-copy{max-width:100%!important;padding-right:105px!important}.kr-games-hero h2{font-size:clamp(25px,6vw,34px)!important}.kr-games-hero p{font-size:12px!important}.kr-games-tags{gap:6px!important}.kr-games-tags span{font-size:9px!important;padding:7px 8px!important}.kr-games-coin{right:13px;width:94px!important;height:94px!important}}
+@media(max-width:420px){.kr-games-hero{padding:22px 15px!important}.kr-games-hero-copy{padding-right:82px!important}.kr-games-coin{right:8px;width:76px!important;height:76px!important}}
 </style><style>
 body.course-focus .side{display:none!important}body.course-focus .shell{display:block!important}body.course-focus .main{max-width:1500px!important;width:100%!important;margin:0 auto!important}
 body.course-focus .topright{display:flex!important;position:fixed!important;top:12px!important;right:24px!important;left:auto!important;bottom:auto!important;z-index:10003!important;visibility:visible!important;opacity:1!important}
@@ -694,6 +709,18 @@ body.achievement-modal-open{overflow:hidden}
    <h2>Игровой центр</h2>
    <p>Играй, выполняй достижения и получай KR прямо на единый баланс личного кабинета.</p>
    <div class="kr-games-tags"><span>🪙 Награды KR</span><span>⚡ Энергия</span><span>🏆 Достижения</span></div>
+  </div>
+  <div class="kr-games-coin" role="img" aria-label="Объёмная золотая монета KR в движении">
+   <div class="kr-custom-coin-jump"><div class="kr-custom-coin-spin">
+    <div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div><div class="kr-custom-coin-edge"></div>
+    <div class="kr-custom-coin-face kr-custom-coin-front">
+     <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gameBannerGold" x2="1" y2="1"><stop offset="0" stop-color="#ffe875"/><stop offset="1" stop-color="#9e7619"/></linearGradient><radialGradient id="gameBannerGreen" cx=".4" cy=".35"><stop offset="0" stop-color="#0f5c45"/><stop offset="1" stop-color="#04261c"/></radialGradient></defs><circle cx="100" cy="100" r="96" fill="url(#gameBannerGold)"/><circle cx="100" cy="100" r="78" fill="url(#gameBannerGreen)" stroke="#7a590c" stroke-width="2"/></svg>
+     <svg class="kr-custom-coin-kr" viewBox="0 0 200 200" aria-hidden="true"><text x="100" y="102" font-family="Georgia,serif" font-weight="bold" font-size="64" fill="url(#gameBannerGold)" text-anchor="middle" dominant-baseline="central">KR</text></svg>
+    </div>
+    <div class="kr-custom-coin-face kr-custom-coin-back">
+     <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gameBannerGoldBack" x2="1" y2="1"><stop offset="0" stop-color="#ffe875"/><stop offset="1" stop-color="#9e7619"/></linearGradient><radialGradient id="gameBannerGreenBack" cx=".4" cy=".35"><stop offset="0" stop-color="#0f5c45"/><stop offset="1" stop-color="#04261c"/></radialGradient><pattern id="gameBannerPattern" width="44" height="44" patternUnits="userSpaceOnUse"><text x="11" y="16" font-family="sans-serif" font-size="11" font-weight="900" fill="#d4af37">KR</text><text x="33" y="38" font-family="sans-serif" font-size="11" font-weight="900" fill="#ffe875">KR</text></pattern></defs><circle cx="100" cy="100" r="96" fill="url(#gameBannerGoldBack)"/><circle cx="100" cy="100" r="78" fill="url(#gameBannerGreenBack)" stroke="#7a590c" stroke-width="2"/><circle cx="100" cy="100" r="76" fill="url(#gameBannerPattern)"/></svg>
+    </div>
+   </div></div>
   </div>
  </div>
  <a class="kr-tap-launch" href="/cabinet/kr-tap.html" target="_blank" rel="noopener noreferrer">
