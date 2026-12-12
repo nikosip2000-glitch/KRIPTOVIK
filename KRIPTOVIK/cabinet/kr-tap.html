@@ -38,7 +38,7 @@ function renderMissions(){
 }
 function renderUpgrades(){
  const s=game.state;
- const levels=[['power','Сила тапа','+'+s.tapPower+' очков за нажатие',25*(s.tapPower)],['energy','Запас энергии',fmt(s.energyMax)+' максимум',50*(Math.round((s.energyMax-1000)/250)+1)],['regen','Восстановление','1 энергия за '+s.regenSeconds+' сек.',75*(11-s.regenSeconds)]];
+ const levels=[['power','Сила тапа','+'+s.tapPower+' очков за нажатие',25*(s.tapPower)],['energy','Запас энергии',fmt(s.energyMax)+' максимум',50*(Math.round((s.energyMax-1000)/250)+1)],['regen','Восстановление','1 энергия за '+s.regenSeconds+' сек.',75*(6-s.regenSeconds)]];
  $('upgrades').innerHTML=levels.map(([id,title,desc,cost])=>'<div class="upgrade"><div><b>'+title+'</b><small>'+desc+'</small></div><button class="btn" data-upgrade="'+id+'">'+fmt(cost)+' KR</button></div>').join('');
 }
 async function api(action,data={}){
@@ -54,7 +54,7 @@ function effect(e){
 }
 async function flush(){
  if(sending||!queue)return;sending=true;
- while(queue>0){const count=Math.min(50,queue);queue-=count;const requestId=crypto.randomUUID();
+ while(queue>0){const count=Math.min(50,queue);queue-=count;const requestId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
   try{await api('tap',{count,requestId})}
   catch(e){queue+=count;status(e.message,true);break}
  }
@@ -68,6 +68,6 @@ $('upgrades').addEventListener('click',async e=>{const b=e.target.closest('[data
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab))});
 async function start(){try{await api('state');status('Игра подключена. Погнали!')}catch(e){status(e.message,true);button.disabled=true}}
 start();
-setInterval(async()=>{if(!game)return;try{const d=await api('state');if(!sending&&queue===0)status('Энергия восстанавливается автоматически.')}catch(e){status(e.message,true)}},15000);
+setInterval(async()=>{if(!game)return;try{await api('state');if(queue>0)flush();else if(!sending)status('Энергия восстанавливается автоматически.')}catch(e){status(e.message,true)}},15000);
 })();
 </script></body></html>
