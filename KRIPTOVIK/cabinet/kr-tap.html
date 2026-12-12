@@ -78,7 +78,7 @@ function effect(e){
   setTimeout(()=>spark.remove(),760);
  }
  const coin=$('coinButton').querySelector('.coin');
- if(coin.animate)coin.animate([{transform:'scale(1)',filter:'brightness(1) drop-shadow(0 0 10px #f5b027)'},{transform:'scale(.91)',filter:'brightness(1.5) drop-shadow(0 0 28px #ffe47a)',offset:.38},{transform:'scale(1)',filter:'brightness(1) drop-shadow(0 0 12px #f5b027'}],{duration:250,easing:'cubic-bezier(.2,.8,.25,1)'});
+ if(coin.animate)coin.animate([{transform:'scale(1)',filter:'brightness(1) drop-shadow(0 0 10px #f5b027)'},{transform:'scale(.91)',filter:'brightness(1.5) drop-shadow(0 0 28px #ffe47a)',offset:.38},{transform:'scale(1)',filter:'brightness(1) drop-shadow(0 0 12px #f5b027)'}],{duration:250,easing:'cubic-bezier(.2,.8,.25,1)'});
 }
 function requestKey(){
  return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
