@@ -109,10 +109,12 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('KRIPTOVIK/cabinet/kr-tap.html', 'utf8');
-          const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]));
-          const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1] || '';
+          const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]));
+          const start = html.indexOf('<script>');
+          const end = html.indexOf('</script>', start);
+          const script = start >= 0 && end > start ? html.slice(start + 8, end) : '';
           if (!script) throw new Error('KR TAP inline controller is missing');
-          for (const match of script.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)) {
+          for (const match of script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)) {
             const selector = match[1];
             if (selector.startsWith('.') || selector.startsWith('#') || !ids.has(selector)) {
               throw new Error('KR TAP $() must reference an existing element ID; invalid selector: ' + selector);
