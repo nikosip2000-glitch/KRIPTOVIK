@@ -38,7 +38,7 @@ body{height:100dvh;min-height:100dvh}.game{width:min(720px,100%);height:100dvh;h
 const $=id=>document.getElementById(id),fmt=n=>Math.max(0,Math.trunc(Number(n)||0)).toLocaleString('ru-RU');
 let game=null,queue=0,sending=false,loading=false,pendingBatch=null,soundOn=false,audioContext=null;
 const button=$('coinButton'),stage=$('stage'),layer=$('floatLayer');
-function status(msg,bad=false){$('status').textContent=msg;$('status').style.color=bad?'#ff9b91':'#999ba5';$('status').classList.toggle('visible',!!bad||!!msg)}
+function status(msg,bad=false){$('status').textContent=msg;$('status').style.color=bad?'#ff9b91':'#999ba5';$('status').classList.toggle('visible',!!bad)}
 function paint(){
  if(!game)return;
  $('points').textContent=fmt(game.state.points);
