@@ -24,9 +24,12 @@ const raw=new DatabaseSync(':memory:');
 raw.exec('PRAGMA foreign_keys=ON');
 raw.exec('CREATE TABLE kv_users(id TEXT PRIMARY KEY,login TEXT NOT NULL,display_name TEXT,full_name TEXT,phone TEXT,avatar_data TEXT,role TEXT,status TEXT,account_type TEXT,achievements_json TEXT)');
 raw.exec('CREATE TABLE kv_sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,token_hash TEXT NOT NULL,expires_at INTEGER NOT NULL)');
+raw.exec('CREATE TABLE kv_kr_transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,amount REAL NOT NULL,operation TEXT NOT NULL,description TEXT NOT NULL,reference_id TEXT UNIQUE,created_at INTEGER NOT NULL)');
 const userId='test-user-kr-tap',token='kr-tap-integration-session',now=Math.floor(Date.now()/1000);
 raw.prepare('INSERT INTO kv_users(id,login,display_name,full_name,phone,role,status,account_type,achievements_json) VALUES(?,?,?,?,?,?,?,?,?)').run(userId,'testuser','Test User','Test User','','user','Новичок','client','[]');
 raw.prepare('INSERT INTO kv_sessions(id,user_id,token_hash,expires_at) VALUES(?,?,?,?)').run('session-1',userId,await sha256(token),now+3600);
+raw.prepare('INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,?,?,?,?)').run('legacy-positive',userId,3.8,'purchase','legacy fractional balance','legacy-positive',now);
+raw.prepare('INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES(?,?,?,?,?,?,?)').run('legacy-negative',userId,-5.2,'burn','legacy negative balance','legacy-negative',now);
 
 // Recreate the legacy tables that caused previous production migrations to fail.
 const day=new Date().toISOString().slice(0,10);
@@ -45,6 +48,10 @@ async function post(data){
  return {status:response.status,data:await response.json()};
 }
 let state=await getState();
+assert.equal(state.balance,0,'legacy fractional and negative ledger balance must be normalized and corrected to zero');
+assert.equal(raw.prepare("SELECT amount FROM kv_kr_transactions WHERE id='legacy-positive'").get().amount,3,'legacy fractional KR must be truncated to integer');
+assert.equal(raw.prepare("SELECT amount FROM kv_kr_transactions WHERE id='legacy-negative'").get().amount,-5,'legacy negative transaction must be integer-normalized');
+assert.equal(raw.prepare("SELECT amount FROM kv_kr_transactions WHERE reference_id=?").get('kr-negative-balance-correction:'+userId).amount,2,'negative legacy balance correction must be recorded');
 assert.equal(state.state.points,123,'legacy points migration');
 assert.equal(state.state.tapPower,2,'legacy tap power migration');
 assert.equal(state.state.energyMax,1500,'legacy max energy migration');
@@ -122,6 +129,17 @@ assert.equal(rejectedFraction,true,'database accepted fractional KR');
 const final=await getState();
 assert.equal(final.balance,72,'final shared wallet');
 assert.equal(Number.isInteger(final.balance),true,'final balance integer');
-assert.equal(final.state.energy,final.state.energyMax,'final energy');
+assert.equal(final.state.energy,final.state.energyMax-1,'energy after one final tap');
+
+// Concurrent purchases against the same wallet may not overdraw it.
+raw.prepare("INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES('set-three',?,3,'admin_credit','concurrency funding','set-three',?)").run(userId,now);
+const [x2,x3]=await Promise.all([
+  post({action:'boost',boostId:'x2',requestId:'parallel-x2'}),
+  post({action:'boost',boostId:'x3',requestId:'parallel-x3'})
+]);
+assert.equal([x2,x3].filter(x=>x.status===200).length,1,'only one concurrent purchase should fit the 3 KR balance');
+const concurrencyBalance=raw.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').get(userId).balance;
+assert.equal(concurrencyBalance,0,'parallel spending must never create a negative balance');
+assert.equal(Number.isInteger(concurrencyBalance),true,'parallel spending balance remains integer');
 console.log('KR TAP D1 integration passed: legacy migration, session auth, tap idempotency, energy, daily reward, quest, mission, shared wallet, upgrade burn, boost, refill, whole-KR mining, no-negative and integer-only database guards.');
 raw.close();
