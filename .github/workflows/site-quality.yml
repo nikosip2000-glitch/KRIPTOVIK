@@ -102,6 +102,36 @@ jobs:
           if (!sitemap.includes('<urlset') || !sitemap.includes('https://kriptovik-site.pages.dev/')) throw new Error('sitemap.xml invalid or missing domain');
           console.log('All site quality checks passed (' + htmlFiles.length + ' HTML pages).');
           NODE
+      - name: KR TAP DOM and gameplay contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('KRIPTOVIK/cabinet/kr-tap.html', 'utf8');
+          const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]));
+          const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1] || '';
+          if (!script) throw new Error('KR TAP inline controller is missing');
+          for (const match of script.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)) {
+            const selector = match[1];
+            if (selector.startsWith('.') || selector.startsWith('#') || !ids.has(selector)) {
+              throw new Error('KR TAP $() must reference an existing element ID; invalid selector: ' + selector);
+            }
+          }
+          for (const id of ['coinButton','gameView','topBalance','energyText','pointsProgress','view-upgrades','view-quests','view-boosts','dailyQuests','missions','boosts','refillEnergy']) {
+            if (!ids.has(id)) throw new Error('KR TAP required element missing: ' + id);
+          }
+          for (const view of ['home','upgrades','quests','boosts']) {
+            if (!html.includes('data-view="' + view + '"')) throw new Error('KR TAP navigation view missing: ' + view);
+          }
+          for (const action of ["api('state'","api('tap'","api('daily'","api('dailyQuest'","api('boost'","api('mission'","api('upgrade'","api('refill'"]) {
+            if (!script.includes(action)) throw new Error('KR TAP gameplay action missing: ' + action);
+          }
+          if (!script.includes("text.textContent='ЁУ!'") || !script.includes('duration:1000')) throw new Error('KR TAP per-tap ЁУ animation must last one second');
+          if (!script.includes('Math.trunc(Number(n)||0)')) throw new Error('KR TAP KR display must stay integer-only');
+          if (!script.includes("fetch('/api/kr/game'")) throw new Error('KR TAP API route is missing');
+          console.log('KR TAP DOM and gameplay contract passed.');
+          NODE
       - name: Check Cloudflare Pages Functions syntax
         shell: bash
         run: |
