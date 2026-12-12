@@ -655,15 +655,13 @@ body.achievement-modal-open{overflow:hidden}
 </div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
  <div class="card kr-wallet-banner" style="position:relative;padding-top:28px"><button class="ghost kr-wallet-refresh" type="button" onclick="loadKRWallet()" aria-label="Обновить баланс" title="Обновить баланс">↻</button><div class="symbol"><img src="/cabinet/logo.png" alt="KR" decoding="async" style="width:48px;height:48px;object-fit:contain"></div><div class="k">Текущий баланс</div><strong id="krBalance">— KR</strong><p class="muted">Единый баланс KRIPTOVIK</p><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button class="goldbtn" type="button" id="openKRDeposit" onclick="openKRDepositModal()">Пополнить</button><button class="ghost" type="button" id="openKRWithdraw" onclick="openKRWithdrawModal()">Вывести</button></div></div>
- <button class="kr-game-banner" type="button" onclick="document.getElementById('krGameCenter').scrollIntoView({behavior:'smooth',block:'start'})" aria-label="Открыть игровой центр"><span class="kr-game-banner-icon" aria-hidden="true">🎮</span><span class="kr-game-banner-copy"><small>KRIPTOVIK • GAME CENTER</small><strong>Игровой центр</strong><span>Играй и зарабатывай KR. Все игровые активности — здесь.</span><b>Перейти к игре <i>↓</i></b></span><span class="kr-game-banner-glow" aria-hidden="true">KR</span></button>
+ <button class="kr-game-banner" type="button" onclick="document.getElementById('krTapLaunch').scrollIntoView({behavior:'smooth',block:'center'})" aria-label="Перейти к игре KR TAP"><span class="kr-game-banner-icon" aria-hidden="true">🎮</span><span class="kr-game-banner-copy"><small>KRIPTOVIK • GAME CENTER</small><strong>Игровой центр</strong><span>Выбирай игру и зарабатывай KR.</span><b>Перейти к игре <i>↓</i></b></span><span class="kr-game-banner-glow" aria-hidden="true">KR</span></button>
 </div>
-<section id="krGameCenter" style="scroll-margin-top:18px;margin-top:28px">
- <div class="headingrow"><div><span class="eyebrow">KRIPTOVIK • GAME CENTER</span><h2 style="margin:5px 0 0">Игровой центр</h2></div><span class="pill">Майнинг KR</span></div>
- <iframe src="/cabinet/kr-tap.html" title="KR TAP — игра KRIPTOVIK" loading="lazy" style="display:block;width:100%;height:1050px;max-width:100%;border:1px solid rgba(245,176,39,.2);border-radius:18px;background:transparent"></iframe>
-</section>
-<section id="krEarnTasks" style="margin-top:28px">
- <span class="eyebrow">ЗАРАБОТОК ВНЕ ИГРЫ</span><h2 class="sectiontitle" style="margin-top:7px">Задания KR</h2>
- <div class="panel"><div style="display:flex;align-items:center;gap:14px"><div style="font-size:30px">🎯</div><div><strong>Дополнительные задания</strong><p class="muted" style="margin:6px 0 0;line-height:1.55">Здесь будут задания, за выполнение которых можно получать KR без участия в игре. Награды за эти задания не ограничиваются дневным лимитом майнинга.</p></div></div></div>
+<section id="krTapLaunch" style="scroll-margin-top:24px;margin-top:28px">
+ <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px">
+  <div style="display:flex;align-items:center;gap:15px;min-width:0"><div style="width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border:1px solid rgba(245,176,39,.35);border-radius:15px;background:#f5b02712;font-size:30px">⚡</div><div><span class="eyebrow">ИГРА KRIPTOVIK</span><h2 style="margin:5px 0">KR TAP</h2><p class="muted" style="margin:0">Тапай, прокачивай улучшения и получай KR.</p></div></div>
+  <button class="goldbtn" type="button" onclick="window.open('/cabinet/kr-tap.html','_blank','noopener,noreferrer')">Играть <span aria-hidden="true">↗</span></button>
+ </div>
 </section>
 <h2 class="sectiontitle">Пополнить баланс</h2>
 <p class="muted">Выбери пакет. Оплата проходит через тот же Crypto Pay, который используется в магазине KRIPTOVIK; расчёт — в USDT.</p>
