@@ -64,7 +64,9 @@ async function getState(env, userId) {
     await env.DB.prepare(`UPDATE kv_kr_game_state SET day=?,daily_taps=0,daily_points=0,daily_mined_kr=0,last_energy_at=?,updated_at=? WHERE user_id=?`).bind(day,now,now,userId).run();
     s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
   }
-  const energy = Math.min(Number(s.max_energy), Number(s.energy) + Math.max(0, now - Number(s.last_energy_at)));
+  const armor = await env.DB.prepare('SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=\'gear-armor\' AND equipped=1').bind(userId).first();
+  const regenRate = armor ? 1.1 : 1;
+  const energy = Math.min(Number(s.max_energy), Number(s.energy) + Math.floor(Math.max(0, now - Number(s.last_energy_at))*regenRate));
   if (energy !== Number(s.energy) || Number(s.last_energy_at) !== now) {
     await env.DB.prepare('UPDATE kv_kr_game_state SET energy=?,last_energy_at=?,updated_at=? WHERE user_id=?').bind(energy,now,now,userId).run();
     s.energy = energy; s.last_energy_at = now;
@@ -122,7 +124,7 @@ export async function onRequestPost({request,env}) {
       const count=Math.max(1,Math.min(20,Math.floor(Number(body.count)||1)));
       const nowMs=Date.now();
       const elapsed=Math.max(0,(nowMs-Number(s.last_tap_at||0))/1000);
-      if(Number(s.last_tap_at||0) && count>Math.max(3,Math.ceil(elapsed*12)+3)) return json({ok:false,error:'Слишком быстрые нажатия. Попробуй ещё раз.'},429);
+      if(Number(s.last_tap_at||0) && count>Math.max(15,Math.ceil(elapsed*18)+5)) return json({ok:false,error:'Слишком быстрые нажатия. Попробуй ещё раз.'},429);
       const accepted=Math.min(count,Number(s.energy));
       if(!accepted) return json({ok:false,error:'Энергия закончилась. Она восстановится автоматически.'},409);
       const boostActive=Number(s.boost_until||0)>now;
@@ -226,13 +228,18 @@ export async function onRequestPost({request,env}) {
       if(!item) return json({ok:false,error:'Улучшение экипировки недоступно.'},404);
       const owned=await env.DB.prepare('SELECT level FROM kv_kr_game_inventory WHERE user_id=? AND item_id=?').bind(user.id,itemId).first();
       if(!owned) return json({ok:false,error:'Предмет ещё не куплен.'},409);
-      const cost=Math.min(500,10+Number(owned.level)*15), next=Number(owned.level)+1;
+      const cost=Math.min(500,10+Number(owned.level)*15), next=Number(owned.level)+1, coreCost=next%3===0?1:0;
       const ref='kr-game-gear-up:'+user.id+':'+itemId+':'+next;
-      const result=await env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-        SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
-        .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost).run();
-      if(!result.meta?.changes) return json({ok:false,error:'Недостаточно KR.'},409);
-      await env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=?').bind(user.id,itemId).run();
+      const coreRow=coreCost?await env.DB.prepare("SELECT quantity FROM kv_kr_game_inventory WHERE user_id=? AND item_id='relic-core'").bind(user.id).first():null;
+      if(coreCost&&Number(coreRow?.quantity||0)<coreCost) return json({ok:false,error:'Для этого уровня нужен 1 реликтовый осколок с босса.'},409);
+      const result=await env.DB.batch([
+        env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
+          .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost),
+        env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=?').bind(user.id,itemId)
+      ]);
+      if(!result?.[0]?.meta?.changes) return json({ok:false,error:'Недостаточно KR.'},409);
+      if(coreCost) await env.DB.prepare("UPDATE kv_kr_game_inventory SET quantity=quantity-1 WHERE user_id=? AND item_id='relic-core'").bind(user.id).run();
       return json({...await payload(env,user.id),spentKR:cost});
     }
     if(action==='boost') {
