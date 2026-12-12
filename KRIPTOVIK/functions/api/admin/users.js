@@ -1,4 +1,5 @@
 import { json, currentUser, readJson, randomToken } from '../auth/_utils.js';
+import { ensureKREconomy } from '../kr/_supply.js';
 
 const STATUSES = ['Новичок', 'Ученик', 'Мастер', 'Трейдер', 'Аналитик'];
 const ACHIEVEMENTS = new Set(['first-step','intro-graduate','market-observer','risk-guardian','strategy-builder','terminal-explorer','indicator-reader','active-member']);
@@ -42,7 +43,7 @@ async function userDetails(env, rows) {
       accountType:row.account_type||'client',status:String(row.login||'').toLowerCase()===OWNER?'Колян':(row.account_type==='manager'?'Новичок':(row.status||'Новичок')),achievements:parseAchievements(row.achievements_json),
       managerId:row.manager_id||'',managerName:row.manager_name||'',referralCode:row.referral_code||'',
       createdAt:new Date(Number(row.created_at)*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}),
-      courses,progress,access,availableAccess,krBalance:Number(row.kr_balance||0)
+      courses,progress,access,availableAccess,krBalance:Math.trunc(Number(row.kr_balance||0))
     });
   }
   return users;
@@ -51,6 +52,7 @@ export async function onRequestGet({request,env}) {
   try {
     const auth=await requireOwner(request,env); if(auth.error)return auth.error;
     await ensureAccessTable(env);
+    await ensureKREconomy(env);
     const result=await env.DB.prepare(`SELECT u.id,u.login,u.display_name,u.full_name,u.phone,u.role,u.created_at,u.account_type,u.status,u.achievements_json,u.manager_id,u.referral_code,m.full_name AS manager_name,(SELECT COALESCE(SUM(t.amount),0) FROM kv_kr_transactions t WHERE t.user_id=u.id) AS kr_balance
       FROM kv_users u LEFT JOIN kv_users m ON m.id=u.manager_id ORDER BY u.created_at DESC`).all();
     return json({ok:true,users:await userDetails(env,result.results||[])});
