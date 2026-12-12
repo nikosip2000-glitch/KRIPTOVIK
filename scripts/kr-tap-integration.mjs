@@ -132,7 +132,7 @@ assert.equal(Number.isInteger(final.balance),true,'final balance integer');
 assert.equal(final.state.energy,final.state.energyMax-1,'energy after one final tap');
 
 // Concurrent purchases against the same wallet may not overdraw it.
-raw.prepare("INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES('set-three',?,3,'admin_credit','concurrency funding','set-three',?)").run(userId,now);
+raw.prepare("INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES('set-three',?,-69,'burn','concurrency test setup','set-three',?)").run(userId,now);
 const [x2,x3]=await Promise.all([
   post({action:'boost',boostId:'x2',requestId:'parallel-x2'}),
   post({action:'boost',boostId:'x3',requestId:'parallel-x3'})
