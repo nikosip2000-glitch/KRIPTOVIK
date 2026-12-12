@@ -31,7 +31,7 @@ async function load(){const r=await fetch('/api/kr/game',{credentials:'same-orig
 function render(d){
  state=d;const g=d.game,stage=Number(g.stage||1),boss=stage%10===0,now=Math.floor(Date.now()/1000);
  $('balance').textContent=fmt(d.balance)+' KR';$('gold').textContent=fmt(g.gold);$('dps').textContent=fmt(g.totalDps);
- $('stage').textContent=stage;$('bossLabel').textContent=boss?'👑 БОСС ЭТАПА':'ОХОТА НА ТИТАНА';$('bossLabel').className=boss?'boss':'';
+ $('stage').textContent=stage;const bossLeft=Math.max(0,(g.bossDeadlineAt||0)-now);$('bossLabel').textContent=boss?'👑 БОСС · '+(bossLeft?bossLeft+' СЕК':'30 СЕК'):'ОХОТА НА ТИТАНА';$('bossLabel').className=boss?'boss':'';
  $('enemyName').textContent=boss?'БОСС • ТИТАН '+Math.floor(stage/10):['Теневой титан','Каменный голем','Пустотный страж','Крипто-зверь'][Math.floor((stage-1)/2)%4];
  $('hp').textContent=fmt(g.enemyHP)+' / '+fmt(g.enemyMaxHP);$('hpBar').style.width=Math.max(0,Math.min(100,g.enemyHP/g.enemyMaxHP*100))+'%';
  $('energyText').textContent=fmt(Math.max(0,g.energy-pending))+' / '+fmt(g.maxEnergy);$('energyBar').style.width=Math.max(0,Math.min(100,(g.energy-pending)/g.maxEnergy*100))+'%';
