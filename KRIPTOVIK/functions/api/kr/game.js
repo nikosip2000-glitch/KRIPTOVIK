@@ -55,6 +55,12 @@ async function ensureTables(env) {
   for (const [name,type] of columns) { try { await env.DB.prepare(`ALTER TABLE kv_kr_game_state ADD COLUMN ${name} ${type}`).run(); } catch (_) {} }
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_profile(user_id TEXT PRIMARY KEY,level INTEGER NOT NULL DEFAULT 1,xp INTEGER NOT NULL DEFAULT 0,boss_kills INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_inventory(user_id TEXT NOT NULL,item_id TEXT NOT NULL,quantity INTEGER NOT NULL DEFAULT 1,level INTEGER NOT NULL DEFAULT 1,equipped INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,item_id))`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_one_equipped_pet BEFORE UPDATE OF equipped ON kv_kr_game_inventory
+    WHEN NEW.equipped=1 AND NEW.item_id LIKE 'pet-%'
+    BEGIN UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=NEW.user_id AND item_id LIKE 'pet-%' AND item_id<>NEW.item_id; END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_one_equipped_weapon BEFORE UPDATE OF equipped ON kv_kr_game_inventory
+    WHEN NEW.equipped=1 AND NEW.item_id IN ('gear-blade','gear-edge')
+    BEGIN UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=NEW.user_id AND item_id IN ('gear-blade','gear-edge') AND item_id<>NEW.item_id; END`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_heroes(user_id TEXT NOT NULL,hero_id TEXT NOT NULL,level INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(user_id,hero_id))`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_actions(user_id TEXT NOT NULL,action_id TEXT NOT NULL,action TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(user_id,action_id))`).run();
   try { await env.DB.prepare('ALTER TABLE kv_kr_game_profile ADD COLUMN boss_kills INTEGER NOT NULL DEFAULT 0').run(); } catch (_) {}
@@ -191,13 +197,13 @@ export async function onRequestPost({request,env}) {
       const baseDamage=accepted*(Number(s.power)+gearDamage)*(boostActive?3:1);
       const critical=Math.random()<critChance;
       const damage=Math.max(1,Math.floor(baseDamage*(1+petBonus)*(critical?2:1)));
-      let remainingDamage=damage,stage=Number(s.stage||1),enemyHP=Number(s.enemy_hp||120),enemyMaxHP=Number(s.enemy_max_hp||120),kills=0,bossKills=0;
+      let remainingDamage=damage,stage=Number(s.stage||1),enemyHP=Number(s.enemy_hp||120),enemyMaxHP=Number(s.enemy_max_hp||120),kills=0,bossKills=0,goldGain=0;
       let bossDeadline=Number(s.boss_deadline_at||0);
       if(stage%10===0){
         if(!bossDeadline||bossDeadline<=now){enemyHP=enemyMaxHP;bossDeadline=now+30;}
       } else bossDeadline=0;
       while(remainingDamage>=enemyHP&&kills<25){
-        remainingDamage-=enemyHP;kills++;if(stage%10===0)bossKills++;
+        remainingDamage-=enemyHP;kills++;goldGain=Math.min(1e15,goldGain+8+Math.floor(stage*.7));if(stage%10===0)bossKills++;
         stage++;enemyMaxHP=Math.min(1e15,Math.floor(120*Math.pow(1.16,Math.min(stage-1,300))*(stage%10===0?3.5:1)));enemyHP=enemyMaxHP;
         bossDeadline=stage%10===0?now+30:0;
       }
@@ -210,8 +216,8 @@ export async function onRequestPost({request,env}) {
       const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
       const statements=[
         env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_actions(user_id,action_id,action,created_at) VALUES(?,?,?,?)').bind(user.id,actionId,'tap',now),
-        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=gold+?,boss_deadline_at=?,last_energy_at=?,last_tap_at=?,last_action_id=?,updated_at=? WHERE user_id=? AND energy>=? AND last_tap_at=? AND changes()>0`)
-          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,kills*(8+Math.floor(stage*.7)),bossDeadline,now,nowMs,actionId,now,user.id,accepted,Number(s.last_tap_at||0))
+        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),boss_deadline_at=?,last_energy_at=?,last_tap_at=?,last_action_id=?,updated_at=? WHERE user_id=? AND energy>=? AND last_tap_at=? AND changes()>0`)
+          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,goldGain,bossDeadline,now,nowMs,actionId,now,user.id,accepted,Number(s.last_tap_at||0))
       ];
       if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
         SELECT ?,?,?, 'reward',?,?,? WHERE changes()>0 AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
