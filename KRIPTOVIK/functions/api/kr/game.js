@@ -29,6 +29,8 @@ async function ensureTables(env) {
     reward INTEGER NOT NULL, created_at INTEGER NOT NULL, UNIQUE(user_id,task_id),
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
+  const columns = [["stage","INTEGER NOT NULL DEFAULT 1"],["enemy_hp","INTEGER NOT NULL DEFAULT 120"],["enemy_max_hp","INTEGER NOT NULL DEFAULT 120"],["total_kills","INTEGER NOT NULL DEFAULT 0"],["critical_level","INTEGER NOT NULL DEFAULT 0"],["boost_until","INTEGER NOT NULL DEFAULT 0"],["boost_ready_at","INTEGER NOT NULL DEFAULT 0"]];
+  for (const [name,type] of columns) { try { await env.DB.prepare(`ALTER TABLE kv_kr_game_state ADD COLUMN ${name} ${type}`).run(); } catch (_) {} }
 }
 
 async function getState(env, userId) {
@@ -65,7 +67,7 @@ async function payload(env,userId) {
     powerLevel:Number(s.power_level),energyLevel:Number(s.energy_level),totalTaps:Number(s.total_taps),
     dailyTaps:Number(s.daily_taps),dailyMinedKR:Number(s.daily_mined_kr),dailyMiningLimit:5,
     pointsPerKR:10000,pointsToNextKR:Math.max(0,10000-Number(s.daily_points)%10000),
-    dailyMiningPoints:Number(s.daily_points),tasks
+    dailyMiningPoints:Number(s.daily_points),tasks,stage:Number(s.stage||1),enemyHP:Number(s.enemy_hp||120),enemyMaxHP:Number(s.enemy_max_hp||120),totalKills:Number(s.total_kills||0),criticalLevel:Number(s.critical_level||0),boostUntil:Number(s.boost_until||0),boostReadyAt:Number(s.boost_ready_at||0),serverNow:Math.floor(Date.now()/1000)
   }};
 }
 
@@ -91,6 +93,13 @@ export async function onRequestPost({request,env}) {
       if(Number(s.last_tap_at||0) && count>Math.max(3,Math.ceil(elapsed*12)+3)) return json({ok:false,error:'Слишком быстрые нажатия. Попробуй ещё раз.'},429);
       const accepted=Math.min(count,Number(s.energy));
       if(!accepted) return json({ok:false,error:'Энергия закончилась. Она восстановится автоматически.'},409);
+      const boostActive=Number(s.boost_until||0)>now;
+      const baseDamage=accepted*Number(s.power)*(boostActive?3:1);
+      const critical=Math.random()<Math.min(.35,Number(s.critical_level||0)*.03);
+      const damage=Math.max(1,Math.floor(baseDamage*(critical?2:1)));
+      let remainingDamage=damage,stage=Number(s.stage||1),enemyHP=Number(s.enemy_hp||120),enemyMaxHP=Number(s.enemy_max_hp||120),kills=0;
+      while(remainingDamage>=enemyHP&&kills<25){remainingDamage-=enemyHP;kills++;stage++;enemyMaxHP=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));enemyHP=enemyMaxHP;}
+      enemyHP=Math.max(1,enemyHP-remainingDamage);
       const earnedPoints=accepted*Number(s.power);
       const newDailyPoints=Math.min(50000,Number(s.daily_points)+earnedPoints);
       const targetKR=Math.min(5,Math.floor(newDailyPoints/10000));
@@ -98,14 +107,14 @@ export async function onRequestPost({request,env}) {
       const newEnergy=Number(s.energy)-accepted;
       const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
       const statements=[
-        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,last_energy_at=?,last_tap_at=?,updated_at=? WHERE user_id=? AND energy>=?`)
-          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,now,nowMs,now,user.id,accepted)
+        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,last_energy_at=?,last_tap_at=?,updated_at=? WHERE user_id=? AND energy>=?`)
+          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,now,nowMs,now,user.id,accepted)
       ];
       if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
         SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
         .bind(crypto.randomUUID(),user.id,rewardKR,'Майнинг KR TAP за '+newDailyPoints.toLocaleString('ru-RU')+' игровых очков',ref,now,user.id,targetKR,day));
       await env.DB.batch(statements);
-      return json({...(await payload(env,user.id)),accepted,earnedPoints,rewardKR,message:rewardKR?'KR зачислены на баланс!':'Нажатия засчитаны.'});
+      return json({...(await payload(env,user.id)),accepted,earnedPoints,rewardKR,damage,critical,kills,stage,message:rewardKR?'KR зачислены на баланс!':'Удар засчитан.'});
     }
     if(action==='claim') {
       const taskId=String(body.taskId||'');
@@ -125,21 +134,27 @@ export async function onRequestPost({request,env}) {
       const claimed=!!results?.[0]?.meta?.changes;
       return json({...(await payload(env,user.id)),claimed,rewardKR:claimed?task.reward:0,message:claimed?'Награда зачислена на баланс!':'Это задание уже получено.'});
     }
+    if(action==='boost') {
+      if(Number(s.boost_ready_at||0)>now) return json({ok:false,error:'Буст ещё перезаряжается.'},409);
+      await env.DB.prepare('UPDATE kv_kr_game_state SET boost_until=?,boost_ready_at=?,updated_at=? WHERE user_id=?').bind(now+30,now+300,now,user.id).run();
+      return json({...(await payload(env,user.id)),boostActivated:true});
+    }
     if(action==='buy') {
       const item=String(body.item||'');
-      if(!['power','energy'].includes(item)) return json({ok:false,error:'Улучшение не найдено.'},404);
-      const level=item==='power'?Number(s.power_level):Number(s.energy_level);
-      const cost=item==='power'?Math.min(500,5+Math.floor(level*2)):Math.min(500,3+Math.floor(level*2));
+      if(!['power','energy','critical'].includes(item)) return json({ok:false,error:'Улучшение не найдено.'},404);
+      const level=item==='power'?Number(s.power_level):item==='energy'?Number(s.energy_level):Number(s.critical_level||0);
+      const cost=item==='power'?Math.min(500,5+Math.floor(level*2)):item==='energy'?Math.min(500,3+Math.floor(level*2)):Math.min(500,12+level*8);
       const nextPower=item==='power'?Number(s.power)+1:Number(s.power);
       const nextMax=item==='energy'?Number(s.max_energy)+250:Number(s.max_energy);
       const txRef='kr-game-shop:'+user.id+':'+item+':'+(level+1);
       const result=await env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
         SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
         AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
-        .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила нажатия':'запас энергии'),txRef,now,user.id,cost,txRef).run();
+        .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила удара':item==='energy'?'запас энергии':'критический удар'),txRef,now,user.id,cost,txRef).run();
       if(!result.meta?.changes) return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',insufficientBalance:true},409);
       if(item==='power') await env.DB.prepare('UPDATE kv_kr_game_state SET power=power+1,power_level=power_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
-      else await env.DB.prepare('UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
+      else if(item==='energy') await env.DB.prepare('UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
+      else await env.DB.prepare('UPDATE kv_kr_game_state SET critical_level=critical_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
       return json({...(await payload(env,user.id)),spentKR:cost,message:'Улучшение куплено!'});
     }
     return json({ok:false,error:'Неизвестное действие.'},400);
