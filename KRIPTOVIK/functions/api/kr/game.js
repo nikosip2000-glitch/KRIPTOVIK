@@ -1,0 +1,147 @@
+import { json, currentUser } from '../auth/_utils.js';
+import { ensureKREconomy } from './_supply.js';
+
+const DAY = () => new Date().toISOString().slice(0, 10);
+const TASKS = [
+  { id: 'daily-100', title: 'Разогрев', desc: 'Сделай 100 нажатий сегодня', reward: 1, daily: true, taps: 100 },
+  { id: 'daily-500', title: 'На волне', desc: 'Сделай 500 нажатий сегодня', reward: 2, daily: true, taps: 500 },
+  { id: 'daily-1000', title: 'Майнинг-марафон', desc: 'Сделай 1 000 нажатий сегодня', reward: 3, daily: true, taps: 1000 },
+  { id: 'total-1000', title: 'Первый рубеж', desc: 'Набери 1 000 нажатий всего', reward: 2, taps: 1000 },
+  { id: 'total-10000', title: 'Упорство', desc: 'Набери 10 000 нажатий всего', reward: 5, taps: 10000 },
+  { id: 'total-50000', title: 'Легенда KR TAP', desc: 'Набери 50 000 нажатий всего', reward: 10, taps: 50000 },
+  { id: 'power-5', title: 'Сильный палец', desc: 'Прокачай силу нажатия до 5 уровня', reward: 2, powerLevel: 5 },
+  { id: 'power-10', title: 'Мощь майнера', desc: 'Прокачай силу нажатия до 10 уровня', reward: 5, powerLevel: 10 }
+];
+
+async function ensureTables(env) {
+  await ensureKREconomy(env);
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_state(
+    user_id TEXT PRIMARY KEY, score INTEGER NOT NULL DEFAULT 0, energy INTEGER NOT NULL DEFAULT 1000,
+    max_energy INTEGER NOT NULL DEFAULT 1000, power INTEGER NOT NULL DEFAULT 1,
+    power_level INTEGER NOT NULL DEFAULT 1, energy_level INTEGER NOT NULL DEFAULT 1,
+    total_taps INTEGER NOT NULL DEFAULT 0, daily_taps INTEGER NOT NULL DEFAULT 0,
+    daily_points INTEGER NOT NULL DEFAULT 0, daily_mined_kr INTEGER NOT NULL DEFAULT 0,
+    day TEXT NOT NULL, last_energy_at INTEGER NOT NULL, last_tap_at INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_claims(
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, task_id TEXT NOT NULL,
+    reward INTEGER NOT NULL, created_at INTEGER NOT NULL, UNIQUE(user_id,task_id),
+    FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
+  )`).run();
+}
+
+async function getState(env, userId) {
+  const now = Math.floor(Date.now()/1000), day = DAY();
+  let s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
+  if (!s) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_state(user_id,day,last_energy_at,updated_at) VALUES(?,?,?,?)`).bind(userId,day,now,now).run();
+    s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
+  }
+  if (s.day !== day) {
+    await env.DB.prepare(`UPDATE kv_kr_game_state SET day=?,daily_taps=0,daily_points=0,daily_mined_kr=0,last_energy_at=?,updated_at=? WHERE user_id=?`).bind(day,now,now,userId).run();
+    s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
+  }
+  const energy = Math.min(Number(s.max_energy), Number(s.energy) + Math.max(0, now - Number(s.last_energy_at)));
+  if (energy !== Number(s.energy) || Number(s.last_energy_at) !== now) {
+    await env.DB.prepare('UPDATE kv_kr_game_state SET energy=?,last_energy_at=?,updated_at=? WHERE user_id=?').bind(energy,now,now,userId).run();
+    s.energy = energy; s.last_energy_at = now;
+  }
+  return s;
+}
+
+async function payload(env,userId) {
+  const s = await getState(env,userId);
+  const bal = await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(userId).first();
+  const claims = await env.DB.prepare('SELECT task_id FROM kv_kr_game_claims WHERE user_id=?').bind(userId).all();
+  const claimed = new Set((claims.results||[]).map(x=>x.task_id));
+  const tasks = TASKS.map(t => {
+    const id = t.daily ? t.id + ':' + s.day : t.id;
+    const done = t.taps ? (t.daily ? Number(s.daily_taps) : Number(s.total_taps)) >= t.taps : Number(s.power_level) >= t.powerLevel;
+    return { ...t, id, claimed: claimed.has(id), available: done && !claimed.has(id) };
+  });
+  return { ok:true, balance:Number(bal?.balance||0), game:{
+    score:Number(s.score),energy:Number(s.energy),maxEnergy:Number(s.max_energy),power:Number(s.power),
+    powerLevel:Number(s.power_level),energyLevel:Number(s.energy_level),totalTaps:Number(s.total_taps),
+    dailyTaps:Number(s.daily_taps),dailyMinedKR:Number(s.daily_mined_kr),dailyMiningLimit:5,
+    pointsPerKR:10000,pointsToNextKR:Math.max(0,10000-Number(s.daily_points)%10000),
+    dailyMiningPoints:Number(s.daily_points),tasks
+  }};
+}
+
+export async function onRequestGet({request,env}) {
+  try {
+    if(!env.DB) return json({ok:false,error:'База данных не подключена.'},503);
+    const user=await currentUser(request,env); if(!user) return json({ok:false,error:'Войди в личный кабинет, чтобы играть.'},401);
+    await ensureTables(env); return json(await payload(env,user.id));
+  } catch(e) { return json({ok:false,error:String(e?.message||'Не удалось загрузить игру.')},500); }
+}
+
+export async function onRequestPost({request,env}) {
+  try {
+    if(!env.DB) return json({ok:false,error:'База данных не подключена.'},503);
+    const user=await currentUser(request,env); if(!user) return json({ok:false,error:'Необходима авторизация.'},401);
+    const body=await request.json().catch(()=>({})), action=String(body.action||'');
+    await ensureTables(env);
+    const s=await getState(env,user.id), now=Math.floor(Date.now()/1000), day=DAY();
+    if(action==='tap') {
+      const count=Math.max(1,Math.min(20,Math.floor(Number(body.count)||1)));
+      const nowMs=Date.now();
+      const elapsed=Math.max(0,(nowMs-Number(s.last_tap_at||0))/1000);
+      if(Number(s.last_tap_at||0) && count>Math.max(3,Math.ceil(elapsed*12)+3)) return json({ok:false,error:'Слишком быстрые нажатия. Попробуй ещё раз.'},429);
+      const accepted=Math.min(count,Number(s.energy));
+      if(!accepted) return json({ok:false,error:'Энергия закончилась. Она восстановится автоматически.'},409);
+      const earnedPoints=accepted*Number(s.power);
+      const newDailyPoints=Math.min(50000,Number(s.daily_points)+earnedPoints);
+      const targetKR=Math.min(5,Math.floor(newDailyPoints/10000));
+      const rewardKR=Math.max(0,targetKR-Number(s.daily_mined_kr));
+      const newEnergy=Number(s.energy)-accepted;
+      const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
+      const statements=[
+        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,last_energy_at=?,last_tap_at=?,updated_at=? WHERE user_id=? AND energy>=?`)
+          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,now,nowMs,now,user.id,accepted)
+      ];
+      if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+        SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
+        .bind(crypto.randomUUID(),user.id,rewardKR,'Майнинг KR TAP за '+newDailyPoints.toLocaleString('ru-RU')+' игровых очков',ref,now,user.id,targetKR,day));
+      await env.DB.batch(statements);
+      return json({...(await payload(env,user.id)),accepted,earnedPoints,rewardKR,message:rewardKR?'KR зачислены на баланс!':'Нажатия засчитаны.'});
+    }
+    if(action==='claim') {
+      const taskId=String(body.taskId||'');
+      const task=TASKS.find(t=>t.id===taskId.split(':')[0]);
+      if(!task) return json({ok:false,error:'Задание не найдено.'},404);
+      const claimId=task.daily ? task.id+':'+day : task.id;
+      const ready=task.taps ? (task.daily?Number(s.daily_taps):Number(s.total_taps))>=task.taps : Number(s.power_level)>=task.powerLevel;
+      if(!ready) return json({ok:false,error:'Задание ещё не выполнено.'},409);
+      const results=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims(id,user_id,task_id,reward,created_at)
+          SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM kv_kr_game_claims WHERE user_id=? AND task_id=?)`)
+          .bind(crypto.randomUUID(),user.id,claimId,task.reward,now,user.id,claimId),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,?, 'reward',?,?,? WHERE changes()>0`)
+          .bind(crypto.randomUUID(),user.id,task.reward,'Награда за задание KR TAP: '+task.title,'kr-game-task:'+user.id+':'+claimId,now)
+      ]);
+      const claimed=!!results?.[0]?.meta?.changes;
+      return json({...(await payload(env,user.id)),claimed,rewardKR:claimed?task.reward:0,message:claimed?'Награда зачислена на баланс!':'Это задание уже получено.'});
+    }
+    if(action==='buy') {
+      const item=String(body.item||'');
+      if(!['power','energy'].includes(item)) return json({ok:false,error:'Улучшение не найдено.'},404);
+      const level=item==='power'?Number(s.power_level):Number(s.energy_level);
+      const cost=item==='power'?Math.min(500,5+Math.floor(level*2)):Math.min(500,3+Math.floor(level*2));
+      const nextPower=item==='power'?Number(s.power)+1:Number(s.power);
+      const nextMax=item==='energy'?Number(s.max_energy)+250:Number(s.max_energy);
+      const txRef='kr-game-shop:'+user.id+':'+item+':'+(level+1);
+      const result=await env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+        SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+        AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
+        .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила нажатия':'запас энергии'),txRef,now,user.id,cost,txRef).run();
+      if(!result.meta?.changes) return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',insufficientBalance:true},409);
+      if(item==='power') await env.DB.prepare('UPDATE kv_kr_game_state SET power=power+1,power_level=power_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
+      else await env.DB.prepare('UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
+      return json({...(await payload(env,user.id)),spentKR:cost,message:'Улучшение куплено!'});
+    }
+    return json({ok:false,error:'Неизвестное действие.'},400);
+  } catch(e) { return json({ok:false,error:String(e?.message||'Ошибка игры KR TAP.')},500); }
+}
