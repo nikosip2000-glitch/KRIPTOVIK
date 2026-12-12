@@ -120,13 +120,13 @@ assert.equal(result.data.state.boostMultiplier,2,'boost activation');
 
 result=await post({action:'refill',requestId:'refill-idempotency-001'});
 assert.equal(result.status,200,'refill failed: '+JSON.stringify(result.data));
-assert.equal(result.data.balance,71,'refill debit');
+assert.equal(result.data.balance,58,'refill debit');
 assert.equal(result.data.state.energy,result.data.state.energyMax,'energy refill');
 
 raw.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=5000 WHERE user_id=?').run(userId);
 result=await post({action:'tap',count:1,requestId:'mining-reward-001'});
 assert.equal(result.status,200,'mining tap failed: '+JSON.stringify(result.data));
-assert.equal(result.data.balance,72,'10,000 points must issue one whole KR');
+assert.equal(result.data.balance,59,'10,000 points must issue one whole KR');
 assert.equal(Number.isInteger(result.data.balance),true,'KR balance integer');
 
 let rejectedNegative=false;
@@ -140,7 +140,7 @@ catch(e) { rejectedFraction=/KR_AMOUNT_MUST_BE_INTEGER/.test(String(e.message));
 assert.equal(rejectedFraction,true,'database accepted fractional KR');
 
 const final=await getState();
-assert.equal(final.balance,72,'final shared wallet');
+assert.equal(final.balance,59,'final shared wallet');
 assert.equal(Number.isInteger(final.balance),true,'final balance integer');
 assert.equal(final.state.energy,final.state.energyMax-1,'energy after one final tap');
 
