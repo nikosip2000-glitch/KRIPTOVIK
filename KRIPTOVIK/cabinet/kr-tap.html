@@ -50,9 +50,7 @@ function paint(){
  $('level').textContent=fmt(game.state.level||1);
  $('xpText').textContent=fmt(game.state.xp||0)+' / '+fmt(game.state.xpNext||5000)+' XP до следующего уровня';
  $('xpBar').style.width=Math.min(100,(Number(game.state.xp||0)/Math.max(1,Number(game.state.xpNext||5000))*100))+'%';
- $('streak').textContent=fmt(game.state.streakDays||0)+' дней';
  $('totalTaps').textContent=fmt(game.state.totalTaps||0);
- $('todaySummary').textContent=fmt(game.state.dayTaps||0)+' нажатий сегодня • '+fmt(game.state.today)+' очков к майнингу • '+fmt(game.state.energy)+' энергии';
  $('streak').textContent=fmt(game.state.streakDays||0)+' дн.';
  renderDailyQuests();renderBoosts();renderMissions();renderUpgrades();
 }
@@ -64,15 +62,16 @@ function renderBoosts(){
  const s=game.state,active=Number(s.boostUntil||0)>Math.floor(Date.now()/1000);
  $('boostActive').hidden=!active;
  if(active){const left=Math.max(0,s.boostUntil-Math.floor(Date.now()/1000));$('boostActive').textContent='⚡ Активен буст x'+s.boostMultiplier+' · осталось '+Math.floor(left/60)+' мин '+(left%60)+' сек.';}
- $('boosts').innerHTML=(s.boosts||[]).map(b=>'<div class="boost-card"><div><b>'+b.title+'</b><small>'+b.description+' · цена '+b.cost+' KR</small></div><button class="btn" data-boost="'+b.id+'" '+(active?'disabled':'')+'>'+(active?'Уже действует':fmt(b.cost)+' KR · Активировать')+'</button></div>').join('');
+ $('boosts').innerHTML=(s.boosts||[]).map(b=>'<div class="boost-card"><div><b>'+b.title+'</b><small>'+b.description+' · цена '+b.cost+' KR</small></div><button class="btn" data-boost="'+b.id+'">'+(active?'Продлить · ':'')+fmt(b.cost)+' KR</button></div>').join('');
 }
 function renderMissions(){
  $('missions').innerHTML=game.state.missions.map(m=>'<div class="mission"><div><b>'+m.title+' · '+m.reward+' KR</b><small>'+m.description+'</small></div><button class="btn" data-mission="'+m.id+'" '+(!m.ready||m.done?'disabled':'')+'>'+(m.done?'Получено':m.ready?'Забрать':'В процессе')+'</button></div>').join('');
 }
 function renderUpgrades(){
  const level=Math.max(0,Number(game.state.tapPower)-1),cost=Math.max(1,Math.trunc(25*Math.pow(level+1,1.35)));
- $('upgrades').innerHTML='<div class="upgrade"><div><b>Сила нажатия · уровень '+fmt(level)+'</b><small>'+fmt(game.state.tapPower)+' очков за каждое касание монеты</small></div><button class="btn" data-upgrade="power">'+fmt(cost)+' KR · УЛУЧШИТЬ</button></div>';
+ $('powerUpgrade').textContent=fmt(cost)+' KR · УЛУЧШИТЬ';
 }
+
 
 async function api(action,data={}){
  const init={method:action==='state'?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}};
@@ -145,7 +144,7 @@ $('boosts').addEventListener('click',async e=>{const b=e.target.closest('[data-b
 $('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'🔊 Звук':'🔇 Звук';$('soundToggle').setAttribute('aria-pressed',String(soundOn));if(soundOn)playTone(620,.07)});
 function playTone(freq=520,duration=.045){if(!soundOn)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audioContext.currentTime+.008);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+duration+.01)}catch(_){}}
 $('missions').addEventListener('click',async e=>{const b=e.target.closest('[data-mission]');if(!b)return;b.disabled=true;try{await api('mission',{missionId:b.dataset.mission});status('Награда KR зачислена в кошелёк!')}catch(err){status(err.message,true)}});
-$('upgrades').addEventListener('click',async e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;b.disabled=true;try{await api('upgrade',{upgrade:b.dataset.upgrade});status('Улучшение куплено за KR!')}catch(err){status(err.message,true)}finally{b.disabled=false}});
+$('powerUpgrade').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await api('upgrade',{upgrade:'power'});status('Сила тапа улучшена. KR сожжены!')}catch(err){status(err.message,true)}finally{b.disabled=false}});
 document.querySelector('.bottom-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const view=b.dataset.view;document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));$('gameView').style.display=view==='home'?'flex':'none';document.querySelectorAll('.panel-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));});
 async function start(){
  if(loading)return;
@@ -164,4 +163,4 @@ setInterval(async()=>{
 },5000);
 })();
 
-</body></html></html>
+</script></body></html>
