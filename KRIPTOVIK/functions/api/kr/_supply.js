@@ -26,6 +26,18 @@ export async function ensureKREconomy(env){
   await env.DB.prepare("UPDATE kv_kr_burn_events SET amount=CAST(amount AS INTEGER) WHERE amount<>CAST(amount AS INTEGER)").run();
   await env.DB.prepare("UPDATE kv_kr_supply SET issued_total=CAST(issued_total AS INTEGER),burned_total=CAST(burned_total AS INTEGER),max_supply=CAST(max_supply AS INTEGER) WHERE id='default'").run();
   await env.DB.prepare("UPDATE kv_kr_treasury SET balance=CAST(balance AS INTEGER) WHERE balance<>CAST(balance AS INTEGER)").run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_supply_integer_insert BEFORE INSERT ON kv_kr_supply
+    WHEN NEW.max_supply<>CAST(NEW.max_supply AS INTEGER) OR NEW.issued_total<>CAST(NEW.issued_total AS INTEGER) OR NEW.burned_total<>CAST(NEW.burned_total AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_supply_integer_update BEFORE UPDATE OF max_supply,issued_total,burned_total ON kv_kr_supply
+    WHEN NEW.max_supply<>CAST(NEW.max_supply AS INTEGER) OR NEW.issued_total<>CAST(NEW.issued_total AS INTEGER) OR NEW.burned_total<>CAST(NEW.burned_total AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_treasury_integer_insert BEFORE INSERT ON kv_kr_treasury
+    WHEN NEW.balance<>CAST(NEW.balance AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_treasury_integer_update BEFORE UPDATE OF balance ON kv_kr_treasury
+    WHEN NEW.balance<>CAST(NEW.balance AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
   await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_transactions_integer_insert BEFORE INSERT ON kv_kr_transactions
     WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
     BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
