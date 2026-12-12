@@ -52,7 +52,7 @@ async function ensureTables(env) {
     const energyMax = maxColumnExpression(legacyState, ['energy_max','max_energy'], '1000');
     const energyUpdated = maxColumnExpression(legacyState, ['energy_updated','last_energy_at'], '0');
     const dayExpr = legacyState.has('day_key') && legacyState.has('day')
-      ? "COALESCE(NULLIF(day_key,''),day,'')"
+      ? "COALESCE(NULLIF(day,''),NULLIF(day_key,''),'')"
       : legacyState.has('day_key') ? "COALESCE(day_key,'')"
       : legacyState.has('day') ? "COALESCE(day,'')" : "''";
     const energy = legacyState.has('energy') ? 'COALESCE(energy,1000)' : '1000';
