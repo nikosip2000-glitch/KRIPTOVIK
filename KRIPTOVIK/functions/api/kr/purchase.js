@@ -1,4 +1,5 @@
 import { json, currentUser } from '../auth/_utils.js';
+import { ensureKREconomy } from './_supply.js';
 const CATALOG={
 'walt-wallet':{type:'course',title:'WALT — КРИПТОПОРТФЕЛЬ И ВОЗМОЖНОСТИ КОШЕЛЬКА',usd:100},
 'crypto-market':{type:'course',title:'КАК РАБОТАЕТ КРИПТОРЫНОК',usd:100},
@@ -45,6 +46,7 @@ export async function onRequestPost({request,env}){
   const krAmount=Math.round(product.usd*10);
   if(!Number.isSafeInteger(krAmount)||krAmount<1)return json({ok:false,error:'Некорректная стоимость товара.'},400);
   await ensureTables(env);
+  await ensureKREconomy(env);
   const owned=await env.DB.prepare("SELECT id FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active' LIMIT 1").bind(user.id,product.type,productId).first();
   if(owned)return json({ok:false,alreadyOwned:true,error:'Этот товар уже есть в твоих покупках.'},409);
   const now=Math.floor(Date.now()/1000),purchaseId=crypto.randomUUID(),txId=crypto.randomUUID(),ref='kr-purchase:'+purchaseId;
@@ -57,11 +59,20 @@ export async function onRequestPost({request,env}){
    SELECT ?,?,?,?,?,'active','kr',?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)
    AND NOT EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
    .bind(crypto.randomUUID(),user.id,product.type,productId,product.title,now,now,ref,user.id,product.type,productId);
-  const purchaseReward=Math.round(product.usd); // 10% of USD price converted at 1 USDT = 10 KR
+  const purchaseReward=Math.round(product.usd); // 10% of purchase value in KR
+  const burnKR=Math.max(1,Math.round(krAmount*0.01));
+  const treasuryKR=krAmount-burnKR;
+  const burn=env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at)
+   SELECT ?,?,?,'purchase',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?) AND EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
+   .bind(crypto.randomUUID(),user.id,burnKR,'Сжигание 1% при покупке: '+product.title,'kr-purchase-burn:'+purchaseId,now,ref,user.id,product.type,productId);
+  const treasury=env.DB.prepare(`INSERT INTO kv_kr_treasury(id,balance,updated_at)
+   SELECT 'default',?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?) AND EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')
+   ON CONFLICT(id) DO UPDATE SET balance=kv_kr_treasury.balance+excluded.balance,updated_at=excluded.updated_at`)
+   .bind(treasuryKR,now,ref,user.id,product.type,productId);
   const reward=env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
    SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?) AND EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type=? AND item_id=? AND status='active')`)
    .bind(crypto.randomUUID(),user.id,purchaseReward,'Бонус 10% за покупку: '+product.title,'purchase-reward:'+purchaseId,now,ref,user.id,product.type,productId);
-  const statements=[debit,grant,reward];
+  const statements=[debit,grant,burn,treasury,reward];
   if(product.type==='course'){
    statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_course_access(user_id,course_id,course_title,access_type,created_at)
     SELECT ?,?,?,'purchased',? WHERE EXISTS(SELECT 1 FROM kv_access_grants WHERE user_id=? AND item_type='course' AND item_id=? AND status='active')`).bind(user.id,productId,product.title,now,user.id,productId));
@@ -74,7 +85,7 @@ export async function onRequestPost({request,env}){
   const results=await env.DB.batch(statements);
   if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Недостаточно KR на балансе или товар уже куплен.',insufficientBalance:true},409);
   const balance=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(user.id).first();
-  const rewardKR=results?.[2]?.meta?.changes?purchaseReward:0;
-  return json({ok:true,purchased:true,productId,title:product.title,spentKR:krAmount,rewardKR,usdPrice:product.usd,discountPercent:0,balance:Number(balance?.balance||0)});
+  const rewardKR=results?.[4]?.meta?.changes?purchaseReward:0;
+  return json({ok:true,purchased:true,productId,title:product.title,spentKR:krAmount,burnedKR:burnKR,treasuryKR,rewardKR,usdPrice:product.usd,discountPercent:0,balance:Number(balance?.balance||0)});
  }catch(error){return json({ok:false,error:String(error?.message||'Не удалось купить товар за KR.')},500);}
 }
