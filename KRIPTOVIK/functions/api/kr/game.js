@@ -1,7 +1,6 @@
 import { json, currentUser } from '../auth/_utils.js';
 import { ensureKREconomy } from './_supply.js';
 
-const DAY_CAP = 50000;
 const POINTS_PER_KR = 10000;
 const DAILY_POINTS = 100;
 const DAILY_QUESTS = [
@@ -60,9 +59,11 @@ async function ensureTables(env) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_profile_v3(
     user_id TEXT PRIMARY KEY, streak_days INTEGER NOT NULL DEFAULT 0,
     last_daily_day TEXT NOT NULL DEFAULT '', boost_until INTEGER NOT NULL DEFAULT 0,
-    boost_multiplier INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL DEFAULT 0,
+    boost_multiplier INTEGER NOT NULL DEFAULT 1, burned_kr INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
+  const profileCols=await tableColumns(db,'kv_kr_game_profile_v3');
+  if(!profileCols?.has('burned_kr')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN burned_kr INTEGER NOT NULL DEFAULT 0').run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
 
   // Migrate old game progress without changing or deleting any legacy rows.
@@ -117,15 +118,7 @@ async function loadState(env, userId) {
   await env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET day_key=?,day_points=0,daily_kr_paid=0,day_taps=0
     WHERE user_id=? AND day_key<>?`).bind(day,userId,day).run();
   let s = await env.DB.prepare('SELECT * FROM kv_kr_game_state_v2 WHERE user_id=?').bind(userId).first();
-  const elapsed = Math.max(0, t - Number(s.energy_updated || t));
-  const energy = Math.min(Number(s.energy_max), Number(s.energy) + Math.floor(elapsed / Math.max(1,Number(s.regen_seconds))));
-  const regenSeconds=Math.max(1,Number(s.regen_seconds)||2);
-  const energyUpdated=Number(s.energy_updated||t)+Math.floor(elapsed/regenSeconds)*regenSeconds;
-  if (energy !== Number(s.energy) || energyUpdated !== Number(s.energy_updated)) {
-    await env.DB.prepare('UPDATE kv_kr_game_state_v2 SET energy=?,energy_updated=? WHERE user_id=?')
-      .bind(energy,energyUpdated,userId).run();
-    s = await env.DB.prepare('SELECT * FROM kv_kr_game_state_v2 WHERE user_id=?').bind(userId).first();
-  }
+  // Energy remains in the legacy schema for compatibility, but no longer limits play.
   return s;
 }
 async function snapshot(env,userId) {
@@ -143,11 +136,11 @@ async function snapshot(env,userId) {
     streakDays:Number(profile?.streak_days||0),
     boostUntil:boostActive?Number(profile.boost_until):0,
     boostMultiplier:boostActive?Number(profile.boost_multiplier||1):1,
+    burnedKR:Math.trunc(Number(profile?.burned_kr||0)),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
 
-    points:Number(s.points_total),today:Number(s.day_points),dailyCap:DAY_CAP,
-    energy:Number(s.energy),energyMax:Number(s.energy_max),regenSeconds:Number(s.regen_seconds),
+    points:Number(s.points_total),today:Number(s.day_points),
     tapPower:Number(s.tap_power),dailyClaimed:claimed.has('daily:'+s.day_key),
     missions:MISSIONS.map(m=>({...m,done:claimed.has('mission:'+m.id),ready:Number(s.points_total)>=m.target}))
   },balance:Math.trunc(Number(bal?.balance||0)),serverTime:t};
@@ -170,7 +163,7 @@ export async function onRequestPost({request,env}) {
     const t=now(),day=dayKey();
     let state=await loadState(env,user.id);
     if(action==='tap') {
-      const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
+      const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1))); // transport batch size only; no gameplay cap
       const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
       const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(3,Number(profile.boost_multiplier)||1)):1;
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
@@ -179,11 +172,11 @@ export async function onRequestPost({request,env}) {
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
           VALUES(?,?,'tap',0,0,?)`).bind(claimId,user.id,t),
-        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET energy=energy-?,energy_updated=?,
-          points_total=points_total+CAST(MIN(?,MAX(0,?-day_points)) AS INTEGER),day_points=day_points+CAST(MIN(?,MAX(0,?-day_points)) AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?
-          WHERE user_id=? AND energy>=? AND day_key=? AND EXISTS(
+        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET
+          points_total=points_total+CAST(? AS INTEGER),day_points=day_points+CAST(? AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?
+          WHERE user_id=? AND day_key=? AND EXISTS(
             SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
-          .bind(count,Number(state.energy_updated||t),count*Number(state.tap_power)*multiplier,DAY_CAP,count*Number(state.tap_power)*multiplier,DAY_CAP,count,count,user.id,count,day,claimId),
+          .bind(count*Number(state.tap_power)*multiplier,count*Number(state.tap_power)*multiplier,count,count,user.id,day,claimId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER) - daily_kr_paid,'reward',
           'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
@@ -198,7 +191,7 @@ export async function onRequestPost({request,env}) {
       if(!results?.[1]?.meta?.changes) {
         const exists=await env.DB.prepare('SELECT processed FROM kv_kr_game_claims_v2 WHERE claim_id=?').bind(claimId).first();
         if(exists?.processed===1)return json({ok:true,duplicate:true,...await snapshot(env,user.id)});
-        return json({ok:false,error:'Недостаточно энергии. Подожди её восстановления.',...await snapshot(env,user.id)},409);
+        return json({ok:false,error:'Нажатие не удалось сохранить. Повтори попытку.',...await snapshot(env,user.id)},409);
       }
       return json({ok:true,...await snapshot(env,user.id)});
     }
@@ -211,9 +204,9 @@ export async function onRequestPost({request,env}) {
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
           VALUES(?,?,?,0,0,?)`).bind(claimId,user.id,'daily:'+day,t),
-        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+MIN(?,MAX(0,?-day_points))
+        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+?
           WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
-          .bind(dailyReward,dailyReward,DAY_CAP,user.id,claimId),
+          .bind(dailyReward,dailyReward,user.id,claimId),
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET streak_days=?,last_daily_day=?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)')
           .bind(streak,day,t,user.id,claimId),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
@@ -239,18 +232,26 @@ export async function onRequestPost({request,env}) {
       const boost=BOOSTS[String(body.boostId||'')];
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
       if(!boost||!requestId)return json({ok:false,error:'Ускорение не найдено.'},400);
-      const profile=await env.DB.prepare('SELECT boost_until FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
-      if(Number(profile?.boost_until||0)>t)return json({ok:false,error:'Сначала дождись окончания текущего ускорения.',...await snapshot(env,user.id)},409);
       const ref='kr-game-boost:'+user.id+':'+requestId;
+      const claimId='boost:'+user.id+':'+requestId;
+      const burnDescription='Ускорение KR TAP: '+boost.title;
       const results=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
+          VALUES(?,?,?,0,0,?)`).bind(claimId,user.id,'boost:'+boost.id,t),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT lower(hex(randomblob(16))),?,-?,'purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
-          AND COALESCE((SELECT boost_until FROM kv_kr_game_profile_v3 WHERE user_id=?),0)<=?`)
-          .bind(user.id,boost.cost,'Ускорение KR TAP: '+boost.title,ref,t,user.id,boost.cost,user.id,t),
-        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET boost_until=?,boost_multiplier=?,updated_at=? WHERE user_id=? AND boost_until<=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)')
-          .bind(t+boost.seconds,boost.multiplier,t,user.id,t,ref)
+          SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE
+          (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
+          .bind(user.id,boost.cost,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,boost.cost,claimId),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
+          .bind(user.id,boost.cost,burnDescription,ref,t,ref),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET boost_until=MAX(boost_until,?)+?,boost_multiplier=CASE WHEN boost_until>? THEN MAX(boost_multiplier,?) ELSE ? END,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?) AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)')
+          .bind(t,boost.seconds,t,boost.multiplier,boost.multiplier,boost.cost,t,user.id,ref,claimId),
+        env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0 AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)')
+          .bind(claimId,ref)
       ]);
-      if(!results?.[0]?.meta?.changes||!results?.[1]?.meta?.changes)return json({ok:false,error:'Недостаточно KR или ускорение уже активно.',...await snapshot(env,user.id)},409);
+      if(!results?.[1]?.meta?.changes||!results?.[3]?.meta?.changes)return json({ok:false,error:'Недостаточно KR для ускорения или операция уже обработана.',...await snapshot(env,user.id)},409);
       return json({ok:true,boostStarted:true,...await snapshot(env,user.id)});
     }
     if(action==='mission') {
@@ -273,29 +274,27 @@ export async function onRequestPost({request,env}) {
     }
     if(action==='upgrade') {
       const type=String(body.upgrade||'');
-      const options={
-        power:{column:'tap_power',label:'Сила тапа',base:25,max:10},
-        energy:{column:'energy_max',label:'Запас энергии',base:50,max:10},
-        regen:{column:'regen_seconds',label:'Скорость восстановления',base:75,max:1}
-      };
-      const opt=options[type];if(!opt)return json({ok:false,error:'Улучшение не найдено.'},400);
+      if(type!=='power')return json({ok:false,error:'Это улучшение больше не используется.'},400);
       state=await loadState(env,user.id);
-      const level=type==='power'?Number(state.tap_power)-1:type==='energy'?Math.round((Number(state.energy_max)-1000)/250):Math.round((2-Number(state.regen_seconds)));
-      if(level>=opt.max)return json({ok:false,error:'Максимальный уровень достигнут.'},409);
-      const price=Math.trunc(opt.base*(level+1));
-      const ref='kr-game-upgrade:'+user.id+':'+type+':'+(level+1);
+      const level=Math.max(0,Number(state.tap_power)-1);
+      const price=Math.max(1,Math.trunc(25*Math.pow(level+1,1.35)));
+      const nextLevel=level+1;
+      const ref='kr-game-upgrade:'+user.id+':power:'+nextLevel;
+      const burnDescription='Прокачка KR TAP: сила тапа, уровень '+nextLevel;
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT lower(hex(randomblob(16))),?,-?,'purchase',?,?,? WHERE
+          SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE
           (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
-          .bind(user.id,price,'Прокачка KR TAP: '+opt.label,ref,t,user.id,price),
-        type==='power'
-          ? env.DB.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=tap_power+1 WHERE user_id=? AND tap_power=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)').bind(user.id,Number(state.tap_power),ref)
-          : type==='energy'
-          ? env.DB.prepare('UPDATE kv_kr_game_state_v2 SET energy_max=energy_max+250,energy=MIN(energy+250,energy_max+250) WHERE user_id=? AND energy_max=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)').bind(user.id,Number(state.energy_max),ref)
-          : env.DB.prepare('UPDATE kv_kr_game_state_v2 SET regen_seconds=MAX(1,regen_seconds-1) WHERE user_id=? AND regen_seconds=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)').bind(user.id,Number(state.regen_seconds),ref)
+          .bind(user.id,price,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,price),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
+          .bind(user.id,price,burnDescription,ref,t,ref),
+        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=tap_power+1 WHERE user_id=? AND tap_power=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)')
+          .bind(user.id,Number(state.tap_power),ref),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)')
+          .bind(price,t,user.id,ref)
       ]);
-      if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',...await snapshot(env,user.id)},409);
+      if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',...await snapshot(env,user.id)},409);
       return json({ok:true,spentKR:price,...await snapshot(env,user.id)});
     }
     return json({ok:false,error:'Неизвестное действие.'},400);
