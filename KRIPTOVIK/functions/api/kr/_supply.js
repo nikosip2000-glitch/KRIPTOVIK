@@ -44,6 +44,19 @@ export async function ensureKREconomy(env){
   await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_transactions_integer_update BEFORE UPDATE OF amount ON kv_kr_transactions
     WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
     BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  // A KR account can never go below zero. This database trigger is the final
+  // guard for every API route, including concurrent debits from separate features.
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_transactions_no_negative_insert
+    BEFORE INSERT ON kv_kr_transactions
+    WHEN NEW.amount<0 AND
+      COALESCE((SELECT SUM(amount) FROM kv_kr_transactions WHERE user_id=NEW.user_id),0)+NEW.amount<0
+    BEGIN SELECT RAISE(ABORT,'KR_INSUFFICIENT_BALANCE'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_transactions_no_negative_update
+    BEFORE UPDATE OF amount,user_id ON kv_kr_transactions
+    WHEN NEW.amount<0 AND
+      COALESCE((SELECT SUM(amount) FROM kv_kr_transactions WHERE user_id=NEW.user_id AND id<>OLD.id),0)+NEW.amount<0
+    BEGIN SELECT RAISE(ABORT,'KR_INSUFFICIENT_BALANCE'); END`).run();
+
   await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_burn_integer_insert BEFORE INSERT ON kv_kr_burn_events
     WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
     BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
@@ -71,8 +84,26 @@ export async function ensureKREconomy(env){
       await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_users_kr_balance_integer_update BEFORE UPDATE OF kr_balance ON kv_users
         WHEN NEW.kr_balance IS NOT NULL AND NEW.kr_balance<>CAST(NEW.kr_balance AS INTEGER)
         BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+      await env.DB.prepare("UPDATE kv_users SET kr_balance=0 WHERE kr_balance<0").run();
+      await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_users_kr_balance_nonnegative_insert BEFORE INSERT ON kv_users
+        WHEN NEW.kr_balance IS NOT NULL AND NEW.kr_balance<0
+        BEGIN SELECT RAISE(ABORT,'KR_INSUFFICIENT_BALANCE'); END`).run();
+      await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_users_kr_balance_nonnegative_update BEFORE UPDATE OF kr_balance ON kv_users
+        WHEN NEW.kr_balance IS NOT NULL AND NEW.kr_balance<0
+        BEGIN SELECT RAISE(ABORT,'KR_INSUFFICIENT_BALANCE'); END`).run();
+
     }
   }
+
+  // Repair any legacy negative account once, preserving the original ledger
+  // and recording a visible zero-balance correction instead of deleting history.
+  await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions
+    (id,user_id,amount,operation,description,reference_id,created_at)
+    SELECT lower(hex(randomblob(16))),u.id,-SUM(t.amount),'balance_correction',
+      'Корректировка: восстановление минимального нулевого баланса',
+      'kr-negative-balance-correction:'||u.id,unixepoch()
+    FROM kv_users u JOIN kv_kr_transactions t ON t.user_id=u.id
+    GROUP BY u.id HAVING SUM(t.amount)<0`).run();
   const minted=await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN amount>0 AND operation IN ('reward','purchase','admin_credit','owner_issue') THEN amount ELSE 0 END),0) AS total FROM kv_kr_transactions`).first();
   const issued=Math.max(0,Number(minted?.total||0));
   await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_supply(id,max_supply,issued_total,burned_total,updated_at) VALUES('default',?,?,0,unixepoch())").bind(MAX_KR_SUPPLY,issued).run();
