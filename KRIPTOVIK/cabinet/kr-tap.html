@@ -83,7 +83,7 @@ function renderMissions(){
 function renderUpgrades(){
  const power=Math.max(0,Number(game.state.tapPower)-1),powerCost=Math.max(1,Math.trunc(25*Math.pow(power+1,1.35)));
  const energy=Math.max(0,Math.floor((Number(game.state.energyMax)-1000)/250)),energyCost=Math.max(1,Math.trunc(5*Math.pow(energy+1,1.35)));
- const regen=Math.max(0,3-Number(game.state.regenSeconds)),regenCost=Math.max(1,Math.trunc(8*Math.pow(regen+1,1.35)));
+ const regen=Math.max(0,2-Number(game.state.regenSeconds)),regenCost=Math.max(1,Math.trunc(8*Math.pow(regen+1,1.35)));
  $('powerLevel').textContent='Ур. '+fmt(power+1);$('powerUpgrade').textContent=fmt(powerCost)+' KR · УЛУЧШИТЬ';
  $('energyLevel').textContent='Ур. '+fmt(energy+1);$('energyUpgrade').textContent=fmt(energyCost)+' KR · УЛУЧШИТЬ';
  $('regenLevel').textContent='Ур. '+fmt(regen+1);$('regenUpgrade').textContent=Number(game.state.regenSeconds)<=1?'МАКСИМУМ':fmt(regenCost)+' KR · УЛУЧШИТЬ';$('regenUpgrade').disabled=Number(game.state.regenSeconds)<=1;
