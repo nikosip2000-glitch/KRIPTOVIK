@@ -134,7 +134,7 @@ async function loadState(env, userId) {
 async function snapshot(env,userId) {
   const s=await loadState(env,userId);
   const bal=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(userId).first();
-  const claims=await env.DB.prepare('SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%')').bind(userId).all();
+  const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%')").bind(userId).all();
   const claimed=new Set((claims.results||[]).map(x=>x.claim_type));
   const profile=await env.DB.prepare('SELECT * FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(userId).first();
   const t=now();
