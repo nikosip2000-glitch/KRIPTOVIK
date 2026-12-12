@@ -1,4 +1,5 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
+import { ensureKREconomy } from './_supply.js';
 
 const NETWORKS = new Set(['TRC20','ERC20','TON']);
 async function ensureTables(env) {
@@ -29,6 +30,7 @@ export async function onRequestGet({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    await ensureKREconomy(env);
     const [setting,rows]=await Promise.all([
       env.DB.prepare("SELECT * FROM kv_kr_exchange_settings WHERE id='default'").first(),
       env.DB.prepare('SELECT id,kr_amount AS krAmount,usdt_amount_cents AS usdtAmountCents,rate_kr_per_usdt AS rateKrPerUsdt,network,wallet_address AS walletAddress,status,admin_note AS adminNote,payout_tx_hash AS payoutTxHash,created_at AS createdAt,updated_at AS updatedAt,processed_at AS processedAt FROM kv_kr_exchange_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(user.id).all()
