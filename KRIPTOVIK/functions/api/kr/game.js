@@ -239,10 +239,17 @@ export async function onRequestPost({request,env}) {
       if(action==='hire_hero'&&owned)return json({ok:false,error:'Этот герой уже в команде.'},409);
       if(action==='upgrade_hero'&&!owned)return json({ok:false,error:'Сначала найми героя.'},409);
       const level=Number(owned?.level||0),cost=Math.floor(hero.baseCost*Math.pow(1.32,level));
-      const ref='kr-game-hero:'+user.id+':'+hero.id+':'+(level+1);
-      const result=await env.DB.prepare(`UPDATE kv_kr_game_state SET gold=gold-?,updated_at=? WHERE user_id=? AND gold>=? AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(cost,now,user.id,cost,ref).run();
-      if(!result.meta?.changes)return json({ok:false,error:'Недостаточно игрового золота.'},409);
-      await env.DB.prepare('INSERT INTO kv_kr_game_heroes(user_id,hero_id,level) VALUES(?,?,1) ON CONFLICT(user_id,hero_id) DO UPDATE SET level=level+1').bind(user.id,hero.id).run();
+      const guard=action==='hire_hero'
+        ? 'AND NOT EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?)'
+        : 'AND EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=? AND level=?)';
+      const binds=action==='hire_hero'?[user.id,hero.id]:[user.id,hero.id,level];
+      const result=await env.DB.batch([
+        env.DB.prepare('UPDATE kv_kr_game_state SET gold=gold-?,updated_at=? WHERE user_id=? AND gold>=? '+guard)
+          .bind(cost,now,user.id,cost,...binds),
+        env.DB.prepare('INSERT INTO kv_kr_game_heroes(user_id,hero_id,level) SELECT ?,?,1 WHERE changes()>0 ON CONFLICT(user_id,hero_id) DO UPDATE SET level=level+1')
+          .bind(user.id,hero.id)
+      ]);
+      if(!result?.[0]?.meta?.changes||!result?.[1]?.meta?.changes)return json({ok:false,error:'Не удалось нанять или улучшить героя: проверь золото и повтори.'},409);
       return json(await payload(env,user.id));
     }
     if(action==='ability') {
