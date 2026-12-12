@@ -92,17 +92,30 @@ assert.equal(missionAgain.status,409,'mission repeated');
 raw.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=1 WHERE user_id=?').run(userId);
 const noFunds=await post({action:'upgrade',upgrade:'power'});
 assert.equal(noFunds.status,409,'upgrade must reject insufficient KR');
+assert.equal(noFunds.data.ok,false,'API error response must not be marked ok');
 assert.equal(noFunds.data.balance,1,'failed upgrade changed wallet');
 
 raw.prepare("INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES('seed-credit',?,100,'admin_credit','test funding','seed-credit',?)").run(userId,now);
 result=await post({action:'upgrade',upgrade:'power'});
 assert.equal(result.status,200,'upgrade failed: '+JSON.stringify(result.data));
 assert.equal(result.data.balance,76,'upgrade debit');
-assert.equal(result.data.state.burnedKR,25,'burn counter');
+assert.equal(result.data.state.burnedKR,25,'power upgrade burn counter');
+
+result=await post({action:'upgrade',upgrade:'regen'});
+assert.equal(result.status,200,'regen upgrade failed: '+JSON.stringify(result.data));
+assert.equal(result.data.balance,68,'regen upgrade must cost exactly 8 whole KR at the 2-second base');
+assert.equal(result.data.state.regenSeconds,1,'regen upgrade must reach the 1-second maximum');
+assert.equal(result.data.state.burnedKR,33,'regen upgrade burn counter');
+
+result=await post({action:'upgrade',upgrade:'energy'});
+assert.equal(result.status,200,'energy upgrade failed: '+JSON.stringify(result.data));
+assert.equal(result.data.balance,63,'energy upgrade must cost 5 whole KR');
+assert.equal(result.data.state.energyMax,1250,'energy maximum upgrade');
+assert.equal(result.data.state.burnedKR,38,'energy upgrade burn counter');
 
 result=await post({action:'boost',boostId:'x2',requestId:'boost-idempotency-001'});
 assert.equal(result.status,200,'boost failed: '+JSON.stringify(result.data));
-assert.equal(result.data.balance,73,'boost debit');
+assert.equal(result.data.balance,60,'boost debit');
 assert.equal(result.data.state.boostMultiplier,2,'boost activation');
 
 result=await post({action:'refill',requestId:'refill-idempotency-001'});
@@ -132,7 +145,7 @@ assert.equal(Number.isInteger(final.balance),true,'final balance integer');
 assert.equal(final.state.energy,final.state.energyMax-1,'energy after one final tap');
 
 // Concurrent purchases against the same wallet may not overdraw it.
-raw.prepare("INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES('set-three',?,-69,'burn','concurrency test setup','set-three',?)").run(userId,now);
+raw.prepare("INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) VALUES('set-three',?,-56,'burn','concurrency test setup','set-three',?)").run(userId,now);
 const [x2,x3]=await Promise.all([
   post({action:'boost',boostId:'x2',requestId:'parallel-x2'}),
   post({action:'boost',boostId:'x3',requestId:'parallel-x3'})
