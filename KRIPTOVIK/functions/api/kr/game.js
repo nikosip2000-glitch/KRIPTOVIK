@@ -132,7 +132,7 @@ async function payload(env,userId) {
   const inv = await env.DB.prepare('SELECT item_id AS id,quantity,level,equipped FROM kv_kr_game_inventory WHERE user_id=?').bind(userId).all();
   const inventory = inv.results||[];
   const heroRows=await env.DB.prepare('SELECT hero_id,level FROM kv_kr_game_heroes WHERE user_id=?').bind(userId).all();
-  const heroes=HEROES.map(x=>{const owned=(heroRows.results||[]).find(h=>h.hero_id===x.id);const level=Number(owned?.level||0);return {...x,level,dps:level?Math.floor(x.dps*Math.pow(1.55,level-1)):x.dps,cost:Math.floor(x.baseCost*Math.pow(1.32,level))}});
+  const heroes=HEROES.map(x=>{const owned=(heroRows.results||[]).find(h=>h.hero_id===x.id);const level=Math.min(1000,Number(owned?.level||0));return {...x,level,dps:level?Math.min(1e12,Math.floor(x.dps*Math.pow(1.55,Math.min(level-1,300)))):x.dps,cost:Math.min(1e15,Math.floor(x.baseCost*Math.pow(1.32,Math.min(level,300))))}});
   const totalDps=heroes.reduce((n,x)=>n+(x.level?x.dps:0),0);
   const pets = PETS.map(x=>({...x,owned:inventory.some(i=>i.id===x.id),equipped:!!inventory.find(i=>i.id===x.id)?.equipped}));
   const gear = GEAR.map(x=>({...x,owned:inventory.some(i=>i.id===x.id),level:Number(inventory.find(i=>i.id===x.id)?.level||0),equipped:!!inventory.find(i=>i.id===x.id)?.equipped}));
@@ -257,7 +257,7 @@ export async function onRequestPost({request,env}) {
       const owned=await env.DB.prepare('SELECT level FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?').bind(user.id,hero.id).first();
       if(action==='hire_hero'&&owned)return json({ok:false,error:'Этот герой уже в команде.'},409);
       if(action==='upgrade_hero'&&!owned)return json({ok:false,error:'Сначала найми героя.'},409);
-      const level=Number(owned?.level||0),cost=Math.floor(hero.baseCost*Math.pow(1.32,level));
+      const level=Math.min(1000,Number(owned?.level||0)),cost=Math.min(1e15,Math.floor(hero.baseCost*Math.pow(1.32,Math.min(level,300))));
       const guard=action==='hire_hero'
         ? 'AND NOT EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?)'
         : 'AND EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=? AND level=?)';
