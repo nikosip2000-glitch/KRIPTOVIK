@@ -82,6 +82,7 @@ assert.equal(result.data.balance,1,'mission KR reward not credited');
 const missionAgain=await post({action:'mission',missionId:'tap-1000'});
 assert.equal(missionAgain.status,409,'mission repeated');
 
+raw.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=1 WHERE user_id=?').run(userId);
 const noFunds=await post({action:'upgrade',upgrade:'power'});
 assert.equal(noFunds.status,409,'upgrade must reject insufficient KR');
 assert.equal(noFunds.data.balance,1,'failed upgrade changed wallet');
@@ -102,6 +103,7 @@ assert.equal(result.status,200,'refill failed: '+JSON.stringify(result.data));
 assert.equal(result.data.balance,71,'refill debit');
 assert.equal(result.data.state.energy,result.data.state.energyMax,'energy refill');
 
+raw.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=5000 WHERE user_id=?').run(userId);
 result=await post({action:'tap',count:1,requestId:'mining-reward-001'});
 assert.equal(result.status,200,'mining tap failed: '+JSON.stringify(result.data));
 assert.equal(result.data.balance,72,'10,000 points must issue one whole KR');
