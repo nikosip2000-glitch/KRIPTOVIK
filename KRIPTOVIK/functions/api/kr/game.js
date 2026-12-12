@@ -147,9 +147,9 @@ export async function onRequestPost({request,env}) {
             SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
           .bind(count,t,count*Number(state.tap_power),DAY_CAP,count*Number(state.tap_power),DAY_CAP,user.id,count,day,claimId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT lower(hex(randomblob(16))),user_id,(day_points/?) - daily_kr_paid,'reward',
-          'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||(day_points/?),?
-          FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND (day_points/? )>daily_kr_paid`)
+          SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER) - daily_kr_paid,'reward',
+          'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
+          FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND CAST(day_points/? AS INTEGER)>daily_kr_paid`)
           .bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER)
           WHERE user_id=? AND daily_kr_paid<day_points/? AND EXISTS(
