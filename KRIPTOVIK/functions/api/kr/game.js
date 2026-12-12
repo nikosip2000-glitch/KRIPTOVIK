@@ -51,56 +51,79 @@ async function ensureTables(env) {
     reward INTEGER NOT NULL, created_at INTEGER NOT NULL, UNIQUE(user_id,task_id),
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
-  const columns = [["stage","INTEGER NOT NULL DEFAULT 1"],["enemy_hp","INTEGER NOT NULL DEFAULT 120"],["enemy_max_hp","INTEGER NOT NULL DEFAULT 120"],["total_kills","INTEGER NOT NULL DEFAULT 0"],["critical_level","INTEGER NOT NULL DEFAULT 0"],["boost_until","INTEGER NOT NULL DEFAULT 0"],["boost_ready_at","INTEGER NOT NULL DEFAULT 0"],["ability_ready_at","INTEGER NOT NULL DEFAULT 0"],["gold","INTEGER NOT NULL DEFAULT 0"],["last_hero_tick_at","INTEGER NOT NULL DEFAULT 0"],["boss_deadline_at","INTEGER NOT NULL DEFAULT 0"]];
+  const columns = [["stage","INTEGER NOT NULL DEFAULT 1"],["enemy_hp","INTEGER NOT NULL DEFAULT 120"],["enemy_max_hp","INTEGER NOT NULL DEFAULT 120"],["total_kills","INTEGER NOT NULL DEFAULT 0"],["critical_level","INTEGER NOT NULL DEFAULT 0"],["boost_until","INTEGER NOT NULL DEFAULT 0"],["boost_ready_at","INTEGER NOT NULL DEFAULT 0"],["ability_ready_at","INTEGER NOT NULL DEFAULT 0"],["gold","INTEGER NOT NULL DEFAULT 0"],["last_hero_tick_at","INTEGER NOT NULL DEFAULT 0"],["boss_deadline_at","INTEGER NOT NULL DEFAULT 0"],["last_action_id","TEXT NOT NULL DEFAULT ''"]];
   for (const [name,type] of columns) { try { await env.DB.prepare(`ALTER TABLE kv_kr_game_state ADD COLUMN ${name} ${type}`).run(); } catch (_) {} }
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_profile(user_id TEXT PRIMARY KEY,level INTEGER NOT NULL DEFAULT 1,xp INTEGER NOT NULL DEFAULT 0,boss_kills INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_inventory(user_id TEXT NOT NULL,item_id TEXT NOT NULL,quantity INTEGER NOT NULL DEFAULT 1,level INTEGER NOT NULL DEFAULT 1,equipped INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,item_id))`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_one_equipped_pet BEFORE UPDATE OF equipped ON kv_kr_game_inventory
+    WHEN NEW.equipped=1 AND NEW.item_id LIKE 'pet-%'
+    BEGIN UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=NEW.user_id AND item_id LIKE 'pet-%' AND item_id<>NEW.item_id; END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_one_equipped_weapon BEFORE UPDATE OF equipped ON kv_kr_game_inventory
+    WHEN NEW.equipped=1 AND NEW.item_id IN ('gear-blade','gear-edge')
+    BEGIN UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=NEW.user_id AND item_id IN ('gear-blade','gear-edge') AND item_id<>NEW.item_id; END`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_heroes(user_id TEXT NOT NULL,hero_id TEXT NOT NULL,level INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(user_id,hero_id))`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_actions(user_id TEXT NOT NULL,action_id TEXT NOT NULL,action TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(user_id,action_id))`).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS kv_kr_game_actions_created ON kv_kr_game_actions(created_at)').run();
+  await env.DB.prepare('UPDATE kv_kr_game_state SET last_hero_tick_at=unixepoch() WHERE last_hero_tick_at=0').run();
+  await env.DB.prepare('DELETE FROM kv_kr_game_actions WHERE created_at < unixepoch()-3600').run();
   try { await env.DB.prepare('ALTER TABLE kv_kr_game_profile ADD COLUMN boss_kills INTEGER NOT NULL DEFAULT 0').run(); } catch (_) {}
 
 }
 
 async function getState(env, userId) {
-  await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_state(user_id,day,last_energy_at,last_hero_tick_at,updated_at) VALUES(?,?,?,?,?)').bind(userId,DAY(),Math.floor(Date.now()/1000),Math.floor(Date.now()/1000),Math.floor(Date.now()/1000)).run();
-  const now = Math.floor(Date.now()/1000), day = DAY();
-  let s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
-  if (!s) {
-    await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_state(user_id,day,last_energy_at,updated_at) VALUES(?,?,?,?)`).bind(userId,day,now,now).run();
-    s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
+  const now=Math.floor(Date.now()/1000),day=DAY();
+  await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_state(user_id,day,last_energy_at,last_hero_tick_at,updated_at) VALUES(?,?,?,?,?)')
+    .bind(userId,day,now,now,now).run();
+  let s=await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
+  if(s.day!==day){
+    await env.DB.prepare('UPDATE kv_kr_game_state SET day=?,daily_taps=0,daily_points=0,daily_mined_kr=0,last_energy_at=?,updated_at=? WHERE user_id=?')
+      .bind(day,now,now,userId).run();
   }
-  if (s.day !== day) {
-    await env.DB.prepare(`UPDATE kv_kr_game_state SET day=?,daily_taps=0,daily_points=0,daily_mined_kr=0,last_energy_at=?,updated_at=? WHERE user_id=?`).bind(day,now,now,userId).run();
-    s = await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
-  }
-  const armor = await env.DB.prepare('SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=\'gear-armor\' AND equipped=1').bind(userId).first();
-  const regenRate = armor ? 2 : 1;
-  const energy = Math.min(Number(s.max_energy), Number(s.energy) + Math.floor(Math.max(0, now - Number(s.last_energy_at))*regenRate));
-  if (energy !== Number(s.energy) || Number(s.last_energy_at) !== now) {
-    await env.DB.prepare('UPDATE kv_kr_game_state SET energy=?,last_energy_at=?,updated_at=? WHERE user_id=?').bind(energy,now,now,userId).run();
-    s.energy = energy; s.last_energy_at = now;
-  }
+  const armor=await env.DB.prepare("SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id='gear-armor' AND equipped=1").bind(userId).first();
+  const regenRate=armor?2:1;
+  await env.DB.prepare('UPDATE kv_kr_game_state SET energy=MIN(max_energy,energy+MAX(0,?-last_energy_at)*?),last_energy_at=?,updated_at=? WHERE user_id=?')
+    .bind(now,regenRate,now,now,userId).run();
+  s=await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
+
   const heroRows=await env.DB.prepare('SELECT hero_id,level FROM kv_kr_game_heroes WHERE user_id=?').bind(userId).all();
-  const heroList=heroRows.results||[];
-  const dps=heroList.reduce((sum,h)=>{const def=HEROES.find(x=>x.id===h.hero_id);return sum+(def?def.dps*Math.pow(1.55,Number(h.level)-1):0)},0);
-  const elapsed=Math.min(28800,Math.max(0,now-Number(s.last_hero_tick_at||now)));
-  let hp=Number(s.enemy_hp||120),max=Number(s.enemy_max_hp||120),stage=Number(s.stage||1),autoDamage=Math.floor(dps*elapsed),kills=0,bossKills=0;
-  let deadline=Number(s.boss_deadline_at||0);
-  while(autoDamage>0&&kills<1000){
-    if(stage%10===0&&!deadline) deadline=now+30;
-    if(stage%10===0&&deadline&&now>deadline){hp=max;deadline=now+30;break;}
-    if(autoDamage<hp){hp-=autoDamage;autoDamage=0;break;}
-    autoDamage-=hp;kills++;if(stage%10===0){bossKills++;deadline=0;}
-    stage++;max=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));hp=max;
+  const dps=Math.min(1e12,(heroRows.results||[]).reduce((sum,h)=>{
+    const def=HEROES.find(x=>x.id===h.hero_id),level=Math.min(1000,Math.max(1,Number(h.level)||1));
+    return sum+(def?Math.min(1e12,def.dps*Math.pow(1.55,level-1)):0);
+  },0));
+  const oldTick=Number(s.last_hero_tick_at||now);
+  const elapsed=Math.min(28800,Math.max(0,now-oldTick));
+  if(elapsed>0){
+    let hp=Number(s.enemy_hp||120),max=Number(s.enemy_max_hp||120),stage=Math.max(1,Number(s.stage||1));
+    let autoDamage=Math.min(1e15,Math.floor(dps*elapsed)),kills=0,bossKills=0,goldGain=0;
+    let deadline=Number(s.boss_deadline_at||0);
+    while(autoDamage>0&&kills<1000){
+      if(stage%10===0){
+        if(!deadline)deadline=now+30;
+        if(now>=deadline){hp=max;deadline=now+30;autoDamage=0;break;}
+      }else deadline=0;
+      if(autoDamage<hp){hp-=autoDamage;autoDamage=0;break;}
+      autoDamage-=hp;
+      kills++;goldGain=Math.min(1e15,goldGain+8+Math.floor(stage*.7));
+      if(stage%10===0){bossKills++;deadline=0;}
+      stage++;
+      max=Math.min(1e15,Math.floor(120*Math.pow(1.16,Math.min(stage-1,300))*(stage%10===0?3.5:1)));
+      hp=max;
+      if(stage%10===0)deadline=now+30;
+    }
+    const tick=await env.DB.batch([
+      env.DB.prepare('UPDATE kv_kr_game_state SET stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),last_hero_tick_at=?,boss_deadline_at=?,updated_at=? WHERE user_id=? AND last_hero_tick_at=?')
+        .bind(stage,hp,max,kills,goldGain,now,deadline,now,userId,oldTick),
+      env.DB.prepare('UPDATE kv_kr_game_profile SET boss_kills=boss_kills+?,xp=xp+?,updated_at=? WHERE user_id=? AND changes()>0')
+        .bind(bossKills,bossKills*100,now,userId),
+      ...(bossKills?[env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
+        SELECT ?,'relic-core',?,1,0 WHERE changes()>0
+        ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(userId,bossKills)]:[])
+    ]);
+    if(tick?.[0]?.meta?.changes){
+      await env.DB.prepare('UPDATE kv_kr_game_profile SET level=1+CAST(xp/100 AS INTEGER) WHERE user_id=?').bind(userId).run();
+    }
   }
-  const goldGain=kills*(8+Math.floor(stage*.7));
-  await env.DB.prepare('UPDATE kv_kr_game_state SET energy=?,last_energy_at=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=gold+?,last_hero_tick_at=?,boss_deadline_at=?,updated_at=? WHERE user_id=?')
-    .bind(energy,now,stage,hp,max,kills,goldGain,now,deadline,now,userId).run();
-  if(bossKills){
-    await env.DB.prepare('UPDATE kv_kr_game_profile SET boss_kills=boss_kills+?,xp=xp+?,updated_at=? WHERE user_id=?').bind(bossKills,bossKills*100,now,userId).run();
-    await env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped) VALUES(?,'relic-core',?,1,0) ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(userId,bossKills).run();
-  }
-  s.energy=energy;s.last_energy_at=now;s.stage=stage;s.enemy_hp=hp;s.enemy_max_hp=max;s.gold=Number(s.gold||0)+goldGain;s.last_hero_tick_at=now;s.boss_deadline_at=deadline;s.total_kills=Number(s.total_kills||0)+kills;
-  return s;
+  return await env.DB.prepare('SELECT * FROM kv_kr_game_state WHERE user_id=?').bind(userId).first();
 }
 
 async function payload(env,userId) {
@@ -112,7 +135,7 @@ async function payload(env,userId) {
   const inv = await env.DB.prepare('SELECT item_id AS id,quantity,level,equipped FROM kv_kr_game_inventory WHERE user_id=?').bind(userId).all();
   const inventory = inv.results||[];
   const heroRows=await env.DB.prepare('SELECT hero_id,level FROM kv_kr_game_heroes WHERE user_id=?').bind(userId).all();
-  const heroes=HEROES.map(x=>{const owned=(heroRows.results||[]).find(h=>h.hero_id===x.id);const level=Number(owned?.level||0);return {...x,level,dps:level?Math.floor(x.dps*Math.pow(1.55,level-1)):x.dps,cost:Math.floor(x.baseCost*Math.pow(1.32,level))}});
+  const heroes=HEROES.map(x=>{const owned=(heroRows.results||[]).find(h=>h.hero_id===x.id);const level=Math.min(1000,Number(owned?.level||0));return {...x,level,dps:level?Math.min(1e12,Math.floor(x.dps*Math.pow(1.55,Math.min(level-1,300)))):x.dps,cost:Math.min(1e15,Math.floor(x.baseCost*Math.pow(1.32,Math.min(level,300))))}});
   const totalDps=heroes.reduce((n,x)=>n+(x.level?x.dps:0),0);
   const pets = PETS.map(x=>({...x,owned:inventory.some(i=>i.id===x.id),equipped:!!inventory.find(i=>i.id===x.id)?.equipped}));
   const gear = GEAR.map(x=>({...x,owned:inventory.some(i=>i.id===x.id),level:Number(inventory.find(i=>i.id===x.id)?.level||0),equipped:!!inventory.find(i=>i.id===x.id)?.equipped}));
@@ -158,6 +181,9 @@ export async function onRequestPost({request,env}) {
     if(action==='tap') {
       const count=Math.max(1,Math.min(20,Math.floor(Number(body.count)||1)));
       const nowMs=Date.now();
+      const actionId=String(body.actionId||crypto.randomUUID()).slice(0,100);
+      const duplicate=await env.DB.prepare('SELECT 1 FROM kv_kr_game_actions WHERE user_id=? AND action_id=?').bind(user.id,actionId).first();
+      if(duplicate) return json(await payload(env,user.id));
       const elapsed=Math.max(0,(nowMs-Number(s.last_tap_at||0))/1000);
       if(Number(s.last_tap_at||0) && count>Math.max(15,Math.ceil(elapsed*18)+5)) return json({ok:false,error:'Слишком быстрые нажатия. Попробуй ещё раз.'},429);
       const accepted=Math.min(count,Number(s.energy));
@@ -174,8 +200,16 @@ export async function onRequestPost({request,env}) {
       const baseDamage=accepted*(Number(s.power)+gearDamage)*(boostActive?3:1);
       const critical=Math.random()<critChance;
       const damage=Math.max(1,Math.floor(baseDamage*(1+petBonus)*(critical?2:1)));
-      let remainingDamage=damage,stage=Number(s.stage||1),enemyHP=Number(s.enemy_hp||120),enemyMaxHP=Number(s.enemy_max_hp||120),kills=0,bossKills=0;
-      while(remainingDamage>=enemyHP&&kills<25){remainingDamage-=enemyHP;kills++;if(stage%10===0)bossKills++;stage++;enemyMaxHP=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));enemyHP=enemyMaxHP;}
+      let remainingDamage=damage,stage=Number(s.stage||1),enemyHP=Number(s.enemy_hp||120),enemyMaxHP=Number(s.enemy_max_hp||120),kills=0,bossKills=0,goldGain=0;
+      let bossDeadline=Number(s.boss_deadline_at||0);
+      if(stage%10===0){
+        if(!bossDeadline||bossDeadline<=now){enemyHP=enemyMaxHP;bossDeadline=now+30;}
+      } else bossDeadline=0;
+      while(remainingDamage>=enemyHP&&kills<25){
+        remainingDamage-=enemyHP;kills++;goldGain=Math.min(1e15,goldGain+8+Math.floor(stage*.7));if(stage%10===0)bossKills++;
+        stage++;enemyMaxHP=Math.min(1e15,Math.floor(120*Math.pow(1.16,Math.min(stage-1,300))*(stage%10===0?3.5:1)));enemyHP=enemyMaxHP;
+        bossDeadline=stage%10===0?now+30:0;
+      }
       enemyHP=Math.max(1,enemyHP-remainingDamage);
       const earnedPoints=accepted*Number(s.power);
       const newDailyPoints=Math.min(50000,Number(s.daily_points)+earnedPoints);
@@ -184,15 +218,20 @@ export async function onRequestPost({request,env}) {
       const newEnergy=Number(s.energy)-accepted;
       const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
       const statements=[
-        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=gold+?,boss_deadline_at=?,last_energy_at=?,last_tap_at=?,updated_at=? WHERE user_id=? AND energy>=?`)
-          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,kills*(8+Math.floor(stage*.7)),stage%10===0?(Number(s.boss_deadline_at||0)||now+30):0,now,nowMs,now,user.id,accepted)
+        env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_actions(user_id,action_id,action,created_at) VALUES(?,?,?,?)').bind(user.id,actionId,'tap',now),
+        env.DB.prepare(`UPDATE kv_kr_game_state SET score=MIN(9000000000000000,score+?),energy=?,total_taps=MIN(9000000000000000,total_taps+?),daily_taps=MIN(9000000000000000,daily_taps+?),daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),boss_deadline_at=?,last_energy_at=?,last_tap_at=?,last_action_id=?,updated_at=? WHERE user_id=? AND energy>=? AND last_tap_at=? AND changes()>0`)
+          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,goldGain,bossDeadline,now,nowMs,actionId,now,user.id,accepted,Number(s.last_tap_at||0))
       ];
       if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-        SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
+        SELECT ?,?,?, 'reward',?,?,? WHERE changes()>0 AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
         .bind(crypto.randomUUID(),user.id,rewardKR,'Майнинг KR TAP за '+newDailyPoints.toLocaleString('ru-RU')+' игровых очков',ref,now,user.id,targetKR,day));
-      statements.push(env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=?').bind(accepted+kills*20+bossKills*100,bossKills,now,user.id));
-      if(bossKills) statements.push(env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped) VALUES(?,'relic-core',?,1,0) ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,bossKills));
-      await env.DB.batch(statements);
+      statements.push(env.DB.prepare('UPDATE kv_kr_game_profile SET xp=MIN(9000000000000000,xp+?),boss_kills=MIN(9000000000000000,boss_kills+?),updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)')
+        .bind(accepted+kills*20+bossKills*100,bossKills,now,user.id,user.id,actionId));
+      if(bossKills) statements.push(env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
+        SELECT ?,'relic-core',?,1,0 WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)
+        ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,bossKills,user.id,actionId));
+      const results=await env.DB.batch(statements);
+      if(!results?.[1]?.meta?.changes) return json({ok:false,error:'Тап не был сохранён. Обнови игру и попробуй снова.'},409);
       await env.DB.prepare('UPDATE kv_kr_game_profile SET level=1+CAST(xp/100 AS INTEGER) WHERE user_id=?').bind(user.id).run();
       return json({...(await payload(env,user.id)),accepted,earnedPoints,rewardKR,damage,critical,kills,stage,message:rewardKR?'KR зачислены на баланс!':'Удар засчитан.'});
     }
@@ -221,11 +260,19 @@ export async function onRequestPost({request,env}) {
       const owned=await env.DB.prepare('SELECT level FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?').bind(user.id,hero.id).first();
       if(action==='hire_hero'&&owned)return json({ok:false,error:'Этот герой уже в команде.'},409);
       if(action==='upgrade_hero'&&!owned)return json({ok:false,error:'Сначала найми героя.'},409);
-      const level=Number(owned?.level||0),cost=Math.floor(hero.baseCost*Math.pow(1.32,level));
-      const ref='kr-game-hero:'+user.id+':'+hero.id+':'+(level+1);
-      const result=await env.DB.prepare(`UPDATE kv_kr_game_state SET gold=gold-?,updated_at=? WHERE user_id=? AND gold>=? AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(cost,now,user.id,cost,ref).run();
-      if(!result.meta?.changes)return json({ok:false,error:'Недостаточно игрового золота.'},409);
-      await env.DB.prepare('INSERT INTO kv_kr_game_heroes(user_id,hero_id,level) VALUES(?,?,1) ON CONFLICT(user_id,hero_id) DO UPDATE SET level=level+1').bind(user.id,hero.id).run();
+      if(action==='upgrade_hero'&&Number(owned?.level||0)>=1000)return json({ok:false,error:'Достигнут максимальный уровень героя.'},409);
+      const level=Math.min(1000,Number(owned?.level||0)),cost=Math.min(1e15,Math.floor(hero.baseCost*Math.pow(1.32,Math.min(level,300))));
+      const guard=action==='hire_hero'
+        ? 'AND NOT EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?)'
+        : 'AND EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=? AND level=?)';
+      const binds=action==='hire_hero'?[user.id,hero.id]:[user.id,hero.id,level];
+      const result=await env.DB.batch([
+        env.DB.prepare('UPDATE kv_kr_game_state SET gold=gold-?,updated_at=? WHERE user_id=? AND gold>=? '+guard)
+          .bind(cost,now,user.id,cost,...binds),
+        env.DB.prepare('INSERT INTO kv_kr_game_heroes(user_id,hero_id,level) SELECT ?,?,1 WHERE changes()>0 ON CONFLICT(user_id,hero_id) DO UPDATE SET level=level+1')
+          .bind(user.id,hero.id)
+      ]);
+      if(!result?.[0]?.meta?.changes||!result?.[1]?.meta?.changes)return json({ok:false,error:'Не удалось нанять или улучшить героя: проверь золото и повтори.'},409);
       return json(await payload(env,user.id));
     }
     if(action==='ability') {
@@ -235,15 +282,26 @@ export async function onRequestPost({request,env}) {
       const weaponLevel=weapon?Number(equipped.find(i=>i.item_id===weapon.id).level||1):0;
       const bonus=pet?1+pet.bonus:1, gearDamage=weapon?weapon.bonus*weaponLevel:0;
       const damage=Math.max(1,Math.floor((Number(s.power)+gearDamage)*20*bonus));
-      let hp=Number(s.enemy_hp),stage=Number(s.stage),max=Number(s.enemy_max_hp),kills=0,rest=damage;
-      while(rest>=hp&&kills<25){rest-=hp;kills++;stage++;max=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));hp=max;}
+      let hp=Number(s.enemy_hp),stage=Number(s.stage),max=Number(s.enemy_max_hp),kills=0,rest=damage,goldGain=0;
+      let bossDeadline=Number(s.boss_deadline_at||0);
+      if(stage%10===0&&(!bossDeadline||bossDeadline<=now)){hp=max;bossDeadline=now+30;}
+      while(rest>=hp&&kills<25){
+        rest-=hp;kills++;goldGain=Math.min(1e15,goldGain+8+Math.floor(stage*.7));stage++;
+        max=Math.min(1e15,Math.floor(120*Math.pow(1.16,Math.min(stage-1,300))*(stage%10===0?3.5:1)));hp=max;
+        bossDeadline=stage%10===0?now+30:0;
+      }
       hp=Math.max(1,hp-rest);
       const abilityBossKills=(()=>{let n=0,st=Number(s.stage);for(let i=0;i<kills;i++){if((st+i)%10===0)n++;}return n;})();
-      await env.DB.batch([
-        env.DB.prepare('UPDATE kv_kr_game_state SET enemy_hp=?,enemy_max_hp=?,stage=?,total_kills=total_kills+?,ability_ready_at=?,updated_at=? WHERE user_id=?').bind(hp,max,stage,kills,now+180,now,user.id),
-        env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=?').bind(kills*20+10+abilityBossKills*100,abilityBossKills,now,user.id),
-        ...(abilityBossKills?[env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped) VALUES(?,'relic-core',?,1,0) ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,abilityBossKills)]:[])
+      const abilityResults=await env.DB.batch([
+        env.DB.prepare('UPDATE kv_kr_game_state SET enemy_hp=?,enemy_max_hp=?,stage=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),boss_deadline_at=?,ability_ready_at=?,updated_at=? WHERE user_id=? AND ability_ready_at<=? AND stage=? AND enemy_hp=? AND boss_deadline_at=?')
+          .bind(hp,max,stage,kills,goldGain,bossDeadline,now+180,now,user.id,now,Number(s.stage),Number(s.enemy_hp),Number(s.boss_deadline_at||0)),
+        env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=? AND changes()>0')
+          .bind(kills*20+10+abilityBossKills*100,abilityBossKills,now,user.id),
+        ...(abilityBossKills?[env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
+          SELECT ?,'relic-core',?,1,0 WHERE changes()>0
+          ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,abilityBossKills)]:[])
       ]);
+      if(!abilityResults?.[0]?.meta?.changes)return json({ok:false,error:'Способность уже использована или состояние арены обновилось. Повтори.'},409);
       await env.DB.prepare('UPDATE kv_kr_game_profile SET level=1+CAST(xp/100 AS INTEGER) WHERE user_id=?').bind(user.id).run();
       return json({...(await payload(env,user.id)),abilityDamage:damage,kills,stage});
     }
@@ -266,12 +324,12 @@ export async function onRequestPost({request,env}) {
       if(!item) return json({ok:false,error:'Предмет не найден.'},404);
       const ref='kr-game-item:'+user.id+':'+itemId;
       const result=await env.DB.batch([
-        env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
           AND NOT EXISTS(SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=?)`)
           .bind(crypto.randomUUID(),user.id,item.price,'Покупка в KR TAP: '+item.name,ref,now,user.id,item.price,user.id,itemId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
-          SELECT ?,?,1,1,0 WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(user.id,itemId,ref)
+          SELECT ?,?,1,1,0 WHERE changes()>0 AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(user.id,itemId,ref)
       ]);
       if(!result?.[0]?.meta?.changes||!result?.[1]?.meta?.changes) return json({ok:false,error:'Недостаточно KR или предмет уже приобретён.'},409);
       return json({...await payload(env,user.id),purchased:itemId,spentKR:item.price});
@@ -285,37 +343,49 @@ export async function onRequestPost({request,env}) {
       const ref='kr-game-gear-up:'+user.id+':'+itemId+':'+next;
       const coreRow=coreCost?await env.DB.prepare("SELECT quantity FROM kv_kr_game_inventory WHERE user_id=? AND item_id='relic-core'").bind(user.id).first():null;
       if(coreCost&&Number(coreRow?.quantity||0)<coreCost) return json({ok:false,error:'Для этого уровня нужен 1 реликтовый осколок с босса.'},409);
-      const result=await env.DB.batch([
-        env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
-          .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost),
-        env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)').bind(user.id,itemId,ref)
-      ]);
-      if(!result?.[0]?.meta?.changes) return json({ok:false,error:'Недостаточно KR.'},409);
-      if(coreCost) await env.DB.prepare("UPDATE kv_kr_game_inventory SET quantity=quantity-1 WHERE user_id=? AND item_id='relic-core'").bind(user.id).run();
+      const statements=[
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND EXISTS(SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=? AND level=?)
+          AND (?=0 OR EXISTS(SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id='relic-core' AND quantity>=?))`)
+          .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost,user.id,itemId,Number(owned.level),coreCost,user.id,coreCost)
+      ];
+      if(coreCost) statements.push(env.DB.prepare("UPDATE kv_kr_game_inventory SET quantity=quantity-1 WHERE user_id=? AND item_id='relic-core' AND quantity>=1 AND changes()>0").bind(user.id));
+      statements.push(env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=? AND level=? AND changes()>0')
+        .bind(user.id,itemId,Number(owned.level)));
+      const result=await env.DB.batch(statements);
+      if(!result?.[0]?.meta?.changes||!result?.[result.length-1]?.meta?.changes)return json({ok:false,error:'Не удалось улучшить предмет: проверь баланс и реликтовые осколки.'},409);
       return json({...await payload(env,user.id),spentKR:cost});
     }
     if(action==='boost') {
       if(Number(s.boost_ready_at||0)>now) return json({ok:false,error:'Буст ещё перезаряжается.'},409);
-      await env.DB.prepare('UPDATE kv_kr_game_state SET boost_until=?,boost_ready_at=?,updated_at=? WHERE user_id=?').bind(now+30,now+300,now,user.id).run();
+      const boostResult=await env.DB.prepare('UPDATE kv_kr_game_state SET boost_until=?,boost_ready_at=?,updated_at=? WHERE user_id=? AND boost_ready_at<=?').bind(now+30,now+300,now,user.id,now).run();
+      if(!boostResult.meta?.changes)return json({ok:false,error:'Буст уже активирован в другом запросе.'},409);
       return json({...(await payload(env,user.id)),boostActivated:true});
     }
     if(action==='buy') {
       const item=String(body.item||'');
       if(!['power','energy','critical'].includes(item)) return json({ok:false,error:'Улучшение не найдено.'},404);
       const level=item==='power'?Number(s.power_level):item==='energy'?Number(s.energy_level):Number(s.critical_level||0);
+      const levelCap=item==='power'?1000000000:item==='energy'?3997:16;
+      if(level>=levelCap)return json({ok:false,error:'Это улучшение уже достигло максимального уровня.'},409);
       const cost=item==='power'?Math.min(500,5+Math.floor(level*2)):item==='energy'?Math.min(500,3+Math.floor(level*2)):Math.min(500,12+level*8);
       const nextPower=item==='power'?Number(s.power)+1:Number(s.power);
       const nextMax=item==='energy'?Number(s.max_energy)+250:Number(s.max_energy);
       const txRef='kr-game-shop:'+user.id+':'+item+':'+(level+1);
-      const result=await env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-        SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
-        AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
-        .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила удара':item==='energy'?'запас энергии':'критический удар'),txRef,now,user.id,cost,txRef).run();
-      if(!result.meta?.changes) return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',insufficientBalance:true},409);
-      if(item==='power') await env.DB.prepare('UPDATE kv_kr_game_state SET power=power+1,power_level=power_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
-      else if(item==='energy') await env.DB.prepare('UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
-      else await env.DB.prepare('UPDATE kv_kr_game_state SET critical_level=critical_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
+      const updateSql=item==='power'
+        ? 'UPDATE kv_kr_game_state SET power=MIN(1000000000,power+1),power_level=MIN(1000000000,power_level+1),updated_at=? WHERE user_id=? AND power_level=? AND power_level<1000000000 AND changes()>0'
+        : item==='energy'
+          ? 'UPDATE kv_kr_game_state SET max_energy=MIN(1000000,max_energy+250),energy=MIN(1000000,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=? AND energy_level=? AND max_energy<1000000 AND changes()>0'
+          : 'UPDATE kv_kr_game_state SET critical_level=MIN(16,critical_level+1),updated_at=? WHERE user_id=? AND critical_level=? AND critical_level<16 AND changes()>0';
+      const result=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
+          .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила удара':item==='energy'?'запас энергии':'критический удар'),txRef,now,user.id,cost,txRef),
+        env.DB.prepare(updateSql).bind(now,user.id,level)
+      ]);
+      if(!result?.[0]?.meta?.changes||!result?.[1]?.meta?.changes) return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',insufficientBalance:true},409);
       return json({...(await payload(env,user.id)),spentKR:cost,message:'Улучшение куплено!'});
     }
     return json({ok:false,error:'Неизвестное действие.'},400);
