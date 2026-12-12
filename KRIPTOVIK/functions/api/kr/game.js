@@ -206,7 +206,7 @@ export async function onRequestPost({request,env}) {
       statements.push(env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)')
         .bind(accepted+kills*20+bossKills*100,bossKills,now,user.id,user.id,actionId));
       if(bossKills) statements.push(env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
-        SELECT ?,'relic-core',?,1,0 WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_tap_at=?)
+        SELECT ?,'relic-core',?,1,0 WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)
         ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,bossKills,user.id,nowMs));
       const results=await env.DB.batch(statements);
       if(!results?.[1]?.meta?.changes) return json({ok:false,error:'Тап не был сохранён. Обнови игру и попробуй снова.'},409);
