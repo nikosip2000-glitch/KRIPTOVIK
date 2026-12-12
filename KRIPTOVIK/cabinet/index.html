@@ -1066,6 +1066,25 @@ function setCrmTab(tab,btn){
  else if(showSupply){loadKRSupplyAdmin();}
  else renderAdminCRM();
 }
+async function loadKRSupplyAdmin(){
+ const msg=document.getElementById('krSupplyMessage'),stats=document.getElementById('krSupplyStats'),history=document.getElementById('krSupplyHistory'),select=document.getElementById('krSupplyUser');
+ if(!isAdmin)return;if(msg)msg.textContent='Загружаем данные эмиссии…';
+ try{const r=await fetch('/api/admin/kr-supply',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить эмиссию.');
+ const x=d.supply||{},fmt=n=>formatAdminKR(Number(n||0)),issued=Number(x.issuedTotal||0),max=Number(x.maxSupply||100000000000),burned=Number(x.burnedTotal||0),remaining=Math.max(0,max-issued);
+ stats.innerHTML='<div class="admin-stat"><b>'+fmt(max)+'</b> максимальная эмиссия</div><div class="admin-stat"><b>'+fmt(issued)+'</b> выпущено</div><div class="admin-stat"><b>'+fmt(remaining)+'</b> доступно к выпуску</div><div class="admin-stat"><b>'+fmt(burned)+'</b> сожжено</div>';
+ if(select){const current=select.value;select.innerHTML='<option value="">Выбери пользователя</option>'+(d.users||[]).map(u=>'<option value="'+escapeAdminText(u.id)+'">'+escapeAdminText(u.name||u.login)+' · '+escapeAdminText(u.login)+' · '+fmt(u.balance)+' KR</option>').join('');if(current)select.value=current;}
+ const rows=d.history||[];history.innerHTML=rows.length?'<div class="crm-cards">'+rows.map(t=>'<article class="crm-user-card"><div class="crm-user-top"><b>'+escapeAdminText(t.login)+'</b><span class="crm-status">'+(t.operation==='owner_issue'?'Эмиссия':'Сжигание')+'</span></div><div class="crm-kr-balance"><span>Количество</span><b>'+fmt(Math.abs(Number(t.amount||0)))+' KR</b></div><small>'+escapeAdminText(t.description||'')+' · '+new Date(Number(t.createdAt||0)*1000).toLocaleString('ru-RU')+'</small></article>').join('')+'</div>':'<div class="crm-empty">Операций эмиссии пока нет.</div>';
+ if(msg)msg.textContent='Эмиссия обновлена. Ручное начисление увеличивает выпущенное количество; сжигание учитывается отдельно.';
+ }catch(e){if(msg)msg.textContent=e.message||'Ошибка загрузки управления KR.';if(history)history.textContent='Не удалось загрузить историю.';}
+}
+async function submitKRSupplyOperation(){
+ const msg=document.getElementById('krSupplyMessage'),userId=document.getElementById('krSupplyUser')?.value,action=document.getElementById('krSupplyAction')?.value,amount=Number(document.getElementById('krSupplyAmount')?.value),note=document.getElementById('krSupplyNote')?.value||'';
+ if(!userId){if(msg)msg.textContent='Сначала выбери пользователя.';return;}if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){if(msg)msg.textContent='Укажи целое количество KR от 1 до 1 000 000 000.';return;}
+ const label=action==='burn'?'сжечь':'начислить';if(!confirm('Подтвердить операцию: '+label+' '+formatAdminKR(amount)+' KR?'))return;if(msg)msg.textContent='Выполняем операцию…';
+ try{const r=await fetch('/api/admin/kr-supply',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,userId,amount,note})}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Операция не выполнена.');
+ document.getElementById('krSupplyAmount').value='';document.getElementById('krSupplyNote').value='';if(msg)msg.textContent=action==='issue'?'KR начислены. Выпущенное количество обновлено.':'KR сожжены. Баланс пользователя уменьшен.';await loadKRSupplyAdmin();if(typeof loadAdminUsers==='function')await loadAdminUsers();
+ }catch(e){if(msg)msg.textContent=e.message||'Не удалось выполнить операцию.';}
+}
 function renderAdminCRM(){
  if(crmTab==='exchange')return;
  const root=document.getElementById('adminCrmCards');if(!root)return;
