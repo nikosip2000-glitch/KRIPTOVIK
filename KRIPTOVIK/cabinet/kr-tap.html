@@ -145,7 +145,12 @@ async function flush(){
     await api('tap',batch);
     queue=Math.max(0,queue-batch.count);
     pendingBatch=null;
+    status('');
    }catch(e){
+    if(game&&/Энергия закончилась/i.test(String(e.message||''))){
+      queue=Math.min(queue,Math.max(0,Number(game.state.energy||0)));
+      pendingBatch=null;
+    }
     status(e.message,true);
     break;
    }
@@ -163,7 +168,10 @@ function playTone(freq=520,duration=.045){if(!soundOn)return;try{const Ctx=windo
 $('missions').addEventListener('click',async e=>{const b=e.target.closest('[data-mission]');if(!b)return;b.disabled=true;try{await api('mission',{missionId:b.dataset.mission});status('Награда KR зачислена в кошелёк!')}catch(err){status(err.message,true)}});
 document.getElementById('view-upgrades').addEventListener('click',async e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;b.disabled=true;try{await api('upgrade',{upgrade:b.dataset.upgrade});status('Улучшение куплено. KR сожжены!')}catch(err){status(err.message,true)}finally{b.disabled=false}});
 $('refillEnergy').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await api('refill',{requestId:requestKey()});status('Энергия восстановлена. 2 KR сожжены!')}catch(err){status(err.message,true)}finally{b.disabled=false}});
-function showView(view){const home=view==='home';$('gameView').style.display=home?'flex':'none';document.querySelector('.energy-card').style.display=home?'flex':'none';$('.points-progress').style.display=home?'flex':'none';document.querySelectorAll('.panel-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));document.querySelectorAll('.nav-btn').forEach(x=>{const active=x.dataset.view===view;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});if(home){if(game)paint();}}document.querySelector('.bottom-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;showView(b.dataset.view);});
+const pointsProgress=document.querySelector('.points-progress');
+const bottomNav=document.querySelector('.bottom-nav');
+function showView(view){const allowed=['home','upgrades','quests','boosts'];if(!allowed.includes(view))view='home';const home=view==='home';$('gameView').style.display=home?'flex':'none';document.querySelector('.energy-card').style.display=home?'flex':'none';if(pointsProgress)pointsProgress.style.display=home?'flex':'none';document.querySelectorAll('.panel-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));document.querySelectorAll('.nav-btn').forEach(x=>{const active=x.dataset.view===view;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});if(home&&game)paint();}
+if(bottomNav)bottomNav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;showView(b.dataset.view);});
 async function start(){
  if(loading)return;
  loading=true;
