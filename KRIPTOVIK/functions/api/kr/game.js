@@ -19,7 +19,7 @@ async function ensureTables(env) {
     day_key TEXT NOT NULL, day_points INTEGER NOT NULL DEFAULT 0,
     daily_kr_paid INTEGER NOT NULL DEFAULT 0, energy INTEGER NOT NULL DEFAULT 1000,
     energy_updated INTEGER NOT NULL, tap_power INTEGER NOT NULL DEFAULT 1,
-    energy_max INTEGER NOT NULL DEFAULT 1000, regen_seconds INTEGER NOT NULL DEFAULT 1,
+    energy_max INTEGER NOT NULL DEFAULT 1000, regen_seconds INTEGER NOT NULL DEFAULT 5,
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )\`).run();
   await env.DB.prepare(\`CREATE TABLE IF NOT EXISTS kv_kr_game_claims(
@@ -112,12 +112,13 @@ export async function onRequestPost({request,env}) {
       const claimId='daily:'+user.id+':'+day;
       const results=await env.DB.batch([
         env.DB.prepare(\`INSERT OR IGNORE INTO kv_kr_game_claims(claim_id,user_id,claim_type,reward,processed,created_at)
-          VALUES(?,?,?,0,1,?)\`).bind(claimId,user.id,'daily:'+day,t),
+          VALUES(?,?,?,0,0,?)\`).bind(claimId,user.id,'daily:'+day,t),
         env.DB.prepare(\`UPDATE kv_kr_game_state SET points_total=points_total+?,day_points=day_points+MIN(?,MAX(0,?-day_points))
-          WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims WHERE claim_id=? AND processed=1)\`)
+          WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims WHERE claim_id=? AND processed=0)\`)
           .bind(DAILY_POINTS,DAILY_POINTS,DAY_CAP,user.id,claimId)
+        env.DB.prepare('UPDATE kv_kr_game_claims SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
-      if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Ежедневная награда уже получена.',...await snapshot(env,user.id)},409);
+      if(!results?.[0]?.meta?.changes || !results?.[1]?.meta?.changes)return json({ok:false,error:'Ежедневная награда уже получена.',...await snapshot(env,user.id)},409);
       return json({ok:true,dailyReward:DAILY_POINTS,...await snapshot(env,user.id)});
     }
     if(action==='mission') {
@@ -143,11 +144,11 @@ export async function onRequestPost({request,env}) {
       const options={
         power:{column:'tap_power',label:'Сила тапа',base:25,max:10},
         energy:{column:'energy_max',label:'Запас энергии',base:50,max:10},
-        regen:{column:'regen_seconds',label:'Скорость восстановления',base:75,max:10}
+        regen:{column:'regen_seconds',label:'Скорость восстановления',base:75,max:4}
       };
       const opt=options[type];if(!opt)return json({ok:false,error:'Улучшение не найдено.'},400);
       state=await loadState(env,user.id);
-      const level=type==='power'?Number(state.tap_power)-1:type==='energy'?Math.round((Number(state.energy_max)-1000)/250):Math.round((10-Number(state.regen_seconds)));
+      const level=type==='power'?Number(state.tap_power)-1:type==='energy'?Math.round((Number(state.energy_max)-1000)/250):Math.round((5-Number(state.regen_seconds)));
       if(level>=opt.max)return json({ok:false,error:'Максимальный уровень достигнут.'},409);
       const price=opt.base*(level+1);
       const ref='kr-game-upgrade:'+user.id+':'+type+':'+(level+1);
