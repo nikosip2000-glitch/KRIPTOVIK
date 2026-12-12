@@ -183,10 +183,11 @@ export async function onRequestPost({request,env}) {
     }
     if(action==='ability') {
       if(Number(s.ability_ready_at||0)>now) return json({ok:false,error:'Способность ещё перезаряжается.'},409);
-      const inv=await env.DB.prepare('SELECT item_id FROM kv_kr_game_inventory WHERE user_id=? AND equipped=1').bind(user.id).all();
-      const pet=(inv.results||[]).some(x=>x.item_id.startsWith('pet-'));
-      const bonus=pet?1.25:1;
-      const damage=Math.max(1,Math.floor(Number(s.power)*20*bonus));
+      const inv=await env.DB.prepare('SELECT item_id,level FROM kv_kr_game_inventory WHERE user_id=? AND equipped=1').bind(user.id).all();
+      const equipped=(inv.results||[]), pet=PETS.find(x=>equipped.some(i=>i.item_id===x.id)), weapon=GEAR.find(x=>x.slot==='weapon'&&equipped.some(i=>i.item_id===x.id));
+      const weaponLevel=weapon?Number(equipped.find(i=>i.item_id===weapon.id).level||1):0;
+      const bonus=pet?1+pet.bonus:1, gearDamage=weapon?weapon.bonus*weaponLevel:0;
+      const damage=Math.max(1,Math.floor((Number(s.power)+gearDamage)*20*bonus));
       let hp=Number(s.enemy_hp),stage=Number(s.stage),max=Number(s.enemy_max_hp),kills=0,rest=damage;
       while(rest>=hp&&kills<25){rest-=hp;kills++;stage++;max=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));hp=max;}
       hp=Math.max(1,hp-rest);
