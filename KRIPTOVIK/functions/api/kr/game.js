@@ -263,11 +263,16 @@ export async function onRequestPost({request,env}) {
       while(rest>=hp&&kills<25){rest-=hp;kills++;stage++;max=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));hp=max;}
       hp=Math.max(1,hp-rest);
       const abilityBossKills=(()=>{let n=0,st=Number(s.stage);for(let i=0;i<kills;i++){if((st+i)%10===0)n++;}return n;})();
-      await env.DB.batch([
-        env.DB.prepare('UPDATE kv_kr_game_state SET enemy_hp=?,enemy_max_hp=?,stage=?,total_kills=total_kills+?,ability_ready_at=?,updated_at=? WHERE user_id=?').bind(hp,max,stage,kills,now+180,now,user.id),
-        env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=?').bind(kills*20+10+abilityBossKills*100,abilityBossKills,now,user.id),
-        ...(abilityBossKills?[env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped) VALUES(?,'relic-core',?,1,0) ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,abilityBossKills)]:[])
+      const abilityResults=await env.DB.batch([
+        env.DB.prepare('UPDATE kv_kr_game_state SET enemy_hp=?,enemy_max_hp=?,stage=?,total_kills=total_kills+?,ability_ready_at=?,updated_at=? WHERE user_id=? AND ability_ready_at<=? AND stage=? AND enemy_hp=?')
+          .bind(hp,max,stage,kills,now+180,now,user.id,now,Number(s.stage),Number(s.enemy_hp)),
+        env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=? AND changes()>0')
+          .bind(kills*20+10+abilityBossKills*100,abilityBossKills,now,user.id),
+        ...(abilityBossKills?[env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
+          SELECT ?,'relic-core',?,1,0 WHERE changes()>0
+          ON CONFLICT(user_id,item_id) DO UPDATE SET quantity=quantity+excluded.quantity`).bind(user.id,abilityBossKills)]:[])
       ]);
+      if(!abilityResults?.[0]?.meta?.changes)return json({ok:false,error:'Способность уже использована или состояние арены обновилось. Повтори.'},409);
       await env.DB.prepare('UPDATE kv_kr_game_profile SET level=1+CAST(xp/100 AS INTEGER) WHERE user_id=?').bind(user.id).run();
       return json({...(await payload(env,user.id)),abilityDamage:damage,kills,stage});
     }
@@ -321,7 +326,8 @@ export async function onRequestPost({request,env}) {
     }
     if(action==='boost') {
       if(Number(s.boost_ready_at||0)>now) return json({ok:false,error:'Буст ещё перезаряжается.'},409);
-      await env.DB.prepare('UPDATE kv_kr_game_state SET boost_until=?,boost_ready_at=?,updated_at=? WHERE user_id=?').bind(now+30,now+300,now,user.id).run();
+      const boostResult=await env.DB.prepare('UPDATE kv_kr_game_state SET boost_until=?,boost_ready_at=?,updated_at=? WHERE user_id=? AND boost_ready_at<=?').bind(now+30,now+300,now,user.id,now).run();
+      if(!boostResult.meta?.changes)return json({ok:false,error:'Буст уже активирован в другом запросе.'},409);
       return json({...(await payload(env,user.id)),boostActivated:true});
     }
     if(action==='buy') {
