@@ -1,5 +1,5 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
-const OWNER='nikosip2000',MAX_SUPPLY=100000000000;
+const OWNER='nikosip2000',MAX_SUPPLY=100000000000000;
 async function requireOwner(request,env){
  if(!env.DB)return {error:json({ok:false,error:'База данных не подключена.'},503)};
  const user=await currentUser(request,env);
@@ -12,6 +12,7 @@ async function ensureSupply(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_supply(id TEXT PRIMARY KEY CHECK(id='default'),max_supply INTEGER NOT NULL,issued_total INTEGER NOT NULL DEFAULT 0,burned_total INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)`).run();
  const current=await env.DB.prepare('SELECT COALESCE(SUM(balance),0) AS total FROM (SELECT user_id,SUM(amount) AS balance FROM kv_kr_transactions GROUP BY user_id)').first();
  await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_supply(id,max_supply,issued_total,burned_total,updated_at) VALUES('default',?,?,0,unixepoch())").bind(MAX_SUPPLY,Math.max(0,Number(current?.total||0))).run();
+ await env.DB.prepare("UPDATE kv_kr_supply SET max_supply=?,updated_at=unixepoch() WHERE id='default'").bind(MAX_SUPPLY).run();
 }
 export async function onRequestPost({request,env}){
  try{
@@ -27,7 +28,7 @@ export async function onRequestPost({request,env}){
   const issued=Number(supply.issued_total),burned=Number(supply.burned_total),now=Math.floor(Date.now()/1000),txId=crypto.randomUUID(),ref=crypto.randomUUID();
   const signed=operation==='add'?amount:-amount,desc=(operation==='add'?'Начисление KR владельцем':'Списание KR владельцем')+(note?' · '+note:'');
   if(operation==='add'){
-   if(issued+amount>Number(supply.max_supply))return json({ok:false,error:'Превышен лимит эмиссии 100 млрд KR.'},409);
+   if(issued+amount>Number(supply.max_supply))return json({ok:false,error:'Превышен лимит эмиссии 100 трлн KR.'},409);
    const next=issued+amount;
    const results=await env.DB.batch([
     env.DB.prepare("UPDATE kv_kr_supply SET issued_total=?,updated_at=? WHERE id='default' AND issued_total=?").bind(next,now,issued),
