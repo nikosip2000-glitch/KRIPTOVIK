@@ -195,9 +195,8 @@ export async function onRequestPost({request,env}) {
           FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND CAST(day_points/? AS INTEGER)>daily_kr_paid`)
           .bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER)
-          WHERE user_id=? AND daily_kr_paid<day_points/? AND EXISTS(
-            SELECT 1 FROM kv_kr_transactions WHERE reference_id='kr-game-mining:'||kv_kr_game_state_v2.user_id||':'||kv_kr_game_state_v2.day_key||':'||(kv_kr_game_state_v2.day_points/?))`)
-          .bind(POINTS_PER_KR,user.id,POINTS_PER_KR,POINTS_PER_KR),
+          WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)`)
+          .bind(POINTS_PER_KR,user.id,POINTS_PER_KR),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
       if(!results?.[1]?.meta?.changes) {
