@@ -7,6 +7,7 @@ on:
       - "KRIPTOVIK/**/*.js"
       - "KRIPTOVIK/robots.txt"
       - "KRIPTOVIK/sitemap.xml"
+      - "scripts/**"
       - ".github/workflows/site-quality.yml"
 
 permissions:
@@ -120,7 +121,7 @@ jobs:
               throw new Error('KR TAP $() must reference an existing element ID; invalid selector: ' + selector);
             }
           }
-          for (const id of ['coinButton','gameView','topBalance','energyText','pointsProgress','view-upgrades','view-quests','view-boosts','dailyQuests','missions','boosts','refillEnergy']) {
+          for (const id of ['coinButton','gameView','topBalance','energyText','pointsProgress','view-upgrades','view-quests','view-boosts','dailyQuests','missions','boosts','refillEnergy','connectionNotice','connectionText','retryConnection']) {
             if (!ids.has(id)) throw new Error('KR TAP required element missing: ' + id);
           }
           for (const view of ['home','upgrades','quests','boosts']) {
@@ -132,8 +133,15 @@ jobs:
           if (!script.includes("text.textContent='ЁУ!'") || !script.includes('duration:1000')) throw new Error('KR TAP per-tap ЁУ animation must last one second');
           if (!script.includes('Math.trunc(Number(n)||0)')) throw new Error('KR TAP KR display must stay integer-only');
           if (!script.includes("fetch('/api/kr/game'")) throw new Error('KR TAP API route is missing');
+          if (!script.includes('new AbortController()') || !script.includes("$('retryConnection').addEventListener('click'")) throw new Error('KR TAP connection timeout/retry controls are missing');
+          if (!script.includes("window.addEventListener('error'") || !script.includes("window.addEventListener('unhandledrejection'")) throw new Error('KR TAP runtime error reporting is missing');
           console.log('KR TAP DOM and gameplay contract passed.');
           NODE
+      - name: KR TAP D1 integration test
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --experimental-default-type=module scripts/kr-tap-integration.mjs
       - name: Check Cloudflare Pages Functions syntax
         shell: bash
         run: |
