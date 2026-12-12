@@ -1,4 +1,5 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
+import { ensureKREconomy } from '../kr/_supply.js';
 const OWNER='nikosip2000';
 const NETWORKS=['TRC20','ERC20','TON'];
 async function requireOwner(request,env) {
@@ -28,6 +29,7 @@ export async function onRequestGet({request,env}) {
   try {
     const auth=await requireOwner(request,env);if(auth.error)return auth.error;
     await ensureTables(env);
+    await ensureKREconomy(env);
     const [settings,rows]=await Promise.all([
       env.DB.prepare("SELECT * FROM kv_kr_exchange_settings WHERE id='default'").first(),
       env.DB.prepare(`SELECT r.id,r.user_id AS userId,u.login,u.full_name AS fullName,r.kr_amount AS krAmount,

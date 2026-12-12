@@ -860,7 +860,7 @@ const KR_PACKAGES=[
  try{
   const r=await fetch('/api/kr/wallet',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
   if(!r.ok||!d.ok)throw new Error(d.error||'Не удалось загрузить баланс KR');
-  const formattedKR=Number(d.balance||0).toLocaleString('ru-RU')+' KR';
+  const formattedKR=Math.trunc(Number(d.balance)||0).toLocaleString('ru-RU')+' KR';
   if(balance)balance.textContent=formattedKR;
   const profileBalance=document.getElementById('profileKrBalance');if(profileBalance)profileBalance.textContent=formattedKR;
   const avatarBalance=document.getElementById('avatarKrBalance');if(avatarBalance)avatarBalance.textContent=formattedKR;
@@ -1238,7 +1238,7 @@ async function revokeAdminAccess(id,userId){
 }
 
 function closeAdminCrmDetail(){document.getElementById('adminCrmDetail')?.classList.add('hidden');document.getElementById('adminCrmCards')?.classList.remove('hidden');}
-function formatAdminKR(value){return Math.max(0,Number(value)||0).toLocaleString('ru-RU')+' KR';}
+function formatAdminKR(value){return Math.max(0,Math.trunc(Number(value)||0)).toLocaleString('ru-RU')+' KR';}
 async function adminAdjustKR(id,operation,button){
  const amountInput=document.getElementById('adminKrAmount'),noteInput=document.getElementById('adminKrNote'),message=document.getElementById('adminKrMessage'),amount=Number(amountInput?.value);
  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){if(message)message.textContent='Введи целое число от 1 до 1 000 000 000 KR.';return;}
@@ -1246,7 +1246,7 @@ async function adminAdjustKR(id,operation,button){
  try{
   const response=await fetch('/api/admin/kr',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({id,operation,amount,note:noteInput?.value||''})}),data=await response.json();
   if(!response.ok||!data.ok)throw new Error(data.error||'Операция не выполнена.');
-  const user=adminCRMUsers.find(x=>x.id===id);if(user)user.krBalance=Number(data.balance)||0;
+  const user=adminCRMUsers.find(x=>x.id===id);if(user)user.krBalance=Math.trunc(Number(data.balance)||0);
   const balance=document.getElementById('adminKrCurrentBalance');if(balance)balance.textContent=formatAdminKR(data.balance);
   if(message)message.textContent=(operation==='add'?'Начислено ':'Списано ')+amount.toLocaleString('ru-RU')+' KR. Новый баланс: '+formatAdminKR(data.balance)+'.';
   amountInput.value='';if(noteInput)noteInput.value='';renderAdminCRM();
