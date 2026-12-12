@@ -236,7 +236,7 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
           .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost),
-        env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=?').bind(user.id,itemId)
+        env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)').bind(user.id,itemId,ref)
       ]);
       if(!result?.[0]?.meta?.changes) return json({ok:false,error:'Недостаточно KR.'},409);
       if(coreCost) await env.DB.prepare("UPDATE kv_kr_game_inventory SET quantity=quantity-1 WHERE user_id=? AND item_id='relic-core'").bind(user.id).run();
