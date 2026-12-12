@@ -1,4 +1,5 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
+import { ensureKREconomy } from '../kr/_supply.js';
 
 const OWNER='nikosip2000';
 const MAX_SUPPLY=100000000000000;
@@ -11,39 +12,22 @@ async function requireOwner(request,env){
     return {error:json({ok:false,error:'Недостаточно прав.'},403)};
   return {user};
 }
-async function ensureSupply(env){
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_supply(
-    id TEXT PRIMARY KEY CHECK(id='default'),
-    max_supply INTEGER NOT NULL,
-    issued_total INTEGER NOT NULL DEFAULT 0,
-    burned_total INTEGER NOT NULL DEFAULT 0,
-    updated_at INTEGER NOT NULL
-  )`).run();
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_transactions(
-    id TEXT PRIMARY KEY,user_id TEXT NOT NULL,amount INTEGER NOT NULL,operation TEXT NOT NULL,
-    description TEXT NOT NULL,reference_id TEXT UNIQUE,created_at INTEGER NOT NULL,
-    FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
-  )`).run();
-  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_kv_kr_transactions_user ON kv_kr_transactions(user_id,created_at)').run();
-  const circulating=await env.DB.prepare('SELECT COALESCE(SUM(balance),0) AS total FROM (SELECT user_id,SUM(amount) AS balance FROM kv_kr_transactions GROUP BY user_id)').first();
-  await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_supply(id,max_supply,issued_total,burned_total,updated_at) VALUES('default',?,?,0,unixepoch())")
-    .bind(MAX_SUPPLY,Math.max(0,Number(circulating?.total||0))).run();
-  await env.DB.prepare("UPDATE kv_kr_supply SET max_supply=?,updated_at=unixepoch() WHERE id='default'").bind(MAX_SUPPLY).run();
-}
+async function ensureSupply(env){ await ensureKREconomy(env); }
 export async function onRequestGet({request,env}){
   try{
     const auth=await requireOwner(request,env);if(auth.error)return auth.error;
     await ensureSupply(env);
     const [supply,users,events]=await Promise.all([
-      env.DB.prepare("SELECT max_supply AS maxSupply,issued_total AS issuedTotal,burned_total AS burnedTotal,updated_at AS updatedAt FROM kv_kr_supply WHERE id='default'").first(),
+      env.DB.prepare("SELECT s.max_supply AS maxSupply,s.issued_total AS issuedTotal,s.burned_total AS burnedTotal,s.updated_at AS updatedAt,COALESCE(t.balance,0) AS treasuryBalance FROM kv_kr_supply s LEFT JOIN kv_kr_treasury t ON t.id=s.id WHERE s.id='default'").first(),
       env.DB.prepare(`SELECT u.id,u.login,COALESCE(u.full_name,u.display_name,u.login) AS name,
         COALESCE(SUM(t.amount),0) AS balance FROM kv_users u
         LEFT JOIN kv_kr_transactions t ON t.user_id=u.id
         GROUP BY u.id ORDER BY u.created_at DESC`).all(),
-      env.DB.prepare(`SELECT t.amount,t.operation,t.description,t.created_at AS createdAt,u.login
-        FROM kv_kr_transactions t JOIN kv_users u ON u.id=t.user_id
-        WHERE t.operation IN ('owner_issue','owner_burn')
-        ORDER BY t.created_at DESC LIMIT 100`).all()
+      env.DB.prepare(`SELECT * FROM (
+        SELECT t.amount,t.operation,t.description,t.created_at AS createdAt,u.login FROM kv_kr_transactions t JOIN kv_users u ON u.id=t.user_id WHERE t.operation IN ('owner_issue','owner_burn')
+        UNION ALL
+        SELECT b.amount,b.source||'_burn' AS operation,b.description,b.created_at AS createdAt,u.login FROM kv_kr_burn_events b JOIN kv_users u ON u.id=b.user_id
+      ) ORDER BY createdAt DESC LIMIT 100`).all()
     ]);
     return json({ok:true,supply,users:users.results||[],history:events.results||[]});
   }catch(error){return json({ok:false,error:String(error?.message||'Не удалось загрузить управление KR.')},500);}
