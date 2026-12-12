@@ -72,6 +72,7 @@ raw.prepare('UPDATE kv_kr_game_state_v2 SET day_points=9950,daily_kr_paid=0 WHER
 result=await post({action:'daily'});
 assert.equal(result.status,200,'daily reward failed: '+JSON.stringify(result.data));
 assert.equal(result.data.balance,1,'daily bonus threshold must issue a whole KR');
+assert.equal(raw.prepare('SELECT daily_kr_paid FROM kv_kr_game_state_v2 WHERE user_id=?').get(userId).daily_kr_paid,1,'daily KR payout counter must advance to one');
 const dailyPoints=result.data.state.points;
 const dailyAgain=await post({action:'daily'});
 assert.equal(dailyAgain.status,409,'daily reward repeated');
@@ -129,6 +130,7 @@ raw.prepare('UPDATE kv_kr_game_state_v2 SET tap_power=5000 WHERE user_id=?').run
 result=await post({action:'tap',count:1,requestId:'mining-reward-001'});
 assert.equal(result.status,200,'mining tap failed: '+JSON.stringify(result.data));
 assert.equal(result.data.balance,60,'10,000 points must issue one whole KR');
+assert.equal(raw.prepare('SELECT daily_kr_paid FROM kv_kr_game_state_v2 WHERE user_id=?').get(userId).daily_kr_paid,2,'tap KR payout counter must advance to two');
 assert.equal(Number.isInteger(result.data.balance),true,'KR balance integer');
 
 let rejectedNegative=false;
