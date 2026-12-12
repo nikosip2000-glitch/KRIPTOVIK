@@ -233,18 +233,25 @@ export async function onRequestPost({request,env}) {
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
       if(!boost||!requestId)return json({ok:false,error:'Ускорение не найдено.'},400);
       const ref='kr-game-boost:'+user.id+':'+requestId;
+      const claimId='boost:'+user.id+':'+requestId;
       const burnDescription='Ускорение KR TAP: '+boost.title;
       const results=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
+          VALUES(?,?,?,0,0,?)`).bind(claimId,user.id,'boost:'+boost.id,t),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
-          .bind(user.id,boost.cost,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,boost.cost),
+          SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE
+          (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
+          .bind(user.id,boost.cost,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,boost.cost,claimId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at)
           SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
           .bind(user.id,boost.cost,burnDescription,ref,t,ref),
-        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET boost_until=MAX(boost_until,?)+?,boost_multiplier=CASE WHEN boost_until>? THEN MAX(boost_multiplier,?) ELSE ? END,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)')
-          .bind(t,boost.seconds,t,boost.multiplier,boost.multiplier,boost.cost,t,user.id,ref)
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET boost_until=MAX(boost_until,?)+?,boost_multiplier=CASE WHEN boost_until>? THEN MAX(boost_multiplier,?) ELSE ? END,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?) AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)')
+          .bind(t,boost.seconds,t,boost.multiplier,boost.multiplier,boost.cost,t,user.id,ref,claimId),
+        env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0 AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)')
+          .bind(claimId,ref)
       ]);
-      if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({ok:false,error:'Недостаточно KR для ускорения.',...await snapshot(env,user.id)},409);
+      if(!results?.[1]?.meta?.changes||!results?.[3]?.meta?.changes)return json({ok:false,error:'Недостаточно KR для ускорения или операция уже обработана.',...await snapshot(env,user.id)},409);
       return json({ok:true,boostStarted:true,...await snapshot(env,user.id)});
     }
     if(action==='mission') {
