@@ -114,14 +114,16 @@ export async function onRequestPost({request,env}) {
       const claimId=task.daily ? task.id+':'+day : task.id;
       const ready=task.taps ? (task.daily?Number(s.daily_taps):Number(s.total_taps))>=task.taps : Number(s.power_level)>=task.powerLevel;
       if(!ready) return json({ok:false,error:'Задание ещё не выполнено.'},409);
-      const result=await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims(id,user_id,task_id,reward,created_at)
-        SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM kv_kr_game_claims WHERE user_id=? AND task_id=?)`)
-        .bind(crypto.randomUUID(),user.id,claimId,task.reward,now,user.id,claimId).run();
-      if(result.meta?.changes) {
-        await env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          VALUES(?,?,?,'reward',?,?,?)`).bind(crypto.randomUUID(),user.id,task.reward,'Награда за задание KR TAP: '+task.title,'kr-game-task:'+user.id+':'+claimId,now).run();
-      }
-      return json({...(await payload(env,user.id)),claimed:!!result.meta?.changes,rewardKR:result.meta?.changes?task.reward:0,message:result.meta?.changes?'Награда зачислена на баланс!':'Это задание уже получено.'});
+      const results=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims(id,user_id,task_id,reward,created_at)
+          SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM kv_kr_game_claims WHERE user_id=? AND task_id=?)`)
+          .bind(crypto.randomUUID(),user.id,claimId,task.reward,now,user.id,claimId),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,?, 'reward',?,?,? WHERE changes()>0`)
+          .bind(crypto.randomUUID(),user.id,task.reward,'Награда за задание KR TAP: '+task.title,'kr-game-task:'+user.id+':'+claimId,now)
+      ]);
+      const claimed=!!results?.[0]?.meta?.changes;
+      return json({...(await payload(env,user.id)),claimed,rewardKR:claimed?task.reward:0,message:claimed?'Награда зачислена на баланс!':'Это задание уже получено.'});
     }
     if(action==='buy') {
       const item=String(body.item||'');
