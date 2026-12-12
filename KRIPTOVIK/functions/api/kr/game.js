@@ -278,13 +278,19 @@ export async function onRequestPost({request,env}) {
       const weaponLevel=weapon?Number(equipped.find(i=>i.item_id===weapon.id).level||1):0;
       const bonus=pet?1+pet.bonus:1, gearDamage=weapon?weapon.bonus*weaponLevel:0;
       const damage=Math.max(1,Math.floor((Number(s.power)+gearDamage)*20*bonus));
-      let hp=Number(s.enemy_hp),stage=Number(s.stage),max=Number(s.enemy_max_hp),kills=0,rest=damage;
-      while(rest>=hp&&kills<25){rest-=hp;kills++;stage++;max=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));hp=max;}
+      let hp=Number(s.enemy_hp),stage=Number(s.stage),max=Number(s.enemy_max_hp),kills=0,rest=damage,goldGain=0;
+      let bossDeadline=Number(s.boss_deadline_at||0);
+      if(stage%10===0&&(!bossDeadline||bossDeadline<=now)){hp=max;bossDeadline=now+30;}
+      while(rest>=hp&&kills<25){
+        rest-=hp;kills++;goldGain=Math.min(1e15,goldGain+8+Math.floor(stage*.7));stage++;
+        max=Math.min(1e15,Math.floor(120*Math.pow(1.16,Math.min(stage-1,300))*(stage%10===0?3.5:1)));hp=max;
+        bossDeadline=stage%10===0?now+30:0;
+      }
       hp=Math.max(1,hp-rest);
       const abilityBossKills=(()=>{let n=0,st=Number(s.stage);for(let i=0;i<kills;i++){if((st+i)%10===0)n++;}return n;})();
       const abilityResults=await env.DB.batch([
-        env.DB.prepare('UPDATE kv_kr_game_state SET enemy_hp=?,enemy_max_hp=?,stage=?,total_kills=total_kills+?,ability_ready_at=?,updated_at=? WHERE user_id=? AND ability_ready_at<=? AND stage=? AND enemy_hp=?')
-          .bind(hp,max,stage,kills,now+180,now,user.id,now,Number(s.stage),Number(s.enemy_hp)),
+        env.DB.prepare('UPDATE kv_kr_game_state SET enemy_hp=?,enemy_max_hp=?,stage=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),boss_deadline_at=?,ability_ready_at=?,updated_at=? WHERE user_id=? AND ability_ready_at<=? AND stage=? AND enemy_hp=? AND boss_deadline_at=?')
+          .bind(hp,max,stage,kills,goldGain,bossDeadline,now+180,now,user.id,now,Number(s.stage),Number(s.enemy_hp),Number(s.boss_deadline_at||0)),
         env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=? AND changes()>0')
           .bind(kills*20+10+abilityBossKills*100,abilityBossKills,now,user.id),
         ...(abilityBossKills?[env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
