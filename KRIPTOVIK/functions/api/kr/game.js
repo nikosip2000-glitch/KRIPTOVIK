@@ -367,7 +367,7 @@ export async function onRequestPost({request,env}) {
       const item=String(body.item||'');
       if(!['power','energy','critical'].includes(item)) return json({ok:false,error:'Улучшение не найдено.'},404);
       const level=item==='power'?Number(s.power_level):item==='energy'?Number(s.energy_level):Number(s.critical_level||0);
-      const levelCap=item==='power'?1000000000:item==='energy'?3996:16;
+      const levelCap=item==='power'?1000000000:item==='energy'?3997:16;
       if(level>=levelCap)return json({ok:false,error:'Это улучшение уже достигло максимального уровня.'},409);
       const cost=item==='power'?Math.min(500,5+Math.floor(level*2)):item==='energy'?Math.min(500,3+Math.floor(level*2)):Math.min(500,12+level*8);
       const nextPower=item==='power'?Number(s.power)+1:Number(s.power);
