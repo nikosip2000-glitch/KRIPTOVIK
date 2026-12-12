@@ -1,7 +1,7 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
 
 const OWNER='nikosip2000';
-const MAX_SUPPLY=100000000000;
+const MAX_SUPPLY=100000000000000;
 
 async function requireOwner(request,env){
   if(!env.DB)return {error:json({ok:false,error:'База данных не подключена.'},503)};
@@ -28,6 +28,7 @@ async function ensureSupply(env){
   const circulating=await env.DB.prepare('SELECT COALESCE(SUM(balance),0) AS total FROM (SELECT user_id,SUM(amount) AS balance FROM kv_kr_transactions GROUP BY user_id)').first();
   await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_supply(id,max_supply,issued_total,burned_total,updated_at) VALUES('default',?,?,0,unixepoch())")
     .bind(MAX_SUPPLY,Math.max(0,Number(circulating?.total||0))).run();
+  await env.DB.prepare("UPDATE kv_kr_supply SET max_supply=?,updated_at=unixepoch() WHERE id='default'").bind(MAX_SUPPLY).run();
 }
 export async function onRequestGet({request,env}){
   try{
@@ -65,7 +66,7 @@ export async function onRequestPost({request,env}){
     const signed=action==='issue'?amount:-amount;
     const description=(action==='issue'?'Ручная эмиссия KR владельцем':'Сжигание KR владельцем')+(note?' · '+note:'');
     if(action==='issue'){
-      if(oldIssued+amount>Number(supply.maxSupply))return json({ok:false,error:'Превышен лимит эмиссии 100 млрд KR.'},409);
+      if(oldIssued+amount>Number(supply.maxSupply))return json({ok:false,error:'Превышен лимит эмиссии 100 трлн KR.'},409);
       const next=oldIssued+amount;
       const results=await env.DB.batch([
         env.DB.prepare("UPDATE kv_kr_supply SET issued_total=?,updated_at=? WHERE id='default' AND issued_total=?").bind(next,now,oldIssued),
