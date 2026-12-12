@@ -10,7 +10,7 @@ body{height:100dvh;min-height:100dvh}.game{width:min(720px,100%);height:100dvh;h
 .energy-card{display:flex;align-items:center;gap:10px;padding:8px 11px;margin-top:7px;border:1px solid #ffffff14;border-radius:12px;background:linear-gradient(110deg,#10251e,#14151b 65%,#241a0b);flex-shrink:0}.energy-info{flex:1;min-width:0}.energy-top{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:850}.energy-top span:last-child{color:#b8f5d7;font-variant-numeric:tabular-nums}.energy-track{height:7px;margin-top:6px;border-radius:20px;background:#ffffff16;overflow:hidden}.energy-track i{display:block;height:100%;width:100%;border-radius:20px;background:linear-gradient(90deg,#2c9c69,#79f0b5);transition:width .25s}.energy-regen{font-size:9px;color:var(--muted);white-space:nowrap}.upgrade-grid{display:grid;gap:8px}.upgrade-card{padding:11px;border:1px solid #ffffff15;border-radius:13px;background:#0d0e12}.upgrade-card-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.upgrade-card b{font-size:12px}.upgrade-card small{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin:4px 0 8px}.upgrade-card .btn{width:100%}.league-chip{font-size:9px;color:#ffe47a;border:1px solid #f5b02744;background:#f5b02712;border-radius:20px;padding:4px 7px;white-space:nowrap}.progress-card{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid #f5b0272a;border-radius:13px;background:linear-gradient(110deg,#241a0b,#14151b 58%,#10251e);flex-shrink:0}.level-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#ffe47a,#b8750b);color:#241706;font-weight:1000}.xp-wrap{flex:1;min-width:0}.xp-top{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:800}.progress-meta{color:var(--muted);font-size:9px}.xp-track{height:6px;border-radius:20px;background:#ffffff14;overflow:hidden;margin-top:5px}.xp-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd7911,#ffe47a);transition:width .25s}.streak{color:#ffd76a;text-align:right;font-size:10px;white-space:nowrap}.streak b{display:block;font-size:14px}.daily-claim{margin-top:3px;border:1px solid #f5b02766;background:#f5b02715;color:#ffe47a;border-radius:8px;padding:4px 7px;font-size:9px;font-weight:900}.daily-claim:disabled{opacity:.45}
 #gameView{display:flex;flex-direction:column;flex:1;min-height:0}.stage{position:relative;display:grid;place-items:center;flex:1;min-height:180px;margin:0;isolation:isolate;touch-action:manipulation;overflow:visible}.stage:before{content:"";position:absolute;width:min(70vw,310px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f5b02724 0%,#f5b0270b 48%,transparent 72%);filter:blur(8px);z-index:-1;animation:aura 3.2s ease-in-out infinite alternate}.coin-button:disabled{cursor:wait;opacity:.72}.coin-button{position:relative;z-index:2;display:block;width:min(54vw,245px);max-height:100%;aspect-ratio:1;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 18px 24px #000b);outline-offset:8px}.coin{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 13px #f5b02777)}.float-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}.float-text{position:absolute;font-size:clamp(28px,7vw,42px);font-weight:1000;letter-spacing:1px;white-space:nowrap;will-change:transform,opacity;pointer-events:none;background:linear-gradient(100deg,#fff8a8,#ffb52e 32%,#ff6a8b 66%,#b58aff);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:1px #fff3b455;filter:drop-shadow(0 0 9px #ffb52e) drop-shadow(0 4px 8px #000)}.tap-ripple{position:absolute;width:22px;height:22px;border:3px solid #ffe47a;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #f5b027aa;will-change:transform,opacity}.spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;will-change:transform,opacity}.tap-hint{position:absolute;bottom:2px;text-align:center;color:#c9b986;font-size:10px;letter-spacing:1.5px;font-weight:850;animation:hint 1.8s ease-in-out infinite}
 .today-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 5px;flex-shrink:0}.today-row span{color:var(--muted);font-size:10px}.today-row b{color:#d7d2c5;font-size:11px;font-variant-numeric:tabular-nums}.today-track{height:4px;background:#ffffff12;border-radius:20px;overflow:hidden;flex-shrink:0}.today-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd7911,#ffe47a)}
-.status{min-height:18px;text-align:center;color:var(--muted);font-size:10px;padding:4px 0 0;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.connection-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:10px 12px;border:1px solid #f5b02755;border-radius:12px;background:#1a160f;color:#ffe47a;font-size:10px}.connection-notice[hidden]{display:none}.connection-notice button{border:0;border-radius:8px;padding:7px 10px;background:linear-gradient(110deg,#ffe47a,#d99013);color:#211605;font-size:9px;font-weight:900;white-space:nowrap}.status{min-height:18px;text-align:center;color:var(--muted);font-size:10px;padding:4px 0 0;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel-view{display:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 1px 8px;scrollbar-width:thin;scrollbar-color:#77541d transparent}.panel-view.active{display:block}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.panel-head h2{margin:0;font-size:19px}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:10px}.section-title{font-size:10px;letter-spacing:1.3px;color:var(--gold);font-weight:900;margin:14px 0 7px}.panel{background:linear-gradient(145deg,#171820,#101116);border:1px solid #ffffff15;border-radius:15px;padding:12px;margin-bottom:9px}.daily{display:flex;align-items:center;justify-content:space-between;gap:10px}.daily h3{font-size:13px;margin:0 0 3px}.daily p{font-size:10px;color:var(--muted);margin:0 0 4px}.daily strong{color:var(--gold2);font-size:15px}.btn{border:0;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:900;background:linear-gradient(110deg,#ffe47a,#d99013);color:#211605;white-space:nowrap}.btn:disabled{opacity:.42;cursor:not-allowed}.muted{color:var(--muted);font-size:10px}.quest-list,.boost-list,.upgrades,.missions{display:grid;gap:7px}.quest-card,.boost-card,.upgrade,.mission{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #ffffff13;border-radius:12px;background:#0d0e12}.quest-card>div,.boost-card>div,.upgrade>div,.mission>div{flex:1;min-width:0}.quest-card b,.boost-card b,.upgrade b,.mission b{display:block;font-size:11px}.quest-card small,.boost-card small,.upgrade small,.mission small{display:block;color:var(--muted);font-size:9px;margin-top:3px;line-height:1.4}.quest-card .btn,.boost-card .btn,.upgrade .btn,.mission .btn{flex-shrink:0;padding:8px 9px;font-size:10px}.quest-progress{height:4px;border-radius:20px;background:#ffffff12;margin-top:6px;overflow:hidden}.quest-progress i{display:block;height:100%;background:linear-gradient(90deg,#b87912,#ffe47a);border-radius:20px}.boost-active{padding:9px 11px;border-radius:11px;border:1px solid #57d69a55;background:#57d69a12;color:#b8f5d7;font-size:10px;margin-bottom:8px}.burn-note{color:#ffb48e;font-size:9px;margin:8px 2px}
 .bottom-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:7px 12px calc(env(safe-area-inset-bottom) + 7px);background:linear-gradient(180deg,#101116f0,#08090bf9);border-top:1px solid #f5b02732;backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.nav-btn{min-width:0;border:1px solid transparent;background:transparent;color:#aaa9b1;border-radius:13px;padding:8px 3px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:800;cursor:pointer}.nav-btn .nav-icon{font-size:18px;line-height:1.1}.nav-btn.active{color:var(--gold2);background:linear-gradient(145deg,#f5b02720,#f5b02709);border-color:#f5b02748}
 @keyframes aura{from{transform:scale(.9);opacity:.55}to{transform:scale(1.12);opacity:1}}@keyframes hint{0%,100%{opacity:.6}50%{opacity:1}}
@@ -22,6 +22,7 @@ body{height:100dvh;min-height:100dvh}.game{width:min(720px,100%);height:100dvh;h
 </style></head><body>
 <main class="game">
 <header class="top"><div class="wallet-mini"><span>МОЙ БАЛАНС</span><strong id="topBalance">0 KR</strong></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Звук">🔇</button><a class="back" href="/cabinet/#games">← Назад</a></div></header>
+<div class="connection-notice" id="connectionNotice" hidden><span id="connectionText">Соединяемся с игровым сервером…</span><button type="button" id="retryConnection">ПОВТОРИТЬ</button></div>
 <div class="hero"><div class="hero-copy"><div class="eyebrow">KRIPTOVIK COIN • TAP TO EARN</div><h1 class="title">KR TAP</h1><p class="subtitle">Зарабатывай KR. Прокачивайся. Сжигай KR.</p></div><div class="burn-chip"><small>СЖЕЧЕНО KR</small><b id="burnedKR">0</b></div></div>
 <section class="stats"><div class="stat"><small>ОЧКИ</small><b id="points">0</b></div><div class="stat"><small>ТВОЙ БАЛАНС</small><b id="balance">0 KR</b></div><div class="stat"><small>ВСЕГО ТАПОВ</small><b id="totalTaps">0</b></div></section>
 <section class="progress-card"><span class="level-badge" id="level">1</span><div class="xp-wrap"><div class="xp-top"><span>УРОВЕНЬ ИГРОКА</span><span class="progress-meta" id="xpText">0 / 5 000 XP</span></div><div class="xp-track"><i id="xpBar"></i></div></div><div class="streak">🔥 СЕРИЯ<b id="streak">0 дн.</b><button class="daily-claim" id="dailyButton" type="button">БОНУС +100</button></div></section>
@@ -38,7 +39,7 @@ body{height:100dvh;min-height:100dvh}.game{width:min(720px,100%);height:100dvh;h
 const $=id=>document.getElementById(id),fmt=n=>Math.max(0,Math.trunc(Number(n)||0)).toLocaleString('ru-RU');
 let game=null,queue=0,sending=false,loading=false,pendingBatch=null,soundOn=false,audioContext=null;
 const button=$('coinButton'),stage=$('stage'),layer=$('floatLayer');
-function status(msg,bad=false,show=false){$('status').textContent=msg;$('status').style.color=bad?'#ff9b91':'#c9b986';$('status').classList.toggle('visible',!!(bad||show)&&!!msg)}
+function status(msg,bad=false,show=true){$('status').textContent=msg;$('status').style.color=bad?'#ff9b91':'#c9b986';$('status').classList.toggle('visible',!!(bad||show)&&!!msg)}
 function paint(){
  if(!game)return;
  $('points').textContent=fmt(game.state.points);
@@ -92,8 +93,10 @@ function renderUpgrades(){
 async function api(action,data={}){
  const init={method:action==='state'?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}};
  if(action!=='state'){init.headers['Content-Type']='application/json';init.body=JSON.stringify({action,...data});}
- const r=await fetch('/api/kr/game',init);
- const d=await r.json().catch(()=>({ok:false,error:'Сервер вернул некорректный ответ.'}));
+ let r,d;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+ try{r=await fetch('/api/kr/game',{...init,signal:controller.signal});d=await r.json().catch(()=>({ok:false,error:'Сервер вернул некорректный ответ.'}));}
+ catch(error){if(error&&error.name==='AbortError')throw new Error('Игровой сервер не ответил за 15 секунд. Нажми «Повторить».');throw new Error('Не удалось связаться с игровым сервером. Проверь интернет.');}
+ finally{clearTimeout(timeout)}
  if(d&&d.state){game=d;paint();}
  if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка соединения с игрой.');
  game=d;paint();return d;
@@ -174,14 +177,17 @@ function showView(view){const allowed=['home','upgrades','quests','boosts'];if(!
 if(bottomNav)bottomNav.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;showView(b.dataset.view);});
 async function start(){
  if(loading)return;
- loading=true;
- status('Подключаем KR-кошелёк и загружаем игру…',false,true);
- try{await api('state');button.disabled=false;status('');if(queue>0)flush()}
- catch(e){button.disabled=true;status(e.message+' Повторим подключение автоматически.',true)}
+ loading=true;button.disabled=true;
+ $('connectionNotice').hidden=false;$('connectionText').textContent='Подключаем KR-кошелёк и загружаем игру…';
+ try{await api('state');button.disabled=false;$('connectionNotice').hidden=true;status('');if(queue>0)flush()}
+ catch(e){button.disabled=true;$('connectionNotice').hidden=false;$('connectionText').textContent=e.message+' Автоповтор через 5 секунд.';status(e.message,true,true)}
  finally{loading=false}
 }
 showView('home');
 button.disabled=true;
+$('retryConnection').addEventListener('click',()=>start());
+window.addEventListener('error',e=>status('Ошибка игры: '+String(e.message||'неизвестная ошибка'),true,true));
+window.addEventListener('unhandledrejection',e=>status('Ошибка операции: '+String(e.reason?.message||e.reason||'неизвестная ошибка'),true,true));
 start();
 window.addEventListener('online',()=>{if(!game)start()});
 window.addEventListener('offline',()=>status('Нет соединения. Нажатия возобновятся после подключения.',true));
@@ -189,8 +195,8 @@ setInterval(async()=>{
  if(game)renderBoosts();
  if(sending)return;
  if(!game){start();return}
- try{await api('state');if(queue>0)flush();else status('Все нажатия сохранены. Продолжай зарабатывать KR.')}
- catch(e){status(e.message,true)}
+ try{await api('state');if(queue>0)flush();}
+ catch(e){status(e.message,true,true);if(!game){$('connectionNotice').hidden=false;$('connectionText').textContent=e.message}}
 },5000);
 })();
 
