@@ -20,6 +20,47 @@ export async function ensureKREconomy(env){
     id TEXT PRIMARY KEY CHECK(id='default'),balance INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL
   )`).run();
   await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_treasury(id,balance,updated_at) VALUES('default',0,unixepoch())").run();
+  // Normalize every stored KR amount across all accounts before balances are read.
+  // SQLite INTEGER affinity alone does not reject fractional REAL values.
+  await env.DB.prepare("UPDATE kv_kr_transactions SET amount=CAST(amount AS INTEGER) WHERE amount<>CAST(amount AS INTEGER)").run();
+  await env.DB.prepare("UPDATE kv_kr_burn_events SET amount=CAST(amount AS INTEGER) WHERE amount<>CAST(amount AS INTEGER)").run();
+  await env.DB.prepare("UPDATE kv_kr_supply SET issued_total=CAST(issued_total AS INTEGER),burned_total=CAST(burned_total AS INTEGER),max_supply=CAST(max_supply AS INTEGER) WHERE id='default'").run();
+  await env.DB.prepare("UPDATE kv_kr_treasury SET balance=CAST(balance AS INTEGER) WHERE balance<>CAST(balance AS INTEGER)").run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_transactions_integer_insert BEFORE INSERT ON kv_kr_transactions
+    WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_transactions_integer_update BEFORE UPDATE OF amount ON kv_kr_transactions
+    WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_burn_integer_insert BEFORE INSERT ON kv_kr_burn_events
+    WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_burn_integer_update BEFORE UPDATE OF amount ON kv_kr_burn_events
+    WHEN NEW.amount<>CAST(NEW.amount AS INTEGER)
+    BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  const exchangeTable=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='kv_kr_exchange_requests'").first();
+  if(exchangeTable){
+    await env.DB.prepare("UPDATE kv_kr_exchange_requests SET kr_amount=CAST(kr_amount AS INTEGER) WHERE kr_amount<>CAST(kr_amount AS INTEGER)").run();
+    await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_exchange_integer_insert BEFORE INSERT ON kv_kr_exchange_requests
+      WHEN NEW.kr_amount<>CAST(NEW.kr_amount AS INTEGER)
+      BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+    await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_exchange_integer_update BEFORE UPDATE OF kr_amount ON kv_kr_exchange_requests
+      WHEN NEW.kr_amount<>CAST(NEW.kr_amount AS INTEGER)
+      BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+  }
+  const usersTable=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='kv_users'").first();
+  if(usersTable){
+    const userCols=await env.DB.prepare('PRAGMA table_info("kv_users")').all();
+    if((userCols.results||[]).some(x=>x.name==='kr_balance')){
+      await env.DB.prepare("UPDATE kv_users SET kr_balance=CAST(kr_balance AS INTEGER) WHERE kr_balance<>CAST(kr_balance AS INTEGER)").run();
+      await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_users_kr_balance_integer_insert BEFORE INSERT ON kv_users
+        WHEN NEW.kr_balance IS NOT NULL AND NEW.kr_balance<>CAST(NEW.kr_balance AS INTEGER)
+        BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+      await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_users_kr_balance_integer_update BEFORE UPDATE OF kr_balance ON kv_users
+        WHEN NEW.kr_balance IS NOT NULL AND NEW.kr_balance<>CAST(NEW.kr_balance AS INTEGER)
+        BEGIN SELECT RAISE(ABORT,'KR_AMOUNT_MUST_BE_INTEGER'); END`).run();
+    }
+  }
   const minted=await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN amount>0 AND operation IN ('reward','purchase','admin_credit','owner_issue') THEN amount ELSE 0 END),0) AS total FROM kv_kr_transactions`).first();
   const issued=Math.max(0,Number(minted?.total||0));
   await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_supply(id,max_supply,issued_total,burned_total,updated_at) VALUES('default',?,?,0,unixepoch())").bind(MAX_KR_SUPPLY,issued).run();
