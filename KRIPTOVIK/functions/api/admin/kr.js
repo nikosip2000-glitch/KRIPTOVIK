@@ -1,4 +1,5 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
+import { ensureKREconomy } from '../kr/_supply.js';
 const OWNER='nikosip2000',MAX_SUPPLY=100000000000000;
 async function requireOwner(request,env){
  if(!env.DB)return {error:json({ok:false,error:'База данных не подключена.'},503)};
@@ -7,13 +8,7 @@ async function requireOwner(request,env){
  if(user.role!=='admin'||String(user.login).toLowerCase()!==OWNER)return {error:json({ok:false,error:'Недостаточно прав.'},403)};
  return {user};
 }
-async function ensureSupply(env){
- await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,amount INTEGER NOT NULL,operation TEXT NOT NULL,description TEXT NOT NULL,reference_id TEXT UNIQUE,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE)`).run();
- await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_supply(id TEXT PRIMARY KEY CHECK(id='default'),max_supply INTEGER NOT NULL,issued_total INTEGER NOT NULL DEFAULT 0,burned_total INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)`).run();
- const current=await env.DB.prepare('SELECT COALESCE(SUM(balance),0) AS total FROM (SELECT user_id,SUM(amount) AS balance FROM kv_kr_transactions GROUP BY user_id)').first();
- await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_supply(id,max_supply,issued_total,burned_total,updated_at) VALUES('default',?,?,0,unixepoch())").bind(MAX_SUPPLY,Math.max(0,Number(current?.total||0))).run();
- await env.DB.prepare("UPDATE kv_kr_supply SET max_supply=?,updated_at=unixepoch() WHERE id='default'").bind(MAX_SUPPLY).run();
-}
+async function ensureSupply(env){ await ensureKREconomy(env); }
 export async function onRequestPost({request,env}){
  try{
   const auth=await requireOwner(request,env);if(auth.error)return auth.error;
