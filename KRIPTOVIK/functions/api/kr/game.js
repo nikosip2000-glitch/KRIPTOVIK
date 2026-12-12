@@ -44,7 +44,7 @@ async function ensureTables(env) {
   for (const [name,type] of columns) { try { await env.DB.prepare(`ALTER TABLE kv_kr_game_state ADD COLUMN ${name} ${type}`).run(); } catch (_) {} }
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_profile(user_id TEXT PRIMARY KEY,level INTEGER NOT NULL DEFAULT 1,xp INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_inventory(user_id TEXT NOT NULL,item_id TEXT NOT NULL,quantity INTEGER NOT NULL DEFAULT 1,level INTEGER NOT NULL DEFAULT 1,equipped INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,item_id))`).run();
-  await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_profile(user_id,updated_at) SELECT id,? FROM kv_users`).bind(Math.floor(Date.now()/1000)).run();
+
 }
 
 async function getState(env, userId) {
@@ -70,6 +70,7 @@ async function payload(env,userId) {
   const s = await getState(env,userId);
   const bal = await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(userId).first();
   const claims = await env.DB.prepare('SELECT task_id FROM kv_kr_game_claims WHERE user_id=?').bind(userId).all();
+  await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_profile(user_id,updated_at) VALUES(?,?)').bind(userId,Math.floor(Date.now()/1000)).run();
   const profile = await env.DB.prepare('SELECT level,xp FROM kv_kr_game_profile WHERE user_id=?').bind(userId).first();
   const inv = await env.DB.prepare('SELECT item_id AS id,quantity,level,equipped FROM kv_kr_game_inventory WHERE user_id=?').bind(userId).all();
   const inventory = inv.results||[];
@@ -119,9 +120,17 @@ export async function onRequestPost({request,env}) {
       const accepted=Math.min(count,Number(s.energy));
       if(!accepted) return json({ok:false,error:'Энергия закончилась. Она восстановится автоматически.'},409);
       const boostActive=Number(s.boost_until||0)>now;
-      const baseDamage=accepted*Number(s.power)*(boostActive?3:1);
-      const critical=Math.random()<Math.min(.35,Number(s.critical_level||0)*.03);
-      const damage=Math.max(1,Math.floor((baseDamage+gearDamage*accepted)*(1+petBonus)*(critical?2:1)));
+      const equippedRows=await env.DB.prepare('SELECT item_id,level FROM kv_kr_game_inventory WHERE user_id=? AND equipped=1').bind(user.id).all();
+      const equipped=(equippedRows.results||[]);
+      const petItem=PETS.find(x=>equipped.some(i=>i.item_id===x.id));
+      const weapon=GEAR.find(x=>x.slot==='weapon'&&equipped.some(i=>i.item_id===x.id));
+      const charm=GEAR.find(x=>x.slot==='charm'&&equipped.some(i=>i.item_id===x.id));
+      const weaponLevel=weapon?Number(equipped.find(i=>i.item_id===weapon.id).level||1):0;
+      const petBonus=petItem?petItem.bonus:0, gearDamage=weapon?weapon.bonus*weaponLevel:0;
+      const critChance=Math.min(.5,Number(s.critical_level||0)*.03+(charm?charm.bonus:0));
+      const baseDamage=accepted*(Number(s.power)+gearDamage)*(boostActive?3:1);
+      const critical=Math.random()<critChance;
+      const damage=Math.max(1,Math.floor(baseDamage*(1+petBonus)*(critical?2:1)));
       let remainingDamage=damage,stage=Number(s.stage||1),enemyHP=Number(s.enemy_hp||120),enemyMaxHP=Number(s.enemy_max_hp||120),kills=0;
       while(remainingDamage>=enemyHP&&kills<25){remainingDamage-=enemyHP;kills++;stage++;enemyMaxHP=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));enemyHP=enemyMaxHP;}
       enemyHP=Math.max(1,enemyHP-remainingDamage);
@@ -183,8 +192,10 @@ export async function onRequestPost({request,env}) {
       const owned=await env.DB.prepare('SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=?').bind(user.id,itemId).first();
       if(!owned) return json({ok:false,error:'Сначала получи этот предмет в магазине.'},409);
       const slot=itemId.startsWith('pet-')?'pet':item.slot;
+      const slotIds=itemId.startsWith('pet-')?PETS.map(x=>x.id):GEAR.filter(x=>x.slot===item.slot).map(x=>x.id);
+      const marks=slotIds.map(()=>'?').join(',');
       await env.DB.batch([
-        env.DB.prepare('UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=? AND item_id IN (SELECT item_id FROM kv_kr_game_inventory WHERE user_id=?)').bind(user.id,user.id),
+        env.DB.prepare('UPDATE kv_kr_game_inventory SET equipped=0 WHERE user_id=? AND item_id IN ('+marks+')').bind(user.id,...slotIds),
         env.DB.prepare('UPDATE kv_kr_game_inventory SET equipped=1 WHERE user_id=? AND item_id=?').bind(user.id,itemId)
       ]);
       return json(await payload(env,user.id));
