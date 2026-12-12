@@ -16,7 +16,11 @@ const BOOSTS = {
 const MISSIONS = [
   { id: 'tap-1000', title: 'Первый разгон', description: 'Набери 1 000 очков за всё время', target: 1000, reward: 1 },
   { id: 'tap-10000', title: 'На волне', description: 'Набери 10 000 очков за всё время', target: 10000, reward: 3 },
-  { id: 'tap-50000', title: 'KR-легенда', description: 'Набери 50 000 очков за всё время', target: 50000, reward: 5 }
+  { id: 'tap-50000', title: 'KR-легенда', description: 'Набери 50 000 очков за всё время', target: 50000, reward: 5 },
+  { id: 'tap-100000', title: 'На орбите', description: 'Набери 100 000 очков за всё время', target: 100000, reward: 10 },
+  { id: 'tap-250000', title: 'Золотой темп', description: 'Набери 250 000 очков за всё время', target: 250000, reward: 20 },
+  { id: 'tap-500000', title: 'Повелитель KR', description: 'Набери 500 000 очков за всё время', target: 500000, reward: 35 },
+  { id: 'tap-1000000', title: 'Легенда KR TAP', description: 'Набери 1 000 000 очков за всё время', target: 1000000, reward: 75 }
 ];
 const now = () => Math.floor(Date.now() / 1000);
 const dayKey = () => new Date().toISOString().slice(0, 10);
@@ -236,8 +240,9 @@ export async function onRequestPost({request,env}) {
       const ref='kr-game-boost:'+user.id+':'+requestId;
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT lower(hex(randomblob(16))),?,-?,'purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
-          .bind(user.id,boost.cost,'Ускорение KR TAP: '+boost.title,ref,t,user.id,boost.cost),
+          SELECT lower(hex(randomblob(16))),?,-?,'purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND COALESCE((SELECT boost_until FROM kv_kr_game_profile_v3 WHERE user_id=?),0)<=?`)
+          .bind(user.id,boost.cost,'Ускорение KR TAP: '+boost.title,ref,t,user.id,boost.cost,user.id,t),
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET boost_until=?,boost_multiplier=?,updated_at=? WHERE user_id=? AND boost_until<=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)')
           .bind(t+boost.seconds,boost.multiplier,t,user.id,t,ref)
       ]);
