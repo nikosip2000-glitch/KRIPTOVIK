@@ -119,9 +119,11 @@ async function loadState(env, userId) {
   let s = await env.DB.prepare('SELECT * FROM kv_kr_game_state_v2 WHERE user_id=?').bind(userId).first();
   const elapsed = Math.max(0, t - Number(s.energy_updated || t));
   const energy = Math.min(Number(s.energy_max), Number(s.energy) + Math.floor(elapsed / Math.max(1,Number(s.regen_seconds))));
-  if (energy !== Number(s.energy) || t - Number(s.energy_updated) >= Number(s.regen_seconds)) {
+  const regenSeconds=Math.max(1,Number(s.regen_seconds)||2);
+  const energyUpdated=Number(s.energy_updated||t)+Math.floor(elapsed/regenSeconds)*regenSeconds;
+  if (energy !== Number(s.energy) || energyUpdated !== Number(s.energy_updated)) {
     await env.DB.prepare('UPDATE kv_kr_game_state_v2 SET energy=?,energy_updated=? WHERE user_id=?')
-      .bind(energy,t,userId).run();
+      .bind(energy,energyUpdated,userId).run();
     s = await env.DB.prepare('SELECT * FROM kv_kr_game_state_v2 WHERE user_id=?').bind(userId).first();
   }
   return s;
@@ -181,7 +183,7 @@ export async function onRequestPost({request,env}) {
           points_total=points_total+CAST(MIN(?,MAX(0,?-day_points)) AS INTEGER),day_points=day_points+CAST(MIN(?,MAX(0,?-day_points)) AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?
           WHERE user_id=? AND energy>=? AND day_key=? AND EXISTS(
             SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
-          .bind(count,t,count*Number(state.tap_power)*multiplier,DAY_CAP,count*Number(state.tap_power)*multiplier,DAY_CAP,count,count,user.id,count,day,claimId),
+          .bind(count,Number(state.energy_updated||t),count*Number(state.tap_power)*multiplier,DAY_CAP,count*Number(state.tap_power)*multiplier,DAY_CAP,count,count,user.id,count,day,claimId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER) - daily_kr_paid,'reward',
           'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
