@@ -320,12 +320,12 @@ export async function onRequestPost({request,env}) {
       if(!item) return json({ok:false,error:'Предмет не найден.'},404);
       const ref='kr-game-item:'+user.id+':'+itemId;
       const result=await env.DB.batch([
-        env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
           AND NOT EXISTS(SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=?)`)
           .bind(crypto.randomUUID(),user.id,item.price,'Покупка в KR TAP: '+item.name,ref,now,user.id,item.price,user.id,itemId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
-          SELECT ?,?,1,1,0 WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(user.id,itemId,ref)
+          SELECT ?,?,1,1,0 WHERE changes()>0 AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(user.id,itemId,ref)
       ]);
       if(!result?.[0]?.meta?.changes||!result?.[1]?.meta?.changes) return json({ok:false,error:'Недостаточно KR или предмет уже приобретён.'},409);
       return json({...await payload(env,user.id),purchased:itemId,spentKR:item.price});
