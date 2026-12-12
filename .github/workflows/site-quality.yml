@@ -7,6 +7,7 @@ on:
       - "KRIPTOVIK/**/*.js"
       - "KRIPTOVIK/robots.txt"
       - "KRIPTOVIK/sitemap.xml"
+      - "scripts/**"
       - ".github/workflows/site-quality.yml"
 
 permissions:
