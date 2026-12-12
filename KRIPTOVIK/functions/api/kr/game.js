@@ -82,17 +82,17 @@ async function getState(env, userId) {
   const heroRows=await env.DB.prepare('SELECT hero_id,level FROM kv_kr_game_heroes WHERE user_id=?').bind(userId).all();
   const heroList=heroRows.results||[];
   const dps=heroList.reduce((sum,h)=>{const def=HEROES.find(x=>x.id===h.hero_id);return sum+(def?def.dps*Math.pow(1.55,Number(h.level)-1):0)},0);
-  const elapsed=Math.min(60,Math.max(0,now-Number(s.last_hero_tick_at||now)));
+  const elapsed=Math.min(28800,Math.max(0,now-Number(s.last_hero_tick_at||now)));
   let hp=Number(s.enemy_hp||120),max=Number(s.enemy_max_hp||120),stage=Number(s.stage||1),autoDamage=Math.floor(dps*elapsed),kills=0,bossKills=0;
   let deadline=Number(s.boss_deadline_at||0);
-  while(autoDamage>0&&kills<100){
+  while(autoDamage>0&&kills<1000){
     if(stage%10===0&&!deadline) deadline=now+30;
     if(stage%10===0&&deadline&&now>deadline){hp=max;deadline=now+30;break;}
     if(autoDamage<hp){hp-=autoDamage;autoDamage=0;break;}
     autoDamage-=hp;kills++;if(stage%10===0){bossKills++;deadline=0;}
     stage++;max=Math.floor(120*Math.pow(1.16,stage-1)*(stage%10===0?3.5:1));hp=max;
   }
-  const goldGain=kills*Math.max(2,Math.floor(stage*.7));
+  const goldGain=kills*(8+Math.floor(stage*.7));
   await env.DB.prepare('UPDATE kv_kr_game_state SET energy=?,last_energy_at=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=gold+?,last_hero_tick_at=?,boss_deadline_at=?,updated_at=? WHERE user_id=?')
     .bind(energy,now,stage,hp,max,kills,goldGain,now,deadline,now,userId).run();
   if(bossKills){
@@ -185,7 +185,7 @@ export async function onRequestPost({request,env}) {
       const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
       const statements=[
         env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=gold+?,boss_deadline_at=?,last_energy_at=?,last_tap_at=?,updated_at=? WHERE user_id=? AND energy>=?`)
-          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,kills*Math.max(2,Math.floor(stage*.7)),stage%10===0?(Number(s.boss_deadline_at||0)||now+30):0,now,nowMs,now,user.id,accepted)
+          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,kills*(8+Math.floor(stage*.7)),stage%10===0?(Number(s.boss_deadline_at||0)||now+30):0,now,nowMs,now,user.id,accepted)
       ];
       if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
         SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
