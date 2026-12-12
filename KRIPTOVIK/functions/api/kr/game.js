@@ -114,7 +114,7 @@ async function snapshot(env,userId) {
     energy:Number(s.energy),energyMax:Number(s.energy_max),regenSeconds:Number(s.regen_seconds),
     tapPower:Number(s.tap_power),dailyClaimed:claimed.has('daily:'+s.day_key),
     missions:MISSIONS.map(m=>({...m,done:claimed.has('mission:'+m.id),ready:Number(s.points_total)>=m.target}))
-  },balance:Number(bal?.balance||0),serverTime:t};
+  },balance:Math.trunc(Number(bal?.balance||0)),serverTime:t};
 }
 export async function onRequestGet({request,env}) {
   try {
@@ -134,7 +134,7 @@ export async function onRequestPost({request,env}) {
     const t=now(),day=dayKey();
     let state=await loadState(env,user.id);
     if(action==='tap') {
-      const count=Math.max(1,Math.min(50,Math.floor(Number(body.count)||1)));
+      const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
       if(!requestId)return json({ok:false,error:'Нет идентификатора нажатия.'},400);
       const claimId='tap:'+user.id+':'+requestId;
@@ -142,7 +142,7 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
           VALUES(?,?,'tap',0,0,?)`).bind(claimId,user.id,t),
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET energy=energy-?,energy_updated=?,
-          points_total=points_total+MIN(?,MAX(0,?-day_points)),day_points=day_points+MIN(?,MAX(0,?-day_points))
+          points_total=points_total+CAST(MIN(?,MAX(0,?-day_points)) AS INTEGER),day_points=day_points+CAST(MIN(?,MAX(0,?-day_points)) AS INTEGER)
           WHERE user_id=? AND energy>=? AND day_key=? AND EXISTS(
             SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
           .bind(count,t,count*Number(state.tap_power),DAY_CAP,count*Number(state.tap_power),DAY_CAP,user.id,count,day,claimId),
@@ -151,7 +151,7 @@ export async function onRequestPost({request,env}) {
           'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||(day_points/?),?
           FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND (day_points/? )>daily_kr_paid`)
           .bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
-        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET daily_kr_paid=day_points/?
+        env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER)
           WHERE user_id=? AND daily_kr_paid<day_points/? AND EXISTS(
             SELECT 1 FROM kv_kr_transactions WHERE reference_id='kr-game-mining:'||kv_kr_game_state_v2.user_id||':'||kv_kr_game_state_v2.day_key||':'||(kv_kr_game_state_v2.day_points/?))`)
           .bind(POINTS_PER_KR,user.id,POINTS_PER_KR,POINTS_PER_KR),
@@ -206,7 +206,7 @@ export async function onRequestPost({request,env}) {
       state=await loadState(env,user.id);
       const level=type==='power'?Number(state.tap_power)-1:type==='energy'?Math.round((Number(state.energy_max)-1000)/250):Math.round((2-Number(state.regen_seconds)));
       if(level>=opt.max)return json({ok:false,error:'Максимальный уровень достигнут.'},409);
-      const price=opt.base*(level+1);
+      const price=Math.trunc(opt.base*(level+1));
       const ref='kr-game-upgrade:'+user.id+':'+type+':'+(level+1);
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
