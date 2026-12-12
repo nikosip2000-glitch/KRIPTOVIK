@@ -213,8 +213,9 @@ export async function onRequestPost({request,env}) {
           VALUES(?,?,?,0,0,?)`).bind(claimId,user.id,'daily:'+day,t),
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+MIN(?,MAX(0,?-day_points))
           WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
-           .bind(dailyReward,dailyReward,DAY_CAP,user.id,claimId),
-        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET streak_days=?,last_daily_day=?,updated_at=? WHERE user_id=?').bind(streak,day,t,user.id),
+          .bind(dailyReward,dailyReward,DAY_CAP,user.id,claimId),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET streak_days=?,last_daily_day=?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)')
+          .bind(streak,day,t,user.id,claimId),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
       if(!results?.[0]?.meta?.changes || !results?.[1]?.meta?.changes)return json({ok:false,error:'Ежедневная награда уже получена.',...await snapshot(env,user.id)},409);
@@ -227,8 +228,9 @@ export async function onRequestPost({request,env}) {
       if(Number(state.day_taps||0)<quest.target)return json({ok:false,error:'Сначала выполни задание.',...await snapshot(env,user.id)},409);
       const claimId='dailyquest:'+user.id+':'+day+':'+quest.id;
       const results=await env.DB.batch([
-        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,1,?)`).bind(claimId,user.id,'dailyquest:'+day+':'+quest.id,quest.reward,t),
-        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET points_total=points_total+? WHERE user_id=? AND day_taps>=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=1 AND created_at=?)').bind(quest.reward,user.id,quest.target,claimId,t)
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,0,?)`).bind(claimId,user.id,'dailyquest:'+day+':'+quest.id,quest.reward,t),
+        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET points_total=points_total+? WHERE user_id=? AND day_taps>=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(quest.reward,user.id,quest.target,claimId),
+        env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
       if(!results?.[0]?.meta?.changes||!results?.[1]?.meta?.changes)return json({ok:false,error:'Это задание уже получено.',...await snapshot(env,user.id)},409);
       return json({ok:true,questReward:quest.reward,...await snapshot(env,user.id)});
