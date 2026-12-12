@@ -314,14 +314,18 @@ export async function onRequestPost({request,env}) {
       const ref='kr-game-gear-up:'+user.id+':'+itemId+':'+next;
       const coreRow=coreCost?await env.DB.prepare("SELECT quantity FROM kv_kr_game_inventory WHERE user_id=? AND item_id='relic-core'").bind(user.id).first():null;
       if(coreCost&&Number(coreRow?.quantity||0)<coreCost) return json({ok:false,error:'Для этого уровня нужен 1 реликтовый осколок с босса.'},409);
-      const result=await env.DB.batch([
-        env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`)
-          .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost),
-        env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=? AND EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)').bind(user.id,itemId,ref)
-      ]);
-      if(!result?.[0]?.meta?.changes) return json({ok:false,error:'Недостаточно KR.'},409);
-      if(coreCost) await env.DB.prepare("UPDATE kv_kr_game_inventory SET quantity=quantity-1 WHERE user_id=? AND item_id='relic-core'").bind(user.id).run();
+      const statements=[
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND EXISTS(SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id=? AND level=?)
+          AND (?=0 OR EXISTS(SELECT 1 FROM kv_kr_game_inventory WHERE user_id=? AND item_id='relic-core' AND quantity>=?))`)
+          .bind(crypto.randomUUID(),user.id,cost,'Улучшение экипировки: '+item.name,ref,now,user.id,cost,user.id,itemId,Number(owned.level),coreCost,user.id,coreCost)
+      ];
+      if(coreCost) statements.push(env.DB.prepare("UPDATE kv_kr_game_inventory SET quantity=quantity-1 WHERE user_id=? AND item_id='relic-core' AND quantity>=1 AND changes()>0").bind(user.id));
+      statements.push(env.DB.prepare('UPDATE kv_kr_game_inventory SET level=level+1 WHERE user_id=? AND item_id=? AND level=? AND changes()>0')
+        .bind(user.id,itemId,Number(owned.level)));
+      const result=await env.DB.batch(statements);
+      if(!result?.[0]?.meta?.changes||!result?.[result.length-1]?.meta?.changes)return json({ok:false,error:'Не удалось улучшить предмет: проверь баланс и реликтовые осколки.'},409);
       return json({...await payload(env,user.id),spentKR:cost});
     }
     if(action==='boost') {
@@ -338,14 +342,19 @@ export async function onRequestPost({request,env}) {
       const nextPower=item==='power'?Number(s.power)+1:Number(s.power);
       const nextMax=item==='energy'?Number(s.max_energy)+250:Number(s.max_energy);
       const txRef='kr-game-shop:'+user.id+':'+item+':'+(level+1);
-      const result=await env.DB.prepare(`INSERT INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-        SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
-        AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
-        .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила удара':item==='energy'?'запас энергии':'критический удар'),txRef,now,user.id,cost,txRef).run();
-      if(!result.meta?.changes) return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',insufficientBalance:true},409);
-      if(item==='power') await env.DB.prepare('UPDATE kv_kr_game_state SET power=power+1,power_level=power_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
-      else if(item==='energy') await env.DB.prepare('UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
-      else await env.DB.prepare('UPDATE kv_kr_game_state SET critical_level=critical_level+1,updated_at=? WHERE user_id=?').bind(now,user.id).run();
+      const updateSql=item==='power'
+        ? 'UPDATE kv_kr_game_state SET power=power+1,power_level=power_level+1,updated_at=? WHERE user_id=? AND power_level=? AND changes()>0'
+        : item==='energy'
+          ? 'UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=? AND energy_level=? AND changes()>0'
+          : 'UPDATE kv_kr_game_state SET critical_level=critical_level+1,updated_at=? WHERE user_id=? AND critical_level=? AND changes()>0';
+      const result=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
+          AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`)
+          .bind(crypto.randomUUID(),user.id,cost,'Улучшение KR TAP: '+(item==='power'?'сила удара':item==='energy'?'запас энергии':'критический удар'),txRef,now,user.id,cost,txRef),
+        env.DB.prepare(updateSql).bind(now,user.id,level)
+      ]);
+      if(!result?.[0]?.meta?.changes||!result?.[1]?.meta?.changes) return json({ok:false,error:'Недостаточно KR или улучшение уже куплено.',insufficientBalance:true},409);
       return json({...(await payload(env,user.id)),spentKR:cost,message:'Улучшение куплено!'});
     }
     return json({ok:false,error:'Неизвестное действие.'},400);
