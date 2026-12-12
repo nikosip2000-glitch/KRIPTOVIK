@@ -219,13 +219,13 @@ export async function onRequestPost({request,env}) {
       const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
       const statements=[
         env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_actions(user_id,action_id,action,created_at) VALUES(?,?,?,?)').bind(user.id,actionId,'tap',now),
-        env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),boss_deadline_at=?,last_energy_at=?,last_tap_at=?,last_action_id=?,updated_at=? WHERE user_id=? AND energy>=? AND last_tap_at=? AND changes()>0`)
+        env.DB.prepare(`UPDATE kv_kr_game_state SET score=MIN(9000000000000000,score+?),energy=?,total_taps=MIN(9000000000000000,total_taps+?),daily_taps=MIN(9000000000000000,daily_taps+?),daily_points=?,daily_mined_kr=?,stage=?,enemy_hp=?,enemy_max_hp=?,total_kills=total_kills+?,gold=MIN(1000000000000000,gold+?),boss_deadline_at=?,last_energy_at=?,last_tap_at=?,last_action_id=?,updated_at=? WHERE user_id=? AND energy>=? AND last_tap_at=? AND changes()>0`)
           .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,stage,enemyHP,enemyMaxHP,kills,goldGain,bossDeadline,now,nowMs,actionId,now,user.id,accepted,Number(s.last_tap_at||0))
       ];
       if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
         SELECT ?,?,?, 'reward',?,?,? WHERE changes()>0 AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
         .bind(crypto.randomUUID(),user.id,rewardKR,'Майнинг KR TAP за '+newDailyPoints.toLocaleString('ru-RU')+' игровых очков',ref,now,user.id,targetKR,day));
-      statements.push(env.DB.prepare('UPDATE kv_kr_game_profile SET xp=xp+?,boss_kills=boss_kills+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)')
+      statements.push(env.DB.prepare('UPDATE kv_kr_game_profile SET xp=MIN(9000000000000000,xp+?),boss_kills=MIN(9000000000000000,boss_kills+?),updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)')
         .bind(accepted+kills*20+bossKills*100,bossKills,now,user.id,user.id,actionId));
       if(bossKills) statements.push(env.DB.prepare(`INSERT INTO kv_kr_game_inventory(user_id,item_id,quantity,level,equipped)
         SELECT ?,'relic-core',?,1,0 WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND last_action_id=?)
@@ -260,6 +260,7 @@ export async function onRequestPost({request,env}) {
       const owned=await env.DB.prepare('SELECT level FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?').bind(user.id,hero.id).first();
       if(action==='hire_hero'&&owned)return json({ok:false,error:'Этот герой уже в команде.'},409);
       if(action==='upgrade_hero'&&!owned)return json({ok:false,error:'Сначала найми героя.'},409);
+      if(action==='upgrade_hero'&&Number(owned?.level||0)>=1000)return json({ok:false,error:'Достигнут максимальный уровень героя.'},409);
       const level=Math.min(1000,Number(owned?.level||0)),cost=Math.min(1e15,Math.floor(hero.baseCost*Math.pow(1.32,Math.min(level,300))));
       const guard=action==='hire_hero'
         ? 'AND NOT EXISTS(SELECT 1 FROM kv_kr_game_heroes WHERE user_id=? AND hero_id=?)'
@@ -366,15 +367,17 @@ export async function onRequestPost({request,env}) {
       const item=String(body.item||'');
       if(!['power','energy','critical'].includes(item)) return json({ok:false,error:'Улучшение не найдено.'},404);
       const level=item==='power'?Number(s.power_level):item==='energy'?Number(s.energy_level):Number(s.critical_level||0);
+      const levelCap=item==='power'?1000000000:item==='energy'?3996:16;
+      if(level>=levelCap)return json({ok:false,error:'Это улучшение уже достигло максимального уровня.'},409);
       const cost=item==='power'?Math.min(500,5+Math.floor(level*2)):item==='energy'?Math.min(500,3+Math.floor(level*2)):Math.min(500,12+level*8);
       const nextPower=item==='power'?Number(s.power)+1:Number(s.power);
       const nextMax=item==='energy'?Number(s.max_energy)+250:Number(s.max_energy);
       const txRef='kr-game-shop:'+user.id+':'+item+':'+(level+1);
       const updateSql=item==='power'
-        ? 'UPDATE kv_kr_game_state SET power=power+1,power_level=power_level+1,updated_at=? WHERE user_id=? AND power_level=? AND changes()>0'
+        ? 'UPDATE kv_kr_game_state SET power=MIN(1000000000,power+1),power_level=MIN(1000000000,power_level+1),updated_at=? WHERE user_id=? AND power_level=? AND power_level<1000000000 AND changes()>0'
         : item==='energy'
-          ? 'UPDATE kv_kr_game_state SET max_energy=max_energy+250,energy=MIN(max_energy+250,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=? AND energy_level=? AND changes()>0'
-          : 'UPDATE kv_kr_game_state SET critical_level=critical_level+1,updated_at=? WHERE user_id=? AND critical_level=? AND changes()>0';
+          ? 'UPDATE kv_kr_game_state SET max_energy=MIN(1000000,max_energy+250),energy=MIN(1000000,energy+250),energy_level=energy_level+1,updated_at=? WHERE user_id=? AND energy_level=? AND max_energy<1000000 AND changes()>0'
+          : 'UPDATE kv_kr_game_state SET critical_level=MIN(16,critical_level+1),updated_at=? WHERE user_id=? AND critical_level=? AND critical_level<16 AND changes()>0';
       const result=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT ?,?,-?,'game_purchase',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?
