@@ -35,7 +35,7 @@ async function tableColumns(db, table) {
   const info = await db.prepare(`PRAGMA table_info("${table}")`).all();
   return new Set((info.results || []).map(row => row.name));
 }
-async function ensureTables(env) {
+async function ensureTablesOnce(env) {
   await ensureKREconomy(env);
   const db = env.DB;
   await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_state_v2(
@@ -53,6 +53,7 @@ async function ensureTables(env) {
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_claims_v2_user ON kv_kr_game_claims_v2(user_id,created_at)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_claims_v2_user_type ON kv_kr_game_claims_v2(user_id,claim_type)').run();
   const stateV2 = await tableColumns(db, 'kv_kr_game_state_v2');
   if (!stateV2?.has('day_taps')) await db.prepare('ALTER TABLE kv_kr_game_state_v2 ADD COLUMN day_taps INTEGER NOT NULL DEFAULT 0').run();
   if (!stateV2?.has('total_taps')) await db.prepare('ALTER TABLE kv_kr_game_state_v2 ADD COLUMN total_taps INTEGER NOT NULL DEFAULT 0').run();
@@ -111,6 +112,16 @@ async function ensureTables(env) {
   await db.prepare(`INSERT OR IGNORE INTO kv_kr_game_state_v2(user_id,day_key,energy_updated)
     SELECT id,?,? FROM kv_users`).bind(dayKey(),now()).run();
 }
+let tablesReadyPromise=null;
+async function ensureTables(env){
+  if(!tablesReadyPromise){
+    tablesReadyPromise=ensureTablesOnce(env).catch(error=>{
+      tablesReadyPromise=null;
+      throw error;
+    });
+  }
+  return tablesReadyPromise;
+}
 async function loadState(env, userId) {
   const t = now(), day = dayKey();
   await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_state_v2(user_id,day_key,energy_updated)
@@ -123,7 +134,7 @@ async function loadState(env, userId) {
 async function snapshot(env,userId) {
   const s=await loadState(env,userId);
   const bal=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(userId).first();
-  const claims=await env.DB.prepare('SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1').bind(userId).all();
+  const claims=await env.DB.prepare('SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%')').bind(userId).all();
   const claimed=new Set((claims.results||[]).map(x=>x.claim_type));
   const profile=await env.DB.prepare('SELECT * FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(userId).first();
   const t=now();
