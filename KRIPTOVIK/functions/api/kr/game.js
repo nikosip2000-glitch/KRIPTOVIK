@@ -12,23 +12,62 @@ const MISSIONS = [
 const now = () => Math.floor(Date.now() / 1000);
 const dayKey = () => new Date().toISOString().slice(0, 10);
 
+async function ensureColumn(db, table, column, definition) {
+  const info = await db.prepare(`PRAGMA table_info(${table})`).all();
+  const columns = new Set((info.results || []).map(row => row.name));
+  if (!columns.has(column)) {
+    await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`).run();
+  }
+}
 async function ensureTables(env) {
   await ensureKREconomy(env);
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_state(
+  const db = env.DB;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_state(
     user_id TEXT PRIMARY KEY, points_total INTEGER NOT NULL DEFAULT 0,
-    day_key TEXT NOT NULL, day_points INTEGER NOT NULL DEFAULT 0,
+    day_key TEXT NOT NULL DEFAULT '', day_points INTEGER NOT NULL DEFAULT 0,
     daily_kr_paid INTEGER NOT NULL DEFAULT 0, energy INTEGER NOT NULL DEFAULT 1000,
-    energy_updated INTEGER NOT NULL, tap_power INTEGER NOT NULL DEFAULT 1,
+    energy_updated INTEGER NOT NULL DEFAULT 0, tap_power INTEGER NOT NULL DEFAULT 1,
     energy_max INTEGER NOT NULL DEFAULT 1000, regen_seconds INTEGER NOT NULL DEFAULT 2,
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_claims(
-    claim_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, claim_type TEXT NOT NULL,
+  // CREATE TABLE IF NOT EXISTS does not migrate tables created by earlier game versions.
+  // Add missing fields in place so existing player progress is retained.
+  const stateColumns = [
+    ['points_total', 'INTEGER NOT NULL DEFAULT 0'],
+    ['day_key', "TEXT NOT NULL DEFAULT ''"],
+    ['day_points', 'INTEGER NOT NULL DEFAULT 0'],
+    ['daily_kr_paid', 'INTEGER NOT NULL DEFAULT 0'],
+    ['energy', 'INTEGER NOT NULL DEFAULT 1000'],
+    ['energy_updated', 'INTEGER NOT NULL DEFAULT 0'],
+    ['tap_power', 'INTEGER NOT NULL DEFAULT 1'],
+    ['energy_max', 'INTEGER NOT NULL DEFAULT 1000'],
+    ['regen_seconds', 'INTEGER NOT NULL DEFAULT 2']
+  ];
+  for (const [column, definition] of stateColumns) {
+    await ensureColumn(db, 'kv_kr_game_state', column, definition);
+  }
+  await db.prepare(`UPDATE kv_kr_game_state SET day_key=? WHERE day_key IS NULL OR day_key=''`)
+    .bind(dayKey()).run();
+  await db.prepare(`UPDATE kv_kr_game_state SET energy_updated=? WHERE energy_updated IS NULL OR energy_updated=0`)
+    .bind(now()).run();
+
+  await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_claims(
+    claim_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, claim_type TEXT NOT NULL DEFAULT '',
     reward INTEGER NOT NULL DEFAULT 0, processed INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL, FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
+    created_at INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
-  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_claims_user ON kv_kr_game_claims(user_id,created_at)').run();
-  await env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_state(user_id,day_key,energy_updated)
+  const claimColumns = [
+    ['user_id', "TEXT NOT NULL DEFAULT ''"],
+    ['claim_type', "TEXT NOT NULL DEFAULT ''"],
+    ['reward', 'INTEGER NOT NULL DEFAULT 0'],
+    ['processed', 'INTEGER NOT NULL DEFAULT 0'],
+    ['created_at', 'INTEGER NOT NULL DEFAULT 0']
+  ];
+  for (const [column, definition] of claimColumns) {
+    await ensureColumn(db, 'kv_kr_game_claims', column, definition);
+  }
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_claims_user ON kv_kr_game_claims(user_id,created_at)').run();
+  await db.prepare(`INSERT OR IGNORE INTO kv_kr_game_state(user_id,day_key,energy_updated)
     SELECT id,?,? FROM kv_users`).bind(dayKey(), now()).run();
 }
 async function loadState(env, userId) {
