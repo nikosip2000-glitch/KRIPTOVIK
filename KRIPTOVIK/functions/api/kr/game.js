@@ -1,5 +1,5 @@
 import { json, currentUser } from '../auth/_utils.js';
-import { ensureKREconomy } from './kr/_supply.js';
+import { ensureKREconomy } from './_supply.js';
 
 const DAY = () => new Date().toISOString().slice(0, 10);
 const TASKS = [
@@ -86,7 +86,8 @@ export async function onRequestPost({request,env}) {
     const s=await getState(env,user.id), now=Math.floor(Date.now()/1000), day=DAY();
     if(action==='tap') {
       const count=Math.max(1,Math.min(20,Math.floor(Number(body.count)||1)));
-      const elapsed=Math.max(0,now-Number(s.last_tap_at||0));
+      const nowMs=Date.now();
+      const elapsed=Math.max(0,(nowMs-Number(s.last_tap_at||0))/1000);
       if(Number(s.last_tap_at||0) && count>Math.max(3,Math.ceil(elapsed*12)+3)) return json({ok:false,error:'Слишком быстрые нажатия. Попробуй ещё раз.'},429);
       const accepted=Math.min(count,Number(s.energy));
       if(!accepted) return json({ok:false,error:'Энергия закончилась. Она восстановится автоматически.'},409);
@@ -98,7 +99,7 @@ export async function onRequestPost({request,env}) {
       const ref=rewardKR ? 'kr-game-mine:'+user.id+':'+day+':'+targetKR : null;
       const statements=[
         env.DB.prepare(`UPDATE kv_kr_game_state SET score=score+?,energy=?,total_taps=total_taps+?,daily_taps=daily_taps+?,daily_points=?,daily_mined_kr=?,last_energy_at=?,last_tap_at=?,updated_at=? WHERE user_id=? AND energy>=?`)
-          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,now,now,now,user.id,accepted)
+          .bind(earnedPoints,newEnergy,accepted,accepted,newDailyPoints,targetKR,now,nowMs,now,user.id,accepted)
       ];
       if(rewardKR) statements.push(env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
         SELECT ?,?,?, 'reward',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_state WHERE user_id=? AND daily_mined_kr=? AND day=?)`)
