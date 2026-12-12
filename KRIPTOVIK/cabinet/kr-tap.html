@@ -45,7 +45,7 @@ function render(d){
 }
 function switchView(name){activeView=name;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav').forEach(v=>v.classList.toggle('active',v.dataset.view===name))}
 function tap(e){if(!state)return;const g=state.game;if(g.energy-pending<=0){toast('Энергия восстанавливается');return}pending++;const coin=$('coin');coin.classList.add('hit');setTimeout(()=>coin.classList.remove('hit'),90);const r=coin.getBoundingClientRect(),p=$('coinStage').getBoundingClientRect(),x=e?.clientX||r.left+r.width/2,y=e?.clientY||r.top+r.height/2;const fx=document.createElement('span');fx.className='tap-fx';fx.textContent='+'+fmt(g.power);fx.style.left=(x-p.left-8)+'px';fx.style.top=(y-p.top-8)+'px';$('coinStage').append(fx);setTimeout(()=>fx.remove(),750);if(navigator.vibrate)navigator.vibrate(8);render(state);if(pending>=10)flush();else if(!flushTimer)flushTimer=setTimeout(flush,180)}
-async function flush(){clearTimeout(flushTimer);flushTimer=null;if(!pending||busy)return;const count=Math.min(10,pending);pending-=count;busy=true;try{const d=await call({action:'tap',count});render(d);if(d.rewardKR)toast('+'+d.rewardKR+' KR зачислено!');if(d.critical)toast('КРИТИЧЕСКИЙ УДАР!');if(d.kills)toast('Титан повержен!')}catch(e){pending=0;toast(e.message);await load().catch(()=>{})}finally{busy=false;if(pending)flushTimer=setTimeout(flush,180)}}
+async function flush(){clearTimeout(flushTimer);flushTimer=null;if(!pending||busy)return;const count=Math.min(10,pending);pending-=count;busy=true;try{const actionId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));const d=await call({action:'tap',count,actionId});render(d);if(d.rewardKR)toast('+'+d.rewardKR+' KR зачислено!');if(d.critical)toast('КРИТИЧЕСКИЙ УДАР!');if(d.kills)toast('Титан повержен!')}catch(e){pending=0;toast(e.message);await load().catch(()=>{})}finally{busy=false;if(pending)flushTimer=setTimeout(flush,180)}}
 $('coin').addEventListener('pointerdown',e=>{e.preventDefault();tap(e)});
 document.querySelector('.bottom').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)switchView(b.dataset.view)});
 $('boost').addEventListener('click',async()=>{try{render(await call({action:'boost'}));toast('Турбо-буст активирован!')}catch(e){toast(e.message)}});
@@ -57,7 +57,7 @@ $('tasks').addEventListener('click',async e=>{const b=e.target.closest('[data-cl
 document.querySelector('.subtabs').addEventListener('click',e=>{const b=e.target.closest('[data-shop]');if(!b)return;shopTab=b.dataset.shop;document.querySelectorAll('[data-shop]').forEach(x=>x.classList.toggle('active',x===b));if(state)render(state)});
 load().catch(e=>{toast(e.message);$('tapHint').textContent=e.message;$('coin').disabled=true});
 setInterval(()=>{if(state&&!busy){state.game.energy=Math.min(state.game.maxEnergy,state.game.energy+1);$('energyText').textContent=fmt(state.game.energy-pending)+' / '+fmt(state.game.maxEnergy);$('energyBar').style.width=(state.game.energy-pending)/state.game.maxEnergy*100+'%'}},1000);
-setInterval(()=>{if(!busy&&pending===0)load().catch(()=>{})},2500);
+setInterval(()=>{if(!document.hidden&&!busy&&pending===0)load().catch(()=>{})},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})});
 })();
 </script></body></html>
