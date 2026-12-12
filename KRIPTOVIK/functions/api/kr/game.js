@@ -117,9 +117,8 @@ async function loadState(env, userId) {
     VALUES(?,?,?)`).bind(userId, day, t).run();
   await env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET day_key=?,day_points=0,daily_kr_paid=0,day_taps=0
     WHERE user_id=? AND day_key<>?`).bind(day,userId,day).run();
-  let s = await env.DB.prepare('SELECT * FROM kv_kr_game_state_v2 WHERE user_id=?').bind(userId).first();
-  // Energy remains in the legacy schema for compatibility, but no longer limits play.
-  return s;
+  await env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET energy=MIN(energy_max,energy+MAX(0,CAST((?-energy_updated)/MAX(1,regen_seconds) AS INTEGER))), energy_updated=CASE WHEN energy+MAX(0,CAST((?-energy_updated)/MAX(1,regen_seconds) AS INTEGER))>=energy_max THEN ? ELSE energy_updated+MAX(0,CAST((?-energy_updated)/MAX(1,regen_seconds) AS INTEGER))*MAX(1,regen_seconds) END WHERE user_id=?`).bind(t,t,t,t,userId).run();
+  return await env.DB.prepare('SELECT * FROM kv_kr_game_state_v2 WHERE user_id=?').bind(userId).first();
 }
 async function snapshot(env,userId) {
   const s=await loadState(env,userId);
@@ -132,6 +131,7 @@ async function snapshot(env,userId) {
   const points=Number(s.points_total);
   return {ok:true,state:{
     level:Math.floor(points/5000)+1,xp:points%5000,xpNext:5000,
+    energy:Number(s.energy||0),energyMax:Number(s.energy_max||1000),regenSeconds:Number(s.regen_seconds||2),energyPercent:Math.round(Number(s.energy||0)/Math.max(1,Number(s.energy_max||1000))*100),
     totalTaps:Number(s.total_taps||0),dayTaps:Number(s.day_taps||0),
     streakDays:Number(profile?.streak_days||0),
     boostUntil:boostActive?Number(profile.boost_until):0,
@@ -163,7 +163,8 @@ export async function onRequestPost({request,env}) {
     const t=now(),day=dayKey();
     let state=await loadState(env,user.id);
     if(action==='tap') {
-      const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1))); // transport batch size only; no gameplay cap
+      const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
+      if(count>Number(state.energy||0))return json({ok:false,error:'Энергия закончилась. Она автоматически восстанавливается.',...await snapshot(env,user.id)},409);
       const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
       const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(3,Number(profile.boost_multiplier)||1)):1;
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
@@ -173,10 +174,10 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
           SELECT ?,?,'tap',0,0,? WHERE (SELECT energy FROM kv_kr_game_state_v2 WHERE user_id=?)>=?`).bind(claimId,user.id,t,user.id,count),
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET
-          points_total=points_total+CAST(? AS INTEGER),day_points=day_points+CAST(? AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?
-          WHERE user_id=? AND day_key=? AND EXISTS(
+          points_total=points_total+CAST(? AS INTEGER),day_points=day_points+CAST(? AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?,energy=energy-?,energy_updated=?
+          WHERE user_id=? AND day_key=? AND energy>=? AND EXISTS(
             SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
-          .bind(count*Number(state.tap_power)*multiplier,count*Number(state.tap_power)*multiplier,count,count,user.id,day,claimId),
+          .bind(count*Number(state.tap_power)*multiplier,count*Number(state.tap_power)*multiplier,count,count,count,t,user.id,day,count,claimId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER) - daily_kr_paid,'reward',
           'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
