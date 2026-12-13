@@ -218,6 +218,17 @@ html,body{background-color:#172344;background-image:radial-gradient(ellipse at 1
 @keyframes arenaOrbit{to{transform:rotate(360deg)}}
 @keyframes auraBreath{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 @keyframes emptyPulse{0%,100%{opacity:.72;box-shadow:0 4px 14px #0007}50%{opacity:1;box-shadow:0 0 18px #d99c3a25}}
+
+.hero-battle-hud{position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #d5a34865;border-radius:99px;background:#17130fe8;box-shadow:0 4px 14px #0007;white-space:nowrap;animation:hudEnter .45s ease both}
+.hero-battle-hud span{font-size:8px;letter-spacing:.7px;color:#ffe4a3;font-weight:950}
+.hero-battle-hud b{font-size:9px;color:#fff0c8}
+.hero-battle-hud small{font-size:8px;color:#a8d7a8}
+.hero-fighter::before{content:"⚔️";position:absolute;right:-11px;top:0;font-size:15px;opacity:0;transform:rotate(-60deg) scale(.5);transform-origin:left center;animation:heroSword 3.35s ease-in-out infinite;animation-delay:var(--hero-delay);filter:drop-shadow(0 0 5px #ffe08a)}
+.hero-hit-flash::after{content:"БАЦ!";position:absolute;left:50%;top:50%;font-size:16px;line-height:1;font-weight:1000;color:#fff0a8;text-shadow:0 0 8px #ff9e22,0 2px 4px #000;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.4)}
+.hero-hit-flash.hit::after{animation:hitWord .42s ease-out}
+@keyframes heroSword{0%,38%,60%,100%{opacity:0;transform:rotate(-60deg) scale(.5)}44%,52%{opacity:1;transform:rotate(25deg) scale(1.15)}}
+@keyframes hitWord{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-12deg)}35%{opacity:1;transform:translate(-50%,-95%) scale(1.25) rotate(7deg)}100%{opacity:0;transform:translate(-50%,-155%) scale(.85) rotate(0)}}
+@keyframes hudEnter{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:390px){.hero-fighter{width:42px;height:42px;border-radius:13px}.hero-fighter .hero-name{font-size:6px}.hero-battle-empty{bottom:25px;font-size:7px;padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){.stage::before,.stage::after,.stage-aura,.hero-fighter,.hero-fighter::after,.hero-battle-empty{animation:none!important}.hero-hit-flash.hit,.coin-button.hero-struck{animation:none!important}}
 </style><style>
@@ -326,7 +337,7 @@ html,body{background-color:#090909!important;background-image:radial-gradient(el
 <button type="button" class="route-home" id="routeHome">🪙 К МОНЕТЕ</button>
 <button type="button" class="route-arrow" id="routeNext" aria-label="Следующий раздел">›</button>
 </div>
-<section id="gameView"><section class="stage" id="stage"><div class="stage-aura"></div><div class="hero-battle" id="heroBattle" aria-label="Команда героев атакует монету"><div class="hero-battle-fighters" id="heroBattleFighters"></div><div class="hero-battle-empty" id="heroBattleEmpty">НАЙМИ ГЕРОЯ — И ОН ВЫЙДЕТ НА АРЕНУ!</div><div class="hero-hit-flash" id="heroHitFlash"></div></div><div class="float-layer" id="floatLayer"></div><button class="coin-button" id="coinButton" type="button" aria-label="Нажать на монету KR"><img class="coin" src="/cabinet/logo.png" alt="KR" draggable="false"></button><div class="tap-hint">КАСАЙСЯ МОНЕТЫ • КАЖДЫЙ ТАП ПРИНОСИТ ОЧКИ</div></section><div class="today-row"><span>ДО СЛЕДУЮЩЕГО KR</span><b id="today">0</b></div><div class="today-track"><i id="todayBar"></i></div></section>
+<section id="gameView"><section class="stage" id="stage"><div class="stage-aura"></div><div class="hero-battle" id="heroBattle" aria-label="Команда героев атакует монету"><div class="hero-battle-hud" id="heroBattleHud" hidden><span>⚔️ КОМАНДА В БОЮ</span><b id="heroBattleCount">0 ГЕРОЕВ</b><small id="heroBattleRate">+0 очков / час</small></div><div class="hero-battle-fighters" id="heroBattleFighters"></div><div class="hero-battle-empty" id="heroBattleEmpty">НАЙМИ ГЕРОЯ — И ОН ВЫЙДЕТ НА АРЕНУ!</div><div class="hero-hit-flash" id="heroHitFlash"></div></div><div class="float-layer" id="floatLayer"></div><button class="coin-button" id="coinButton" type="button" aria-label="Нажать на монету KR"><img class="coin" src="/cabinet/logo.png" alt="KR" draggable="false"></button><div class="tap-hint">КАСАЙСЯ МОНЕТЫ • КАЖДЫЙ ТАП ПРИНОСИТ ОЧКИ</div></section><div class="today-row"><span>ДО СЛЕДУЮЩЕГО KR</span><b id="today">0</b></div><div class="today-track"><i id="todayBar"></i></div></section>
 <section class="panel-view" id="view-upgrades">
 <div class="panel-head"><div><h2>Прокачка</h2><p>Построй свою стратегию и усиливай каждый элемент игры</p></div><div class="level-badge">⚙️</div></div>
 <div class="upgrade-overview"><div><small>ТВОЙ УРОВЕНЬ</small><b id="upgradePlayerLevel">1</b><span id="upgradePlayerXP">0 XP</span></div><div><small>СИЛА ТАПА</small><b id="upgradeTapPower">1</b><span>очков за касание</span></div><div><small>ЭНЕРГИЯ</small><b id="upgradeEnergyMax">1 000</b><span>максимум</span></div></div>
@@ -452,12 +463,15 @@ function renderHeroBattle(){
  const root=$('heroBattle'),empty=$('heroBattleEmpty'),fighters=$('heroBattleFighters');
  if(!root||!fighters)return;
  empty.hidden=level>0;
+ $('heroBattleHud').hidden=level<1;
  root.classList.toggle('has-heroes',level>0);
  if(level===battleLevel)return;
  battleLevel=level;
  fighters.innerHTML='';
  if(level<1)return;
  const hired=(state.heroes||[]).filter(hero=>hero.unlocked).slice(0,8);
+ $('heroBattleCount').textContent=hired.length+' ГЕРОЕВ';
+ $('heroBattleRate').textContent='+'+fmt(state.heroRate||0)+' очков / час';
  const rect=stage.getBoundingClientRect(),coinRect=$('coinButton').getBoundingClientRect();
  const centerX=rect.width/2,centerY=rect.height/2;
  const coinRadius=Math.min(coinRect.width,coinRect.height)*.48;
@@ -476,11 +490,15 @@ function renderHeroBattle(){
   fighter.style.setProperty('--hero-delay',(-index*.42)+'s');
   fighter.innerHTML='<span class="hero-avatar">'+hero.icon+'</span><span class="hero-name">'+hero.title.replace('KR-','')+'</span><span class="hero-level">'+hero.level+'</span>';
   fighters.append(fighter);
-  fighter.addEventListener('animationiteration',()=>{
+  const impact=()=>{
    const flash=$('heroHitFlash'),coin=$('coinButton');
    if(flash){flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit');}
    if(coin){coin.classList.remove('hero-struck');void coin.offsetWidth;coin.classList.add('hero-struck');}
-  });
+  };
+  const cycle=3350,hitAt=cycle*.43,elapsed=(index*.42*1000)%cycle;
+  const firstHit=(hitAt-elapsed+cycle)%cycle;
+  setTimeout(impact,firstHit);
+  fighter.addEventListener('animationiteration',()=>setTimeout(impact,hitAt));
  });
 }
 function renderHero(){
