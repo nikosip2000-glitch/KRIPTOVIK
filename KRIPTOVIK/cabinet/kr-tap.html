@@ -46,6 +46,66 @@ html,body{background:radial-gradient(ellipse at 12% 8%,#5841a955,transparent 36%
 @keyframes starDrift{from{background-position:0 0,17px 19px}to{background-position:34px 34px,-40px -38px}}@keyframes haloHue{0%,100%{filter:blur(12px) hue-rotate(0)}50%{filter:blur(15px) hue-rotate(45deg)}}@keyframes coinFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}@keyframes screenIn{from{opacity:0;transform:translateY(9px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-height:700px){.panel-head{padding:10px 12px}.section-title{margin:12px 2px 7px}.panel-view{padding-top:8px}}
+
+/* KR TAP — visual polish and navigation feel */
+:root{--surfaceA:#354c78;--surfaceB:#29365f;--surfaceC:#514078;--accentMint:#73f0cf;--accentPink:#ff9bcf;--accentBlue:#7de5ff}
+html,body{background-color:#182443}
+html{scroll-behavior:smooth}
+body{background-image:radial-gradient(ellipse at 18% 18%,#8d71ff40 0,transparent 30%),radial-gradient(ellipse at 84% 12%,#3bd5e833 0,transparent 28%),radial-gradient(ellipse at 50% 88%,#ff8fc72b 0,transparent 36%),linear-gradient(145deg,#172446 0%,#1b3154 48%,#34234f 100%)}
+.game:before{opacity:.7;background-size:42px 42px,73px 73px;animation:starDrift 32s linear infinite}
+.game:after{content:"";position:fixed;inset:auto -15vw 9vh auto;width:48vw;height:48vw;max-width:390px;max-height:390px;border-radius:50%;background:radial-gradient(circle,#62d9ed18,transparent 68%);filter:blur(8px);pointer-events:none;z-index:-1;animation:ambientFloat 11s ease-in-out infinite alternate}
+.top{position:relative;z-index:3}
+.wallet-mini{padding:9px 13px;border:1px solid #ffe18a55;border-radius:15px;background:linear-gradient(125deg,#473d70c9,#244c68c9);box-shadow:0 8px 22px #080f2b44,inset 0 1px #ffffff30;backdrop-filter:blur(14px);animation:walletEnter .55s cubic-bezier(.2,.8,.2,1) both}
+.wallet-mini span{color:#d8e6ff}
+.wallet-mini strong{font-size:clamp(22px,5.4vw,29px);letter-spacing:.2px}
+.back,.sound-toggle{background:linear-gradient(135deg,#ffffff1c,#ffffff09);border-color:#ffffff38;box-shadow:0 5px 16px #08132c44;transition:transform .2s,background .2s,border-color .2s}
+.back:hover,.sound-toggle:hover{transform:translateY(-2px);background:#ffffff24;border-color:#fff0a6}
+.energy-card{position:relative;overflow:hidden;border-radius:16px;box-shadow:0 10px 26px #07152c66,inset 0 1px #ffffff35;animation:cardRise .5s .08s both}
+.energy-card:after{content:"";position:absolute;inset:0 auto 0 -45%;width:35%;background:linear-gradient(90deg,transparent,#ffffff20,transparent);transform:skewX(-18deg);animation:shineSweep 5.5s ease-in-out infinite;pointer-events:none}
+.energy-info{position:relative;z-index:1}
+.combo-panel{position:relative;overflow:hidden;box-shadow:0 8px 22px #0b153a66,inset 0 1px #ffffff26;animation:cardRise .5s .14s both}
+.combo-panel:after{content:"";position:absolute;left:0;top:0;width:var(--combo-glow,0%);height:2px;background:linear-gradient(90deg,#ffcf70,#b7a0ff,#7de5ff);box-shadow:0 0 12px #a88bff;transition:width .2s}
+.points-progress{box-shadow:0 8px 20px #08152f55,inset 0 1px #ffffff22;animation:cardRise .5s .2s both}
+.stage{isolation:isolate}
+.stage:after{content:"";position:absolute;width:min(92vw,410px);aspect-ratio:1;border:1px solid #ffffff16;border-radius:50%;box-shadow:0 0 0 18px #ffffff05,0 0 0 38px #ffffff03;z-index:-1;animation:orbitPulse 5s ease-in-out infinite}
+.stage:before{width:min(82vw,390px);background:radial-gradient(circle,#ffd66b66 0%,#a88bff35 34%,#6ce7f525 56%,transparent 73%);filter:blur(16px);animation:aura 3s ease-in-out infinite alternate,haloHue 12s linear infinite}
+.coin-button{width:min(66vw,340px);filter:drop-shadow(0 22px 30px #080d2a99) drop-shadow(0 0 24px #ffc85788);animation:coinIdle 4.2s ease-in-out infinite;will-change:transform,filter}
+.coin-button:active{animation:none;transform:scale(.94);filter:drop-shadow(0 12px 18px #080d2a88) drop-shadow(0 0 34px #ffc857cc)}
+.coin{filter:drop-shadow(0 0 16px #ffc85799) drop-shadow(0 0 38px #a88bff44)}
+.tap-hint{padding:8px 14px;border:1px solid #ffffff24;border-radius:30px;background:linear-gradient(100deg,#51418e99,#1d668099,#a04d8499);box-shadow:0 6px 20px #07132b55;backdrop-filter:blur(12px);animation:hint 2s ease-in-out infinite, hintLift 3s ease-in-out infinite}
+.status{background:linear-gradient(110deg,#3b3264f2,#174e62f2);border-color:#ffffff40;box-shadow:0 8px 24px #050d25aa;color:#fff4d0!important}
+.panel-view{padding-top:10px;padding-bottom:24px;scroll-padding-top:12px}
+.panel-head{position:relative;overflow:hidden;border-radius:19px;box-shadow:0 12px 28px #08132e66,inset 0 1px #ffffff30}
+.panel-head:after{content:"";position:absolute;top:-60%;right:-10%;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#ffffff20,transparent 70%);pointer-events:none}
+.panel{border-radius:17px}
+.upgrade-card,.quest-card,.boost-card,.upgrade,.mission,.skin-card,.hero-panel{border-radius:16px;box-shadow:0 8px 22px #07132d55,inset 0 1px #ffffff1c}
+.upgrade-card:hover,.quest-card:hover,.boost-card:hover,.upgrade:hover,.mission:hover,.skin-card:hover{transform:translateY(-3px);border-color:#fff0a688;box-shadow:0 12px 26px #07132d77,0 0 0 1px #ffffff12}
+.skin-card{position:relative;overflow:hidden}
+.skin-card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff12,transparent 45%,#a88bff12);opacity:.7;pointer-events:none}
+.skin-swatch{width:54px;height:54px;box-shadow:0 0 0 5px #ffffff0b,0 0 24px #ffc85788;animation:coinFloat 3.2s ease-in-out infinite,haloHue 14s linear infinite}
+.hero-panel{background:linear-gradient(135deg,#4b3b76dd,#1d5365dd 60%,#50345fdd);box-shadow:0 10px 26px #07132d66,inset 0 1px #ffffff25}
+.hero-pending{background:linear-gradient(90deg,#fff0a6,#ffc857,#ff9bcf);background-clip:text;-webkit-background-clip:text;color:transparent}
+.btn{border-radius:12px;min-height:36px}
+.btn:not(:disabled){position:relative;overflow:hidden}
+.btn:not(:disabled):after{content:"";position:absolute;inset:0 auto 0 -60%;width:40%;background:linear-gradient(90deg,transparent,#ffffff65,transparent);transform:skewX(-20deg);transition:left .55s}
+.btn:not(:disabled):hover:after{left:130%}
+.bottom-nav{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:calc(env(safe-area-inset-bottom) + 9px);background:linear-gradient(100deg,#27345ff7,#49336ff7 52%,#1c5a6bf7);border-top:1px solid #ffffff48;box-shadow:0 -12px 34px #060e2a88}
+.nav-btn{min-height:56px;border-radius:15px;gap:4px;letter-spacing:.35px}
+.nav-btn .nav-icon{font-size:22px;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s}
+.nav-btn.active .nav-icon{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 8px #ffe18a99)}
+.nav-btn.active{background:linear-gradient(135deg,#ffc85742,#a88bff3b,#6ce7f52a);box-shadow:inset 0 0 22px #ffffff0b,0 4px 16px #080d2c66}
+.nav-btn:focus-visible,.btn:focus-visible,.coin-button:focus-visible,.back:focus-visible,.sound-toggle:focus-visible{outline:2px solid #fff0a6;outline-offset:3px}
+@keyframes ambientFloat{from{transform:translate3d(0,0,0) scale(.92)}to{transform:translate3d(-9vw,-5vh,0) scale(1.12)}}
+@keyframes walletEnter{from{opacity:0;transform:translateY(-9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shineSweep{0%,55%{left:-45%}78%,100%{left:130%}}
+@keyframes orbitPulse{0%,100%{transform:scale(.94);opacity:.35}50%{transform:scale(1.04);opacity:.8}}
+@keyframes coinIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.012)}}
+@keyframes hintLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-height:700px){.coin-button{width:min(52vw,215px)}.stage:after{width:min(68vw,270px)}.tap-hint{bottom:2px;padding:5px 10px}.nav-btn{min-height:49px}}
+@media(max-width:370px){.wallet-mini{padding:7px 10px}.wallet-mini strong{font-size:20px}.nav-btn .nav-icon{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style></head><body>
 <main class="game">
 <header class="top"><div class="wallet-mini"><span>МОЙ БАЛАНС</span><strong id="topBalance">0 KR</strong></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Звук">🔇</button><a class="back" href="/cabinet/#games">← Назад</a></div></header>
