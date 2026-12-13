@@ -21,6 +21,14 @@ const MISSIONS = [
   { id: 'tap-500000', title: 'Повелитель KR', description: 'Набери 500 000 очков за всё время', target: 500000, reward: 35 },
   { id: 'tap-1000000', title: 'Легенда KR TAP', description: 'Набери 1 000 000 очков за всё время', target: 1000000, reward: 75 }
 ];
+const SKINS = [
+  { id: 'classic', title: 'Классика KR', description: 'Фирменное золотое свечение', cost: 0, filter: 'none' },
+  { id: 'emerald', title: 'Изумруд', description: 'Глубокое зелёное сияние', cost: 8, filter: 'hue-rotate(75deg) saturate(1.25)' },
+  { id: 'ice', title: 'Ледяная', description: 'Холодное голубое свечение', cost: 12, filter: 'hue-rotate(165deg) saturate(1.2)' },
+  { id: 'ruby', title: 'Рубин', description: 'Яркий красный оттенок', cost: 18, filter: 'hue-rotate(285deg) saturate(1.35)' },
+  { id: 'amethyst', title: 'Аметист', description: 'Фиолетовый стиль', cost: 25, filter: 'hue-rotate(225deg) saturate(1.3)' },
+  { id: 'obsidian', title: 'Обсидиан', description: 'Тёмный премиальный вид', cost: 40, filter: 'brightness(.72) contrast(1.25) saturate(.75)' }
+];
 const now = () => Math.floor(Date.now() / 1000);
 const dayKey = () => new Date().toISOString().slice(0, 10);
 
@@ -65,6 +73,7 @@ async function ensureTablesOnce(env) {
   )`).run();
   const profileCols=await tableColumns(db,'kv_kr_game_profile_v3');
   if(!profileCols?.has('burned_kr')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN burned_kr INTEGER NOT NULL DEFAULT 0').run();
+  if(!profileCols?.has('active_skin')) await db.prepare("ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN active_skin TEXT NOT NULL DEFAULT 'classic'").run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
 
   // Migrate old game progress without changing or deleting any legacy rows.
@@ -134,7 +143,7 @@ async function loadState(env, userId) {
 async function snapshot(env,userId) {
   const s=await loadState(env,userId);
   const bal=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(userId).first();
-  const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%')").bind(userId).all();
+  const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%' OR claim_type LIKE 'skin:%')").bind(userId).all();
   const claimed=new Set((claims.results||[]).map(x=>x.claim_type));
   const profile=await env.DB.prepare('SELECT * FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(userId).first();
   const t=now();
@@ -148,6 +157,8 @@ async function snapshot(env,userId) {
     boostUntil:boostActive?Number(profile.boost_until):0,
     boostMultiplier:boostActive?Number(profile.boost_multiplier||1):1,
     burnedKR:Math.trunc(Number(profile?.burned_kr||0)),
+    activeSkin:SKINS.some(x=>x.id===profile?.active_skin)?profile.active_skin:'classic',
+    skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
 
@@ -304,6 +315,32 @@ export async function onRequestPost({request,env}) {
       ]);
       if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или восстановление уже обработано.'},409);
       return json({ok:true,spentKR:price,...await snapshot(env,user.id)});
+    }
+    if(action==='skin') {
+      const skin=SKINS.find(x=>x.id===String(body.skinId||''));
+      if(!skin)return json({ok:false,error:'Облик монеты не найден.'},400);
+      const claimId='skin:'+skin.id;
+      const owned=skin.id==='classic'||!!(await env.DB.prepare('SELECT 1 AS yes FROM kv_kr_game_claims_v2 WHERE user_id=? AND claim_type=? AND processed=1').bind(user.id,claimId).first());
+      if(body.mode==='equip') {
+        if(!owned)return json({...await snapshot(env,user.id),ok:false,error:'Сначала открой этот облик.'},409);
+        await env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET active_skin=?,updated_at=? WHERE user_id=?').bind(skin.id,t,user.id).run();
+        return json({ok:true,equipped:skin.id,...await snapshot(env,user.id)});
+      }
+      if(owned) {
+        await env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET active_skin=?,updated_at=? WHERE user_id=?').bind(skin.id,t,user.id).run();
+        return json({ok:true,equipped:skin.id,...await snapshot(env,user.id)});
+      }
+      if(skin.cost<=0)return json({ok:false,error:'Этот облик уже доступен.'},409);
+      const ref='kr-game-skin:'+user.id+':'+skin.id;
+      const burnDescription='Облик монеты KR TAP: '+skin.title;
+      const results=await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) SELECT ?,?,?,0,1,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=? AND NOT EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=?)").bind('skin:'+user.id+':'+skin.id,user.id,'skin:'+skin.id,t,user.id,skin.cost,'skin:'+user.id+':'+skin.id),
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=1 AND created_at=?) AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)").bind(user.id,skin.cost,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,skin.cost,'skin:'+user.id+':'+skin.id,t,ref),
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)").bind(user.id,skin.cost,burnDescription,ref,t,ref),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET active_skin=?,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND active_skin<>? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(skin.id,skin.cost,t,user.id,skin.id,ref)
+      ]);
+      if(!results?.[0]?.meta?.changes||!results?.[1]?.meta?.changes||!results?.[3]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или облик уже куплен.'},409);
+      return json({ok:true,equipped:skin.id,spentKR:skin.cost,...await snapshot(env,user.id)});
     }
     if(action==='upgrade') {
       const type=String(body.upgrade||'');state=await loadState(env,user.id);
