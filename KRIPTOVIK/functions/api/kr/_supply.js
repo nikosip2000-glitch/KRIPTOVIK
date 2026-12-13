@@ -1,6 +1,13 @@
 export const MAX_KR_SUPPLY=100000000000000;
 
+let economyReadyPromise=null;
 export async function ensureKREconomy(env){
+  if(!economyReadyPromise){
+    economyReadyPromise=ensureKREconomyOnce(env).catch(error=>{economyReadyPromise=null;throw error;});
+  }
+  return economyReadyPromise;
+}
+async function ensureKREconomyOnce(env){
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_supply(
     id TEXT PRIMARY KEY CHECK(id='default'),max_supply INTEGER NOT NULL,
     issued_total INTEGER NOT NULL DEFAULT 0,burned_total INTEGER NOT NULL DEFAULT 0,
@@ -19,6 +26,11 @@ export async function ensureKREconomy(env){
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_treasury(
     id TEXT PRIMARY KEY CHECK(id='default'),balance INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL
   )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_schema_migrations(
+    migration_id TEXT PRIMARY KEY, applied_at INTEGER NOT NULL
+  )`).run();
+  const migration=await env.DB.prepare('SELECT migration_id FROM kv_kr_schema_migrations WHERE migration_id=?').bind('kr-economy-ledger-v1').first();
+  if(migration)return;
   await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_treasury(id,balance,updated_at) VALUES('default',0,unixepoch())").run();
   // Normalize every stored KR amount across all accounts before balances are read.
   // SQLite INTEGER affinity alone does not reject fractional REAL values.
@@ -117,4 +129,5 @@ export async function ensureKREconomy(env){
     BEGIN UPDATE kv_kr_supply SET issued_total=issued_total+NEW.amount,updated_at=NEW.created_at WHERE id='default'; END`).run();
   await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS kv_kr_burn_counter AFTER INSERT ON kv_kr_burn_events
     BEGIN UPDATE kv_kr_supply SET burned_total=burned_total+NEW.amount,updated_at=NEW.created_at WHERE id='default'; END`).run();
+  await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_schema_migrations(migration_id,applied_at) VALUES(?,unixepoch())').bind('kr-economy-ledger-v1').run();
 }
