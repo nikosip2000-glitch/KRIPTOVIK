@@ -218,6 +218,8 @@ export async function onRequestGet({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    const week=weekKey(),weekStart=Math.floor(Date.parse(week+'T00:00:00Z')/1000);
+    await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_boss_v1(boss_id,title,hp,max_hp,starts_at,ends_at) VALUES(?, 'Страж KR', ?, ?, ?, ?)").bind('weekly-'+week,WEEKLY_BOSS_HP,WEEKLY_BOSS_HP,weekStart,weekStart+7*86400).run();
     return json(await snapshot(env,user.id));
   } catch(e) { return json({ok:false,error:String(e?.message||'Не удалось загрузить KR TAP.')},500); }
 }
@@ -226,6 +228,8 @@ export async function onRequestPost({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    const week=weekKey(),weekStart=Math.floor(Date.parse(week+'T00:00:00Z')/1000);
+    await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_boss_v1(boss_id,title,hp,max_hp,starts_at,ends_at) VALUES(?, 'Страж KR', ?, ?, ?, ?)").bind('weekly-'+week,WEEKLY_BOSS_HP,WEEKLY_BOSS_HP,weekStart,weekStart+7*86400).run();
     const body=await request.json().catch(()=>({}));
     const action=String(body.action||'');
     const t=now(),day=dayKey();
