@@ -184,10 +184,6 @@ async function snapshot(env,userId) {
     skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
-    boss:{id:bossId,title:boss?.title||'Страж KR',hp:Number(boss?.hp??WEEKLY_BOSS_HP),maxHp:Number(boss?.max_hp??WEEKLY_BOSS_HP),endsAt:Number(boss?.ends_at||0),damage:Number(damage?.damage||0),reward:WEEKLY_BOSS_REWARD,defeated:Number(boss?.hp||0)<=0,claimed:bossClaimed.has('bossreward:'+bossId)},
-    leaderboard:(leaderboard.results||[]).map((x,i)=>({place:i+1,name:'Игрок '+String(i+1).padStart(2,'0'),points:Math.trunc(Number(x.points_total||0)),taps:Math.trunc(Number(x.total_taps||0))})),
-    myRank:Math.max(1,Number(rank?.place||1)),
-
     points:Number(s.points_total),today:Number(s.day_points),
     tapPower:Number(s.tap_power),dailyClaimed:claimed.has('daily:'+s.day_key),
     missions:MISSIONS.map(m=>({...m,done:claimed.has('mission:'+m.id),ready:Number(s.points_total)>=m.target}))
