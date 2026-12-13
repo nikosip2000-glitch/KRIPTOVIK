@@ -10,7 +10,9 @@ const DAILY_QUESTS = [
 ];
 const BOOSTS = {
   x2: { multiplier: 2, seconds: 300, cost: 3, title: 'Турбо x2', description: 'Удваивает очки на 5 минут' },
-  x3: { multiplier: 3, seconds: 120, cost: 4, title: 'Ультра x3', description: 'Утраивает очки на 2 минуты' }
+  x3: { multiplier: 3, seconds: 120, cost: 4, title: 'Ультра x3', description: 'Утраивает очки на 2 минуты' },
+  x4: { multiplier: 4, seconds: 90, cost: 8, title: 'Мега x4', description: 'Умножает очки в 4 раза на 90 секунд' },
+  x5: { multiplier: 5, seconds: 60, cost: 12, title: 'KR OVERDRIVE x5', description: 'Максимальный разгон на 60 секунд' }
 };
 const MISSIONS = [
   { id: 'tap-1000', title: 'Первый разгон', description: 'Набери 1 000 очков за всё время', target: 1000, reward: 1 },
@@ -40,6 +42,9 @@ const SKINS = [
   { id: 'obsidian', title: 'Обсидиан', description: 'Тёмный премиальный вид', cost: 40, filter: 'brightness(.72) contrast(1.25) saturate(.75)' }
 ];
 const now = () => Math.floor(Date.now() / 1000);
+const weekKey = () => { const d=new Date(); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day); return d.toISOString().slice(0,10); };
+const WEEKLY_BOSS_HP = 50000000;
+const WEEKLY_BOSS_REWARD = 5;
 const dayKey = () => new Date().toISOString().slice(0, 10);
 
 function maxColumnExpression(columns, candidates, fallback) {
@@ -72,6 +77,15 @@ async function ensureTablesOnce(env) {
   )`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_claims_v2_user ON kv_kr_game_claims_v2(user_id,created_at)').run();
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_claims_v2_user_type ON kv_kr_game_claims_v2(user_id,claim_type)').run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_boss_v1(
+    boss_id TEXT PRIMARY KEY, title TEXT NOT NULL, hp INTEGER NOT NULL, max_hp INTEGER NOT NULL,
+    starts_at INTEGER NOT NULL, ends_at INTEGER NOT NULL
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_boss_damage_v1(
+    boss_id TEXT NOT NULL, user_id TEXT NOT NULL, damage INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(boss_id,user_id)
+  )`).run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_kr_game_boss_damage_rank ON kv_kr_game_boss_damage_v1(boss_id,damage DESC)').run();
   const stateV2 = await tableColumns(db, 'kv_kr_game_state_v2');
   if (!stateV2?.has('day_taps')) await db.prepare('ALTER TABLE kv_kr_game_state_v2 ADD COLUMN day_taps INTEGER NOT NULL DEFAULT 0').run();
   if (!stateV2?.has('total_taps')) await db.prepare('ALTER TABLE kv_kr_game_state_v2 ADD COLUMN total_taps INTEGER NOT NULL DEFAULT 0').run();
@@ -81,6 +95,8 @@ async function ensureTablesOnce(env) {
     boost_multiplier INTEGER NOT NULL DEFAULT 1, burned_kr INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
+  const week=weekKey(),bossId='weekly-'+week,weekStart=Math.floor(Date.parse(week+'T00:00:00Z')/1000);
+  await db.prepare("INSERT OR IGNORE INTO kv_kr_game_boss_v1(boss_id,title,hp,max_hp,starts_at,ends_at) VALUES(?, 'Страж KR', ?, ?, ?, ?)").bind(bossId,WEEKLY_BOSS_HP,WEEKLY_BOSS_HP,weekStart,weekStart+7*86400).run();
   const profileCols=await tableColumns(db,'kv_kr_game_profile_v3');
   if(!profileCols?.has('burned_kr')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN burned_kr INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('active_skin')) await db.prepare("ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN active_skin TEXT NOT NULL DEFAULT 'classic'").run();
@@ -160,7 +176,13 @@ async function snapshot(env,userId) {
   const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%' OR claim_type LIKE 'skin:%')").bind(userId).all();
   const claimed=new Set((claims.results||[]).map(x=>x.claim_type));
   const profile=await env.DB.prepare('SELECT * FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(userId).first();
-  const t=now();
+  const t=now(),week=weekKey(),bossId='weekly-'+week;
+  const boss=await env.DB.prepare('SELECT boss_id,title,hp,max_hp,ends_at FROM kv_kr_game_boss_v1 WHERE boss_id=?').bind(bossId).first();
+  const damage=await env.DB.prepare('SELECT damage FROM kv_kr_game_boss_damage_v1 WHERE boss_id=? AND user_id=?').bind(bossId,userId).first();
+  const leaderboard=await env.DB.prepare('SELECT user_id,points_total,total_taps FROM kv_kr_game_state_v2 ORDER BY points_total DESC,total_taps DESC LIMIT 10').all();
+  const rank=await env.DB.prepare('SELECT COUNT(*)+1 AS place FROM kv_kr_game_state_v2 WHERE points_total>(SELECT points_total FROM kv_kr_game_state_v2 WHERE user_id=?)').bind(userId).first();
+  const bossClaims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND claim_type LIKE 'bossreward:%'").bind(userId).all();
+  const bossClaimed=new Set((bossClaims.results||[]).map(x=>x.claim_type));
   const boostActive=Number(profile?.boost_until||0)>t;
   const points=Number(s.points_total);
   return {ok:true,state:{
@@ -182,6 +204,9 @@ async function snapshot(env,userId) {
     skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
+    boss:{id:bossId,title:boss?.title||'Страж KR',hp:Number(boss?.hp??WEEKLY_BOSS_HP),maxHp:Number(boss?.max_hp??WEEKLY_BOSS_HP),endsAt:Number(boss?.ends_at||0),damage:Number(damage?.damage||0),reward:WEEKLY_BOSS_REWARD,defeated:Number(boss?.hp||0)<=0,claimed:bossClaimed.has('bossreward:'+bossId)},
+    leaderboard:(leaderboard.results||[]).map((x,i)=>({place:i+1,name:'Игрок '+String(x.user_id||'').slice(-4).toUpperCase(),points:Math.trunc(Number(x.points_total||0)),taps:Math.trunc(Number(x.total_taps||0))})),
+    myRank:Math.max(1,Number(rank?.place||1)),
 
     points:Number(s.points_total),today:Number(s.day_points),
     tapPower:Number(s.tap_power),dailyClaimed:claimed.has('daily:'+s.day_key),
@@ -193,6 +218,8 @@ export async function onRequestGet({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    const week=weekKey(),weekStart=Math.floor(Date.parse(week+'T00:00:00Z')/1000);
+    await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_boss_v1(boss_id,title,hp,max_hp,starts_at,ends_at) VALUES(?, 'Страж KR', ?, ?, ?, ?)").bind('weekly-'+week,WEEKLY_BOSS_HP,WEEKLY_BOSS_HP,weekStart,weekStart+7*86400).run();
     return json(await snapshot(env,user.id));
   } catch(e) { return json({ok:false,error:String(e?.message||'Не удалось загрузить KR TAP.')},500); }
 }
@@ -201,6 +228,8 @@ export async function onRequestPost({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    const week=weekKey(),weekStart=Math.floor(Date.parse(week+'T00:00:00Z')/1000);
+    await env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_boss_v1(boss_id,title,hp,max_hp,starts_at,ends_at) VALUES(?, 'Страж KR', ?, ?, ?, ?)").bind('weekly-'+week,WEEKLY_BOSS_HP,WEEKLY_BOSS_HP,weekStart,weekStart+7*86400).run();
     const body=await request.json().catch(()=>({}));
     const action=String(body.action||'');
     const t=now(),day=dayKey();
@@ -209,7 +238,7 @@ export async function onRequestPost({request,env}) {
       const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
       if(count>Number(state.energy||0))return json({...await snapshot(env,user.id),ok:false,error:'Энергия закончилась. Она автоматически восстанавливается.'},409);
       const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier,combo_count,last_tap_at FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
-      const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(3,Number(profile.boost_multiplier)||1)):1;
+      const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(5,Number(profile.boost_multiplier)||1)):1;
       const comboBefore=Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0;
       const comboAfter=comboBefore+count;
       const comboMultiplier=Math.min(5,1+Math.floor(comboAfter/10));
@@ -234,6 +263,8 @@ export async function onRequestPost({request,env}) {
           WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)`)
           .bind(POINTS_PER_KR,user.id,POINTS_PER_KR),
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET combo_count=?,last_tap_at=?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(comboAfter,t,t,user.id,claimId),
+        env.DB.prepare('UPDATE kv_kr_game_boss_v1 SET hp=MAX(0,hp-?) WHERE boss_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(pointsEarned,'weekly-'+weekKey(),claimId),
+        env.DB.prepare('INSERT INTO kv_kr_game_boss_damage_v1(boss_id,user_id,damage) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0) ON CONFLICT(boss_id,user_id) DO UPDATE SET damage=damage+excluded.damage').bind('weekly-'+weekKey(),user.id,pointsEarned,claimId),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
       if(!results?.[1]?.meta?.changes) {
@@ -341,6 +372,19 @@ export async function onRequestPost({request,env}) {
       ]);
       if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или восстановление уже обработано.'},409);
       return json({ok:true,spentKR:price,...await snapshot(env,user.id)});
+    }
+    if(action==='bossReward') {
+      const bossId='weekly-'+weekKey();
+      const damage=await env.DB.prepare('SELECT damage FROM kv_kr_game_boss_damage_v1 WHERE boss_id=? AND user_id=?').bind(bossId,user.id).first();
+      const boss=await env.DB.prepare('SELECT hp FROM kv_kr_game_boss_v1 WHERE boss_id=?').bind(bossId).first();
+      if(Number(boss?.hp||0)>0||Number(damage?.damage||0)<10000)return json({...await snapshot(env,user.id),ok:false,error:'Нужно помочь команде победить босса и нанести минимум 10 000 урона.'},409);
+      const claimId='bossreward:'+user.id+':'+bossId,ref='kr-game-boss:'+user.id+':'+bossId;
+      const results=await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,1,?)").bind(claimId,user.id,'bossreward:'+bossId,WEEKLY_BOSS_REWARD,t),
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'reward','Награда за победу над недельным боссом KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND created_at=?) AND EXISTS(SELECT 1 FROM kv_kr_game_boss_v1 WHERE boss_id=? AND hp=0)").bind(user.id,WEEKLY_BOSS_REWARD,ref,t,claimId,t,bossId)
+      ]);
+      if(!results?.[0]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Награда уже получена.'},409);
+      return json({ok:true,bossReward:WEEKLY_BOSS_REWARD,...await snapshot(env,user.id)});
     }
     if(action==='heroUpgrade') {
       const current=await env.DB.prepare('SELECT hero_level FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
