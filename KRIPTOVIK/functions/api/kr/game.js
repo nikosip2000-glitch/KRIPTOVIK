@@ -4,15 +4,22 @@ import { ensureKREconomy } from './_supply.js';
 const POINTS_PER_KR = 10000;
 const DAILY_POINTS = 100;
 const DAILY_QUESTS = [
+  { id: 'daily-100', title: 'Первый импульс', description: 'Сделай 100 нажатий за день', target: 100, reward: 60 },
   { id: 'daily-250', title: 'Разогрев', description: 'Сделай 250 нажатий за день', target: 250, reward: 150 },
-  { id: 'daily-1000', title: 'На полной скорости', description: 'Сделай 1 000 нажатий за день', target: 1000, reward: 350 },
-  { id: 'daily-3000', title: 'Король тапов', description: 'Сделай 3 000 нажатий за день', target: 3000, reward: 700 }
+  { id: 'daily-750', title: 'Уверенный темп', description: 'Сделай 750 нажатий за день', target: 750, reward: 250 },
+  { id: 'daily-1500', title: 'На полной скорости', description: 'Сделай 1 500 нажатий за день', target: 1500, reward: 450 },
+  { id: 'daily-3000', title: 'Король тапов', description: 'Сделай 3 000 нажатий за день', target: 3000, reward: 700 },
+  { id: 'daily-5000', title: 'Легендарный марафон', description: 'Сделай 5 000 нажатий за день', target: 5000, reward: 1200 }
 ];
 const BOOSTS = {
-  x2: { multiplier: 2, seconds: 300, cost: 3, title: 'Турбо x2', description: 'Удваивает очки на 5 минут' },
-  x3: { multiplier: 3, seconds: 120, cost: 4, title: 'Ультра x3', description: 'Утраивает очки на 2 минуты' },
-  x4: { multiplier: 4, seconds: 90, cost: 8, title: 'Мега x4', description: 'Умножает очки в 4 раза на 90 секунд' },
-  x5: { multiplier: 5, seconds: 60, cost: 12, title: 'KR OVERDRIVE x5', description: 'Максимальный разгон на 60 секунд' }
+  x2: { multiplier: 2, seconds: 300, cost: 3, title: 'ТУРБО x2 · 5 МИН', description: 'Удваивает очки на 5 минут' },
+  x2long: { multiplier: 2, seconds: 900, cost: 7, title: 'ТУРБО x2 · 15 МИН', description: 'Долгий разгон: x2 на 15 минут' },
+  x3: { multiplier: 3, seconds: 120, cost: 4, title: 'УЛЬТРА x3 · 2 МИН', description: 'Утраивает очки на 2 минуты' },
+  x3long: { multiplier: 3, seconds: 300, cost: 9, title: 'УЛЬТРА x3 · 5 МИН', description: 'Утраивает очки на 5 минут' },
+  x4: { multiplier: 4, seconds: 90, cost: 8, title: 'МЕГА x4 · 90 СЕК', description: 'Умножает очки в 4 раза на 90 секунд' },
+  x4long: { multiplier: 4, seconds: 180, cost: 14, title: 'МЕГА x4 · 3 МИН', description: 'Мощный разгон x4 на 3 минуты' },
+  x5: { multiplier: 5, seconds: 60, cost: 12, title: 'KR OVERDRIVE x5 · 1 МИН', description: 'Максимальный множитель на 60 секунд' },
+  x5long: { multiplier: 5, seconds: 120, cost: 20, title: 'KR OVERDRIVE x5 · 2 МИН', description: 'Максимальная мощность на 2 минуты' }
 };
 const MISSIONS = [
   { id: 'tap-1000', title: 'Первый разгон', description: 'Набери 1 000 очков за всё время', target: 1000, reward: 1 },
@@ -25,13 +32,21 @@ const MISSIONS = [
   { id: 'tap-2500000', title: 'Миллионер темпа', description: 'Набери 2 500 000 очков за всё время', target: 2500000, reward: 125 },
   { id: 'tap-5000000', title: 'Золотой чемпион', description: 'Набери 5 000 000 очков за всё время', target: 5000000, reward: 200 },
   { id: 'tap-10000000', title: 'Повелитель монеты', description: 'Набери 10 000 000 очков за всё время', target: 10000000, reward: 350 },
-  { id: 'tap-25000000', title: 'KR TAP бессмертный', description: 'Набери 25 000 000 очков за всё время', target: 25000000, reward: 750 }
+  { id: 'tap-25000000', title: 'KR TAP бессмертный', description: 'Набери 25 000 000 очков за всё время', target: 25000000, reward: 750 },
+  { id: 'tap-50000000', title: 'Император KR', description: 'Набери 50 000 000 очков за всё время', target: 50000000, reward: 1200 },
+  { id: 'tap-100000000', title: 'Легенда экосистемы', description: 'Набери 100 000 000 очков за всё время', target: 100000000, reward: 2500 },
+  { id: 'tap-250000000', title: 'Золотая эпоха', description: 'Набери 250 000 000 очков за всё время', target: 250000000, reward: 5000 },
+  { id: 'tap-500000000', title: 'Властелин KR', description: 'Набери 500 000 000 очков за всё время', target: 500000000, reward: 10000 }
 ];
 const HERO_LEVELS = [
-  {level:1,title:'KR-стажёр',description:'Автоматически добывает 100 очков в час',cost:5,rate:100},
-  {level:2,title:'KR-оператор',description:'Автоматически добывает 300 очков в час',cost:15,rate:300},
-  {level:3,title:'KR-инженер',description:'Автоматически добывает 800 очков в час',cost:40,rate:800},
-  {level:4,title:'KR-магнат',description:'Автоматически добывает 2 000 очков в час',cost:100,rate:2000}
+  {level:1,title:'KR-стажёр',description:'Автоматически добывает 100 очков в час',cost:5,rate:100,icon:'🧑‍🚀'},
+  {level:2,title:'KR-оператор',description:'Автоматически добывает 300 очков в час',cost:15,rate:300,icon:'🛰️'},
+  {level:3,title:'KR-инженер',description:'Автоматически добывает 800 очков в час',cost:40,rate:800,icon:'🛠️'},
+  {level:4,title:'KR-магнат',description:'Автоматически добывает 2 000 очков в час',cost:100,rate:2000,icon:'💼'},
+  {level:5,title:'KR-стратег',description:'Автоматически добывает 4 500 очков в час',cost:250,rate:4500,icon:'🧠'},
+  {level:6,title:'KR-архитектор',description:'Автоматически добывает 9 000 очков в час',cost:600,rate:9000,icon:'🏗️'},
+  {level:7,title:'KR-легенда',description:'Автоматически добывает 18 000 очков в час',cost:1400,rate:18000,icon:'👑'},
+  {level:8,title:'KR-император',description:'Автоматически добывает 36 000 очков в час',cost:3200,rate:36000,icon:'🌟'}
 ];
 const SKINS = [
   { id: 'classic', title: 'Классика KR', description: 'Фирменное золотое свечение', cost: 0, filter: 'none' },
@@ -90,6 +105,8 @@ async function ensureTablesOnce(env) {
   if(!profileCols?.has('last_tap_at')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN last_tap_at INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('hero_level')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_level INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('hero_last_collect')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_last_collect INTEGER NOT NULL DEFAULT 0').run();
+  if(!profileCols?.has('combo_bonus')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN combo_bonus INTEGER NOT NULL DEFAULT 0').run();
+  if(!profileCols?.has('hero_storage_hours')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_storage_hours INTEGER NOT NULL DEFAULT 8').run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
 
   // Migrate old game progress without changing or deleting any legacy rows.
@@ -174,13 +191,16 @@ async function snapshot(env,userId) {
     boostMultiplier:boostActive?Number(profile.boost_multiplier||1):1,
     burnedKR:Math.trunc(Number(profile?.burned_kr||0)),
     comboCount:Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0,
-    comboMultiplier:Math.min(5,1+Math.floor((Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0)/10)),
+    comboBonus:Math.max(0,Math.min(3,Number(profile?.combo_bonus||0))),
+    comboMultiplier:Math.min(5,1+Math.floor((Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0)/10)+Math.max(0,Math.min(3,Number(profile?.combo_bonus||0)))),
+    heroStorageHours:Math.max(8,Math.min(24,Number(profile?.hero_storage_hours||8))),
+    heroes:HERO_LEVELS.map(h=>({...h,unlocked:Math.max(0,Math.min(8,Number(profile?.hero_level||0)))>=h.level,current:Math.max(0,Math.min(8,Number(profile?.hero_level||0)))===h.level})),
     activeSkin:SKINS.some(x=>x.id===profile?.active_skin)?profile.active_skin:'classic',
-    heroLevel:Math.max(0,Math.min(4,Number(profile?.hero_level||0))),
-    heroRate:HERO_LEVELS[Math.max(0,Math.min(4,Number(profile?.hero_level||0)))-1]?.rate||0,
-    heroNext:HERO_LEVELS[Math.max(0,Math.min(4,Number(profile?.hero_level||0))) ]||null,
+    heroLevel:Math.max(0,Math.min(8,Number(profile?.hero_level||0))),
+    heroRate:HERO_LEVELS[Math.max(0,Math.min(8,Number(profile?.hero_level||0)))-1]?.rate||0,
+    heroNext:HERO_LEVELS[Math.max(0,Math.min(8,Number(profile?.hero_level||0))) ]||null,
     heroReadyAt:Number(profile?.hero_last_collect||t),
-    heroPending:Math.floor(Math.min(8*3600,Math.max(0,t-Number(profile?.hero_last_collect||t)))*(HERO_LEVELS[Math.max(0,Math.min(4,Number(profile?.hero_level||0)))-1]?.rate||0)/3600),
+    heroPending:Math.floor(Math.min(Math.max(8,Math.min(24,Number(profile?.hero_storage_hours||8)))*3600,Math.max(0,t-Number(profile?.hero_last_collect||t)))*(HERO_LEVELS[Math.max(0,Math.min(8,Number(profile?.hero_level||0)))-1]?.rate||0)/3600),
     skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
@@ -218,7 +238,8 @@ export async function onRequestPost({request,env}) {
       const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(5,Number(profile.boost_multiplier)||1)):1;
       const comboBefore=Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0;
       const comboAfter=comboBefore+count;
-      const comboMultiplier=Math.min(5,1+Math.floor(comboAfter/10));
+      const comboBonus=Math.max(0,Math.min(3,Number((await env.DB.prepare('SELECT combo_bonus FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first())?.combo_bonus||0)));
+      const comboMultiplier=Math.min(5,1+Math.floor(comboAfter/10)+comboBonus);
       const pointsEarned=count*Number(state.tap_power)*multiplier*comboMultiplier;
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
@@ -347,7 +368,7 @@ export async function onRequestPost({request,env}) {
     }
     if(action==='heroUpgrade') {
       const current=await env.DB.prepare('SELECT hero_level FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
-      const level=Math.max(0,Math.min(4,Number(current?.hero_level||0)));
+      const level=Math.max(0,Math.min(8,Number(current?.hero_level||0)));
       const next=HERO_LEVELS[level];
       if(!next)return json({...await snapshot(env,user.id),ok:false,error:'Все герои уже наняты.'},409);
       const ref='kr-game-hero:'+user.id+':'+next.level;
@@ -362,11 +383,12 @@ export async function onRequestPost({request,env}) {
     }
     if(action==='heroCollect') {
       const profile=await env.DB.prepare('SELECT hero_level,hero_last_collect FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
-      const level=Math.max(0,Math.min(4,Number(profile?.hero_level||0)));
+      const level=Math.max(0,Math.min(8,Number(profile?.hero_level||0)));
       const rate=HERO_LEVELS[level-1]?.rate||0;
       if(!rate)return json({...await snapshot(env,user.id),ok:false,error:'Сначала найми героя.'},409);
       const previous=Math.max(0,Number(profile?.hero_last_collect||t));
-      const earned=Math.floor(Math.min(8*3600,Math.max(0,t-previous))*rate/3600);
+      const storage=await env.DB.prepare('SELECT hero_storage_hours FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
+      const earned=Math.floor(Math.min(Math.max(8,Math.min(24,Number(storage?.hero_storage_hours||8)))*3600,Math.max(0,t-previous))*rate/3600);
       if(earned<1)return json({...await snapshot(env,user.id),ok:false,error:'Герой ещё собирает очки. Загляни чуть позже.'},409);
       const claimId='hero:'+user.id+':'+previous;
       const results=await env.DB.batch([
@@ -415,12 +437,17 @@ export async function onRequestPost({request,env}) {
       if(type==='power'){const level=Math.max(0,Number(state.tap_power)-1);price=Math.max(1,Math.trunc(25*Math.pow(level+1,1.35)));nextLevel=level+1;description='сила тапа, уровень '+nextLevel;updateSql='UPDATE kv_kr_game_state_v2 SET tap_power=tap_power+1 WHERE user_id=? AND tap_power=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)';args=[user.id,Number(state.tap_power)];}
       else if(type==='energy'){const level=Math.max(0,Math.floor((Number(state.energy_max)-1000)/250));price=Math.max(1,Math.trunc(5*Math.pow(level+1,1.35)));nextLevel=level+1;description='запас энергии, уровень '+nextLevel;updateSql='UPDATE kv_kr_game_state_v2 SET energy_max=energy_max+250,energy=MIN(energy_max+250,energy+250) WHERE user_id=? AND energy_max=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)';args=[user.id,Number(state.energy_max)];}
       else if(type==='regen'){if(Number(state.regen_seconds)<=1)return json({...await snapshot(env,user.id),ok:false,error:'Скорость восстановления уже максимальная.'},409);const level=Math.max(0,2-Number(state.regen_seconds));price=Math.max(1,Math.trunc(8*Math.pow(level+1,1.35)));nextLevel=level+1;description='скорость восстановления, уровень '+nextLevel;updateSql='UPDATE kv_kr_game_state_v2 SET regen_seconds=MAX(1,regen_seconds-1) WHERE user_id=? AND regen_seconds=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)';args=[user.id,Number(state.regen_seconds)];}
+      else if(type==='combo'){const profile=await env.DB.prepare('SELECT combo_bonus FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();const level=Math.max(0,Math.min(3,Number(profile?.combo_bonus||0)));if(level>=3)return json({...await snapshot(env,user.id),ok:false,error:'Комбо-усиление уже максимальное.'},409);price=Math.max(1,Math.trunc(15*Math.pow(level+1,1.65)));nextLevel=level+1;description='усиление комбо, уровень '+nextLevel;updateSql='UPDATE kv_kr_game_profile_v3 SET combo_bonus=combo_bonus+1,updated_at=? WHERE user_id=? AND combo_bonus=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)';args=[t,user.id,level];}
+      else if(type==='storage'){const profile=await env.DB.prepare('SELECT hero_storage_hours FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();const hours=Math.max(8,Math.min(24,Number(profile?.hero_storage_hours||8)));if(hours>=24)return json({...await snapshot(env,user.id),ok:false,error:'Хранилище дохода уже максимальное.'},409);price=Math.max(1,Math.trunc(10*Math.pow((hours-8)/2+1,1.55)));nextLevel=(hours-8)/2+1;description='хранилище дохода героя, уровень '+nextLevel;updateSql='UPDATE kv_kr_game_profile_v3 SET hero_storage_hours=MIN(24,hero_storage_hours+2),updated_at=? WHERE user_id=? AND hero_storage_hours=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)';args=[t,user.id,hours];}
       else return json({ok:false,error:'Улучшение не найдено.'},400);
       const ref='kr-game-upgrade:'+user.id+':'+type+':'+nextLevel,burnDescription='Прокачка KR TAP: '+description;
+      const updateStatement=type==='combo'||type==='storage'
+        ? env.DB.prepare(updateSql).bind(...args,ref)
+        : env.DB.prepare(updateSql).bind(...args,ref);
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`).bind(user.id,price,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,price),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(user.id,price,burnDescription,ref,t,ref),
-        env.DB.prepare(updateSql).bind(...args,ref),
+        updateStatement,
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(price,t,user.id,ref)
       ]);
       if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или улучшение уже обработано.'},409);
