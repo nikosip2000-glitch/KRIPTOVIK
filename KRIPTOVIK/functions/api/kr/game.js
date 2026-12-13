@@ -383,7 +383,7 @@ export async function onRequestPost({request,env}) {
       const claimId='bossreward:'+user.id+':'+bossId,ref='kr-game-boss:'+user.id+':'+bossId;
       const results=await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,1,?)").bind(claimId,user.id,'bossreward:'+bossId,WEEKLY_BOSS_REWARD,t),
-        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'reward','Награда за победу над недельным боссом KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=?) AND EXISTS(SELECT 1 FROM kv_kr_game_boss_v1 WHERE boss_id=? AND hp=0)").bind(user.id,WEEKLY_BOSS_REWARD,ref,t,claimId,bossId)
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'reward','Награда за победу над недельным боссом KR TAP',?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=?) AND EXISTS(SELECT 1 FROM kv_kr_game_boss_v1 WHERE boss_id=? AND hp=0)").bind(user.id,WEEKLY_BOSS_REWARD,ref,t,claimId,bossId)
       ]);
       if(!results?.[1]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Награда уже получена или операция уже обработана.'},409);
       return json({ok:true,bossReward:WEEKLY_BOSS_REWARD,...await snapshot(env,user.id)});
