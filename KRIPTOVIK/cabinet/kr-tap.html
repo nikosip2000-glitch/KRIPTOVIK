@@ -232,6 +232,21 @@ html,body{background-color:#090909!important;background-image:radial-gradient(el
 .route-arrow:not(:disabled):active,.route-home:active{transform:scale(.94);filter:brightness(1.2)}
 @media(max-width:370px){.game-route{gap:5px;padding:6px}.route-arrow{width:32px;min-height:34px}.route-home{padding:0 7px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.route-progress b,.coin{transition:none!important}}
+
+/* Daily rewards and game guide */
+.daily-reward-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:#d6a34477;background:linear-gradient(120deg,#493219f5,#2b2116f5 60%,#493018f5)}
+.daily-reward-copy{display:grid;gap:4px;min-width:0}
+.daily-reward-copy b{font-size:11px;color:#ffe7ad}
+.daily-reward-copy span{font-size:9px;line-height:1.4;color:#d8c6a5}
+.daily-reward-panel .streak{display:grid;gap:4px;text-align:right;white-space:nowrap}
+.daily-reward-panel .streak b{font-size:13px;color:#ffe08a}
+.daily-reward-panel .daily-claim{padding:7px 10px;font-size:9px;background:linear-gradient(110deg,#fff0b0,#eeb94f 48%,#bd791d);color:#241706;border:0}
+.game-guide{margin-top:10px}
+.game-guide .section-title{margin:0 0 8px}
+.guide-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-top:1px solid #d6a34424}
+.guide-row b{font-size:10px;color:#ffe7ad;white-space:nowrap}
+.guide-row span{max-width:62%;font-size:9px;line-height:1.45;text-align:right;color:#c0b59f}
+@media(max-width:370px){.daily-reward-panel{align-items:flex-start;flex-direction:column}.daily-reward-panel .streak{display:flex;align-items:center;justify-content:space-between;width:100%}.guide-row{gap:7px}.guide-row b{font-size:9px}.guide-row span{font-size:8px}}
 </style></head><body>
 <main class="game">
 <header class="top"><div class="wallet-mini"><span>МОЙ БАЛАНС</span><strong id="topBalance">0 KR</strong></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Звук">🔇</button><a class="back" href="/cabinet/#games">← Назад</a></div></header>
@@ -248,7 +263,7 @@ html,body{background-color:#090909!important;background-image:radial-gradient(el
 </div>
 <section id="gameView"><section class="stage" id="stage"><div class="float-layer" id="floatLayer"></div><button class="coin-button" id="coinButton" type="button" aria-label="Нажать на монету KR"><img class="coin" src="/cabinet/logo.png" alt="KR" draggable="false"></button><div class="tap-hint">КАСАЙСЯ МОНЕТЫ • КАЖДЫЙ ТАП ПРИНОСИТ ОЧКИ</div></section><div class="today-row"><span>ДО СЛЕДУЮЩЕГО KR</span><b id="today">0</b></div><div class="today-track"><i id="todayBar"></i></div></section>
 <section class="panel-view" id="view-upgrades"><div class="panel-head"><div><h2>Прокачка</h2><p>Постоянно усиливай каждый тап</p></div><div class="level-badge">↗</div></div><div class="panel"><div class="upgrade-grid"><div class="upgrade-card"><div class="upgrade-card-head"><b>👆 Multitap</b><span class="league-chip" id="powerLevel">Ур. 1</span></div><small id="powerDescription">Больше очков за каждое касание монеты.</small><button class="btn" id="powerUpgrade" data-upgrade="power">25 KR · УЛУЧШИТЬ</button></div><div class="upgrade-card"><div class="upgrade-card-head"><b>🔋 Energy Limit</b><span class="league-chip" id="energyLevel">Ур. 1</span></div><small id="energyDescription">Увеличивает максимальный запас энергии.</small><button class="btn" id="energyUpgrade" data-upgrade="energy">5 KR · УЛУЧШИТЬ</button></div><div class="upgrade-card"><div class="upgrade-card-head"><b>⚡ Recharging Speed</b><span class="league-chip" id="regenLevel">Ур. 1</span></div><small id="regenDescription">Ускоряет автоматическое восстановление энергии.</small><button class="btn" id="regenUpgrade" data-upgrade="regen">8 KR · УЛУЧШИТЬ</button></div></div><div class="section-title">КОМАНДА ГЕРОЕВ</div><div class="hero-panel" id="heroPanel"></div><div class="section-title">КОЛЛЕКЦИЯ МОНЕТ</div><div class="skin-grid" id="skinGrid"></div><div class="burn-note">🔥 Каждый потраченный KR сжигается и учитывается в общей статистике сжигания.</div></div><div class="panel"><div class="muted" id="burnStats">Твои покупки в KR TAP уменьшают баланс KR и навсегда выводят эти монеты из обращения внутри игровой экономики.</div></div></section>
-<section class="panel-view" id="view-quests"><div class="panel-head"><div><h2>Задания</h2><p>Выполняй цели и забирай награды</p></div><div class="level-badge">🏆</div></div><div class="section-title">ЕЖЕДНЕВНЫЕ КВЕСТЫ</div><div class="quest-list" id="dailyQuests"></div><div class="section-title">ДОЛГОСРОЧНЫЕ ДОСТИЖЕНИЯ</div><div class="missions" id="missions"></div></section>
+<section class="panel-view" id="view-quests"><div class="panel-head"><div><h2>Задания</h2><p>Выполняй цели и забирай награды</p></div><div class="level-badge">🏆</div></div><div class="panel daily-reward-panel" id="dailyRewardPanel"><div class="daily-reward-copy"><b>🎁 ЕЖЕДНЕВНАЯ НАГРАДА</b><span>Заходи каждый день и увеличивай серию входов.</span></div><div id="dailyStreakSlot"></div></div><div class="section-title">ЕЖЕДНЕВНЫЕ КВЕСТЫ</div><div class="quest-list" id="dailyQuests"></div><div class="panel game-guide"><div class="section-title">КАК ИГРАТЬ</div><div class="guide-row"><b>🪙 10 000 очков</b><span>= 1 KR в общий кошелёк</span></div><div class="guide-row"><b>⚡ Энергия</b><span>Тратится на касания и восстанавливается автоматически</span></div><div class="guide-row"><b>🔥 Комбо</b><span>Быстрые серии нажатий повышают множитель до x5</span></div><div class="guide-row"><b>♻️ Улучшения и бусты</b><span>Покупаются за KR и сжигают потраченные монеты</span></div></div><div class="section-title">ДОЛГОСРОЧНЫЕ ДОСТИЖЕНИЯ</div><div class="missions" id="missions"></div></section>
 <section class="panel-view" id="view-boosts"><div class="panel-head"><div><h2>Бусты</h2><p>Усиливай заработок и продлевай эффект</p></div><div class="level-badge">⚡</div></div><div id="boostActive" class="boost-active" hidden></div><div class="boost-list" id="boosts"></div><div class="panel" style="margin-top:9px"><div class="boost-card" style="border:0;padding:0;background:transparent"><div><b>🔋 Мгновенное восстановление</b><small>Полностью восстанавливает энергию. Стоимость — 2 KR с сжиганием.</small></div><button class="btn" id="refillEnergy">2 KR · ВОССТАНОВИТЬ</button></div></div><div class="burn-note">Бусты оплачиваются KR из общего кошелька. Сумма списания сжигается.</div></section>
 <div class="status" id="status" role="status" aria-live="polite">Подключаем кошелёк…</div>
 </main>
@@ -256,6 +271,8 @@ html,body{background-color:#090909!important;background-image:radial-gradient(el
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),fmt=n=>Math.max(0,Math.trunc(Number(n)||0)).toLocaleString('ru-RU');
+const dailyStreakWidget=document.querySelector('.streak');
+if(dailyStreakWidget&&$('dailyStreakSlot'))$('dailyStreakSlot').append(dailyStreakWidget);
 let game=null,queue=0,sending=false,loading=false,pendingBatch=null,soundOn=false,audioContext=null;
 try{const saved=JSON.parse(localStorage.getItem('krTapPendingV1')||'null');if(saved&&typeof saved==='object'){queue=Math.max(0,Math.min(5000,Math.trunc(Number(saved.queue)||0)));if(saved.pendingBatch&&/^[a-zA-Z0-9_-]{1,80}$/.test(String(saved.pendingBatch.requestId||'')))pendingBatch={count:Math.max(1,Math.min(50,Math.trunc(Number(saved.pendingBatch.count)||1))),requestId:String(saved.pendingBatch.requestId)};}}catch{}
 function savePending(){try{localStorage.setItem('krTapPendingV1',JSON.stringify({queue,pendingBatch}));}catch{}}
@@ -502,6 +519,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 
+setInterval(()=>{if(game)renderBoosts();},1000);
 showView('home');
 button.disabled=true;
 $('retryConnection').addEventListener('click',()=>start());
