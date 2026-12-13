@@ -115,11 +115,14 @@ async function ensureTablesOnce(env) {
     updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id,hero_level),
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
-  await db.prepare(`INSERT OR IGNORE INTO kv_kr_game_heroes(user_id,hero_level,updated_at)
-    SELECT p.user_id,h.level,? FROM kv_kr_game_profile_v3 p
-    JOIN (SELECT 1 AS level UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-      UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8) h
-    ON h.level<=p.hero_level`).bind(now()).run();
+  // Avoid D1/SQLite compound-SELECT limits: seed each legacy hero with
+  // a small parameterized INSERT rather than one UNION ALL chain.
+  const heroMigrationTime=now();
+  for(let heroLevel=1;heroLevel<=8;heroLevel++){
+    await db.prepare(`INSERT OR IGNORE INTO kv_kr_game_heroes(user_id,hero_level,updated_at)
+      SELECT user_id,?,? FROM kv_kr_game_profile_v3 WHERE hero_level>=?`)
+      .bind(heroLevel,heroMigrationTime,heroLevel).run();
+  }
 
   // Migrate old game progress without changing or deleting any legacy rows.
   const legacyState = await tableColumns(db, 'kv_kr_game_state');
@@ -452,28 +455,6 @@ export async function onRequestPost({request,env}) {
     }
     if(action==='heroCollect') {
       return json({ok:false,error:'Сбор больше не нужен: герои начисляют очки автоматически.'},410);
-      const profile=await env.DB.prepare('SELECT hero_level,hero_last_collect FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
-      const level=Math.max(0,Math.min(8,Number(profile?.hero_level||0)));
-      const rate=HERO_LEVELS[level-1]?.rate||0;
-      if(!rate)return json({...await snapshot(env,user.id),ok:false,error:'Сначала найми героя.'},409);
-      const previous=Math.max(0,Number(profile?.hero_last_collect||t));
-      const storage=await env.DB.prepare('SELECT hero_storage_hours FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
-      const earned=Math.floor(Math.min(Math.max(8,Math.min(24,Number(storage?.hero_storage_hours||8)))*3600,Math.max(0,t-previous))*rate/3600);
-      if(earned<1)return json({...await snapshot(env,user.id),ok:false,error:'Герой ещё собирает очки. Загляни чуть позже.'},409);
-      const claimId='hero:'+user.id+':'+previous;
-      const results=await env.DB.batch([
-        env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,0,?)').bind(claimId,user.id,'hero:'+previous,earned,t),
-        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET hero_last_collect=?,updated_at=? WHERE user_id=? AND hero_last_collect=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(t,t,user.id,previous,claimId),
-        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_profile_v3 WHERE user_id=? AND hero_last_collect=? ) AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(earned,earned,user.id,user.id,t,claimId),
-        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
-          SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER)-daily_kr_paid,'reward','Награда KR TAP за пассивный доход героя',
-          'kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
-          FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND CAST(day_points/? AS INTEGER)>daily_kr_paid`).bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
-        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER) WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)').bind(POINTS_PER_KR,user.id,POINTS_PER_KR),
-        env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
-      ]);
-      if(!results?.[0]?.meta?.changes||!results?.[1]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Доход уже собран или не удалось сохранить.'},409);
-      return json({ok:true,heroEarned:earned,...await snapshot(env,user.id)});
     }
     if(action==='skin') {
       const skin=SKINS.find(x=>x.id===String(body.skinId||''));

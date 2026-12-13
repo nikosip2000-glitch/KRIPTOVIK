@@ -686,7 +686,7 @@ document.addEventListener('keydown',e=>{
 setInterval(()=>{if(game)renderBoosts();},1000);
 showView('home');
 button.disabled=true;
-$('retryConnection').addEventListener('click',()=>start());
+$('retryConnection').addEventListener('click',()=>{game=null;start();});
 window.addEventListener('error',e=>status('Ошибка игры: '+String(e.message||'неизвестная ошибка'),true,true));
 window.addEventListener('unhandledrejection',e=>status('Ошибка операции: '+String(e.reason?.message||e.reason||'неизвестная ошибка'),true,true));
 start();
