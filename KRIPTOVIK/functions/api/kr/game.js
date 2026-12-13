@@ -334,12 +334,12 @@ export async function onRequestPost({request,env}) {
       const ref='kr-game-skin:'+user.id+':'+skin.id;
       const burnDescription='Облик монеты KR TAP: '+skin.title;
       const results=await env.DB.batch([
-        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,0,1,?)").bind('skin:'+user.id+':'+skin.id,user.id,'skin:'+skin.id,t),
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) SELECT ?,?,?,0,1,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=? AND NOT EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=?)").bind('skin:'+user.id+':'+skin.id,user.id,'skin:'+skin.id,t,user.id,skin.cost,'skin:'+user.id+':'+skin.id),
         env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=1 AND created_at=?) AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)").bind(user.id,skin.cost,'СЖИГАНИЕ KR • '+burnDescription,ref,t,user.id,skin.cost,'skin:'+user.id+':'+skin.id,t,ref),
         env.DB.prepare("INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)").bind(user.id,skin.cost,burnDescription,ref,t,ref),
-        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET active_skin=?,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(skin.id,skin.cost,t,user.id,ref)
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET active_skin=?,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND active_skin<>? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(skin.id,skin.cost,t,user.id,skin.id,ref)
       ]);
-      if(!results?.[1]?.meta?.changes||!results?.[3]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или облик уже куплен.'},409);
+      if(!results?.[0]?.meta?.changes||!results?.[1]?.meta?.changes||!results?.[3]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или облик уже куплен.'},409);
       return json({ok:true,equipped:skin.id,spentKR:skin.cost,...await snapshot(env,user.id)});
     }
     if(action==='upgrade') {
