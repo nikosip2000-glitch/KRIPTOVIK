@@ -65,10 +65,15 @@ assert.equal(result.status,200,'tap failed: '+JSON.stringify(result.data));
 assert.equal(result.data.state.points,129,'tap points');
 assert.equal(result.data.state.totalTaps,3,'tap counter');
 assert.equal(result.data.state.energy,state.state.energy-3,'energy debit');
+const bossId=raw.prepare('SELECT boss_id FROM kv_kr_game_boss_v1 ORDER BY starts_at DESC LIMIT 1').get().boss_id;
+assert.equal(raw.prepare('SELECT damage FROM kv_kr_game_boss_damage_v1 WHERE boss_id=? AND user_id=?').get(bossId,userId).damage,6,'tap damage must be recorded once on the weekly boss');
+raw.prepare('UPDATE kv_kr_game_state_v2 SET energy=0,energy_updated=? WHERE user_id=?').run(now+60,userId);
 const repeated=await post({action:'tap',count:3,requestId:'tap-idempotency-001'});
-assert.equal(repeated.status,200,'idempotent tap retry');
+assert.equal(repeated.status,200,'idempotent tap retry must succeed even after energy was spent');
+assert.equal(repeated.data.duplicate,true,'accepted retry should be marked duplicate');
 assert.equal(repeated.data.state.points,129,'duplicate tap awarded points');
 assert.equal(repeated.data.state.totalTaps,3,'duplicate tap counted twice');
+assert.equal(raw.prepare('SELECT damage FROM kv_kr_game_boss_damage_v1 WHERE boss_id=? AND user_id=?').get(bossId,userId).damage,6,'duplicate tap must not damage boss twice');
 
 raw.prepare('UPDATE kv_kr_game_state_v2 SET day_points=9950,daily_kr_paid=0 WHERE user_id=?').run(userId);
 result=await post({action:'daily'});
@@ -171,5 +176,17 @@ assert.equal([x2,x3].filter(x=>x.status===200).length,1,'only one concurrent pur
 const concurrencyBalance=raw.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').get(userId).balance;
 assert.equal(concurrencyBalance,0,'parallel spending must never create a negative balance');
 assert.equal(Number.isInteger(concurrencyBalance),true,'parallel spending balance remains integer');
-console.log('KR TAP D1 integration passed: legacy migration, session auth, tap idempotency, energy, daily reward, quest, mission, shared wallet, upgrade burn, boost, refill, whole-KR mining, no-negative and integer-only database guards.');
+
+// Weekly boss rewards are claim-idempotent and only pay after the shared boss is defeated.
+const activeBoss=raw.prepare('SELECT boss_id FROM kv_kr_game_boss_v1 ORDER BY starts_at DESC LIMIT 1').get().boss_id;
+raw.prepare('UPDATE kv_kr_game_boss_v1 SET hp=0 WHERE boss_id=?').run(activeBoss);
+raw.prepare('INSERT INTO kv_kr_game_boss_damage_v1(boss_id,user_id,damage) VALUES(?,?,10000) ON CONFLICT(boss_id,user_id) DO UPDATE SET damage=10000').run(activeBoss,userId);
+const bossReward=await post({action:'bossReward'});
+assert.equal(bossReward.status,200,'boss reward failed: '+JSON.stringify(bossReward.data));
+assert.equal(bossReward.data.balance,5,'boss reward must credit five whole KR');
+const bossRewardAgain=await post({action:'bossReward'});
+assert.equal(bossRewardAgain.status,409,'boss reward must be one-time');
+assert.equal(bossRewardAgain.data.balance,5,'boss reward retry must not duplicate KR');
+assert.equal(Number.isInteger(bossRewardAgain.data.balance),true,'boss reward balance remains integer');
+console.log('KR TAP D1 integration passed: legacy migration, session auth, tap retry after spent energy, boss damage idempotency and reward, daily reward, quests, missions, shared wallet, upgrades, boosts, refill, whole-KR mining, no-negative and integer-only database guards.');
 raw.close();

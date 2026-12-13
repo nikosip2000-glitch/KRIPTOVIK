@@ -205,7 +205,7 @@ async function snapshot(env,userId) {
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
     boss:{id:bossId,title:boss?.title||'Страж KR',hp:Number(boss?.hp??WEEKLY_BOSS_HP),maxHp:Number(boss?.max_hp??WEEKLY_BOSS_HP),endsAt:Number(boss?.ends_at||0),damage:Number(damage?.damage||0),reward:WEEKLY_BOSS_REWARD,defeated:Number(boss?.hp||0)<=0,claimed:bossClaimed.has('bossreward:'+bossId)},
-    leaderboard:(leaderboard.results||[]).map((x,i)=>({place:i+1,name:'Игрок '+String(x.user_id||'').slice(-4).toUpperCase(),points:Math.trunc(Number(x.points_total||0)),taps:Math.trunc(Number(x.total_taps||0))})),
+    leaderboard:(leaderboard.results||[]).map((x,i)=>({place:i+1,name:'Игрок '+String(i+1).padStart(2,'0'),points:Math.trunc(Number(x.points_total||0)),taps:Math.trunc(Number(x.total_taps||0))})),
     myRank:Math.max(1,Number(rank?.place||1)),
 
     points:Number(s.points_total),today:Number(s.day_points),
@@ -236,6 +236,11 @@ export async function onRequestPost({request,env}) {
     let state=await loadState(env,user.id);
     if(action==='tap') {
       const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
+      const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
+      if(!requestId)return json({ok:false,error:'Нет идентификатора нажатия.'},400);
+      const claimId='tap:'+user.id+':'+requestId;
+      const previousClaim=await env.DB.prepare('SELECT processed FROM kv_kr_game_claims_v2 WHERE claim_id=?').bind(claimId).first();
+      if(Number(previousClaim?.processed||0)===1)return json({ok:true,duplicate:true,...await snapshot(env,user.id)});
       if(count>Number(state.energy||0))return json({...await snapshot(env,user.id),ok:false,error:'Энергия закончилась. Она автоматически восстанавливается.'},409);
       const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier,combo_count,last_tap_at FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
       const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(5,Number(profile.boost_multiplier)||1)):1;
@@ -243,9 +248,6 @@ export async function onRequestPost({request,env}) {
       const comboAfter=comboBefore+count;
       const comboMultiplier=Math.min(5,1+Math.floor(comboAfter/10));
       const pointsEarned=count*Number(state.tap_power)*multiplier*comboMultiplier;
-      const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
-      if(!requestId)return json({ok:false,error:'Нет идентификатора нажатия.'},400);
-      const claimId='tap:'+user.id+':'+requestId;
       const results=await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at)
           SELECT ?,?,'tap',0,0,? WHERE (SELECT energy FROM kv_kr_game_state_v2 WHERE user_id=?)>=?`).bind(claimId,user.id,t,user.id,count),
@@ -381,9 +383,9 @@ export async function onRequestPost({request,env}) {
       const claimId='bossreward:'+user.id+':'+bossId,ref='kr-game-boss:'+user.id+':'+bossId;
       const results=await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,1,?)").bind(claimId,user.id,'bossreward:'+bossId,WEEKLY_BOSS_REWARD,t),
-        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'reward','Награда за победу над недельным боссом KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND created_at=?) AND EXISTS(SELECT 1 FROM kv_kr_game_boss_v1 WHERE boss_id=? AND hp=0)").bind(user.id,WEEKLY_BOSS_REWARD,ref,t,claimId,t,bossId)
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'reward','Награда за победу над недельным боссом KR TAP',?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=?) AND EXISTS(SELECT 1 FROM kv_kr_game_boss_v1 WHERE boss_id=? AND hp=0)").bind(user.id,WEEKLY_BOSS_REWARD,ref,t,claimId,bossId)
       ]);
-      if(!results?.[0]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Награда уже получена.'},409);
+      if(!results?.[1]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Награда уже получена или операция уже обработана.'},409);
       return json({ok:true,bossReward:WEEKLY_BOSS_REWARD,...await snapshot(env,user.id)});
     }
     if(action==='heroUpgrade') {
