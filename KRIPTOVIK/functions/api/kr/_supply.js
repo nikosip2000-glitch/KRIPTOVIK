@@ -23,6 +23,7 @@ async function ensureKREconomyOnce(env){
     source TEXT NOT NULL,description TEXT NOT NULL,reference_id TEXT NOT NULL UNIQUE,
     created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_kr_transactions_user_created ON kv_kr_transactions(user_id,created_at DESC)').run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_treasury(
     id TEXT PRIMARY KEY CHECK(id='default'),balance INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL
   )`).run();
