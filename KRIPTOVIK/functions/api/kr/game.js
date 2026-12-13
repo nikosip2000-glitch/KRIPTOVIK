@@ -25,6 +25,12 @@ const MISSIONS = [
   { id: 'tap-10000000', title: 'Повелитель монеты', description: 'Набери 10 000 000 очков за всё время', target: 10000000, reward: 350 },
   { id: 'tap-25000000', title: 'KR TAP бессмертный', description: 'Набери 25 000 000 очков за всё время', target: 25000000, reward: 750 }
 ];
+const HERO_LEVELS = [
+  {level:1,title:'KR-стажёр',description:'Автоматически добывает 100 очков в час',cost:5,rate:100},
+  {level:2,title:'KR-оператор',description:'Автоматически добывает 300 очков в час',cost:15,rate:300},
+  {level:3,title:'KR-инженер',description:'Автоматически добывает 800 очков в час',cost:40,rate:800},
+  {level:4,title:'KR-магнат',description:'Автоматически добывает 2 000 очков в час',cost:100,rate:2000}
+];
 const SKINS = [
   { id: 'classic', title: 'Классика KR', description: 'Фирменное золотое свечение', cost: 0, filter: 'none' },
   { id: 'emerald', title: 'Изумруд', description: 'Глубокое зелёное сияние', cost: 8, filter: 'hue-rotate(75deg) saturate(1.25)' },
@@ -80,6 +86,8 @@ async function ensureTablesOnce(env) {
   if(!profileCols?.has('active_skin')) await db.prepare("ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN active_skin TEXT NOT NULL DEFAULT 'classic'").run();
   if(!profileCols?.has('combo_count')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN combo_count INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('last_tap_at')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN last_tap_at INTEGER NOT NULL DEFAULT 0').run();
+  if(!profileCols?.has('hero_level')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_level INTEGER NOT NULL DEFAULT 0').run();
+  if(!profileCols?.has('hero_last_collect')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_last_collect INTEGER NOT NULL DEFAULT 0').run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
 
   // Migrate old game progress without changing or deleting any legacy rows.
@@ -166,6 +174,11 @@ async function snapshot(env,userId) {
     comboCount:Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0,
     comboMultiplier:Math.min(5,1+Math.floor((Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0)/10)),
     activeSkin:SKINS.some(x=>x.id===profile?.active_skin)?profile.active_skin:'classic',
+    heroLevel:Math.max(0,Math.min(4,Number(profile?.hero_level||0))),
+    heroRate:HERO_LEVELS[Math.max(0,Math.min(4,Number(profile?.hero_level||0)))-1]?.rate||0,
+    heroNext:HERO_LEVELS[Math.max(0,Math.min(4,Number(profile?.hero_level||0))) ]||null,
+    heroReadyAt:Number(profile?.hero_last_collect||t),
+    heroPending:Math.floor(Math.min(8*3600,Math.max(0,t-Number(profile?.hero_last_collect||t)))*(HERO_LEVELS[Math.max(0,Math.min(4,Number(profile?.hero_level||0)))-1]?.rate||0)/3600),
     skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
@@ -328,6 +341,44 @@ export async function onRequestPost({request,env}) {
       ]);
       if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или восстановление уже обработано.'},409);
       return json({ok:true,spentKR:price,...await snapshot(env,user.id)});
+    }
+    if(action==='heroUpgrade') {
+      const current=await env.DB.prepare('SELECT hero_level FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
+      const level=Math.max(0,Math.min(4,Number(current?.hero_level||0)));
+      const next=HERO_LEVELS[level];
+      if(!next)return json({...await snapshot(env,user.id),ok:false,error:'Все герои уже наняты.'},409);
+      const ref='kr-game-hero:'+user.id+':'+next.level;
+      const description='Найм героя KR TAP: '+next.title;
+      const results=await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=? AND NOT EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)").bind(user.id,next.cost,'СЖИГАНИЕ KR • '+description,ref,t,user.id,next.cost,ref),
+        env.DB.prepare("INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at) SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)").bind(user.id,next.cost,description,ref,t,ref),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET hero_level=?,hero_last_collect=CASE WHEN hero_level=0 THEN ? ELSE hero_last_collect END,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND hero_level=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(next.level,t,next.cost,t,user.id,level,ref)
+      ]);
+      if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или герой уже нанят.'},409);
+      return json({ok:true,heroHired:next.title,...await snapshot(env,user.id)});
+    }
+    if(action==='heroCollect') {
+      const profile=await env.DB.prepare('SELECT hero_level,hero_last_collect FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
+      const level=Math.max(0,Math.min(4,Number(profile?.hero_level||0)));
+      const rate=HERO_LEVELS[level-1]?.rate||0;
+      if(!rate)return json({...await snapshot(env,user.id),ok:false,error:'Сначала найми героя.'},409);
+      const previous=Math.max(0,Number(profile?.hero_last_collect||t));
+      const earned=Math.floor(Math.min(8*3600,Math.max(0,t-previous))*rate/3600);
+      if(earned<1)return json({...await snapshot(env,user.id),ok:false,error:'Герой ещё собирает очки. Загляни чуть позже.'},409);
+      const claimId='hero:'+user.id+':'+previous;
+      const results=await env.DB.batch([
+        env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_claims_v2(claim_id,user_id,claim_type,reward,processed,created_at) VALUES(?,?,?,?,0,?)').bind(claimId,user.id,'hero:'+previous,earned,t),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET hero_last_collect=?,updated_at=? WHERE user_id=? AND hero_last_collect=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(t,t,user.id,previous,claimId),
+        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_profile_v3 WHERE user_id=? AND hero_last_collect=? ) AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(earned,earned,user.id,user.id,t,claimId),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER)-daily_kr_paid,'reward','Награда KR TAP за пассивный доход героя',
+          'kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
+          FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND CAST(day_points/? AS INTEGER)>daily_kr_paid`).bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
+        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER) WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)').bind(POINTS_PER_KR,user.id,POINTS_PER_KR),
+        env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
+      ]);
+      if(!results?.[0]?.meta?.changes||!results?.[1]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Доход уже собран или не удалось сохранить.'},409);
+      return json({ok:true,heroEarned:earned,...await snapshot(env,user.id)});
     }
     if(action==='skin') {
       const skin=SKINS.find(x=>x.id===String(body.skinId||''));
