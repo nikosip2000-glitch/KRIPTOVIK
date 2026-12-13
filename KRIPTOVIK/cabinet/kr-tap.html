@@ -529,8 +529,12 @@ async function api(action,data={}){
  try{r=await fetch('/api/kr/game',{...init,signal:controller.signal});d=await r.json().catch(()=>({ok:false,error:'Сервер вернул некорректный ответ.'}));}
  catch(error){if(error&&error.name==='AbortError')throw new Error('Игровой сервер не ответил за 15 секунд. Нажми «Повторить».');throw new Error('Не удалось связаться с игровым сервером. Проверь интернет.');}
  finally{clearTimeout(timeout)}
- if(d&&d.state){game=d;paint();}
  if(!r.ok||!d.ok)throw new Error(d.error||'Ошибка соединения с игрой.');
+ if(action==='heroHit'){
+  if(d.hit&&game?.state){game.state.points_total=Number(d.points||0);game.state.day_points=Number(d.today||0);paint();}
+  return d;
+ }
+ if(d&&d.state){game=d;paint();}
  game=d;paint();return d;
 }
 function effect(e){
@@ -698,7 +702,7 @@ setInterval(async()=>{
  if(!game){start();return}
  try{await api('state');if(queue>0)flush();}
  catch(e){status(e.message,true,true);if(!game){$('connectionNotice').hidden=false;$('connectionText').textContent=e.message}}
-},5000);
+},30000);
 })();
 
 </script></body></html>
