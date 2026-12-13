@@ -19,7 +19,11 @@ const MISSIONS = [
   { id: 'tap-100000', title: 'На орбите', description: 'Набери 100 000 очков за всё время', target: 100000, reward: 10 },
   { id: 'tap-250000', title: 'Золотой темп', description: 'Набери 250 000 очков за всё время', target: 250000, reward: 20 },
   { id: 'tap-500000', title: 'Повелитель KR', description: 'Набери 500 000 очков за всё время', target: 500000, reward: 35 },
-  { id: 'tap-1000000', title: 'Легенда KR TAP', description: 'Набери 1 000 000 очков за всё время', target: 1000000, reward: 75 }
+  { id: 'tap-1000000', title: 'Легенда KR TAP', description: 'Набери 1 000 000 очков за всё время', target: 1000000, reward: 75 },
+  { id: 'tap-2500000', title: 'Миллионер темпа', description: 'Набери 2 500 000 очков за всё время', target: 2500000, reward: 125 },
+  { id: 'tap-5000000', title: 'Золотой чемпион', description: 'Набери 5 000 000 очков за всё время', target: 5000000, reward: 200 },
+  { id: 'tap-10000000', title: 'Повелитель монеты', description: 'Набери 10 000 000 очков за всё время', target: 10000000, reward: 350 },
+  { id: 'tap-25000000', title: 'KR TAP бессмертный', description: 'Набери 25 000 000 очков за всё время', target: 25000000, reward: 750 }
 ];
 const SKINS = [
   { id: 'classic', title: 'Классика KR', description: 'Фирменное золотое свечение', cost: 0, filter: 'none' },
@@ -74,6 +78,8 @@ async function ensureTablesOnce(env) {
   const profileCols=await tableColumns(db,'kv_kr_game_profile_v3');
   if(!profileCols?.has('burned_kr')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN burned_kr INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('active_skin')) await db.prepare("ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN active_skin TEXT NOT NULL DEFAULT 'classic'").run();
+  if(!profileCols?.has('combo_count')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN combo_count INTEGER NOT NULL DEFAULT 0').run();
+  if(!profileCols?.has('last_tap_at')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN last_tap_at INTEGER NOT NULL DEFAULT 0').run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
 
   // Migrate old game progress without changing or deleting any legacy rows.
@@ -157,6 +163,8 @@ async function snapshot(env,userId) {
     boostUntil:boostActive?Number(profile.boost_until):0,
     boostMultiplier:boostActive?Number(profile.boost_multiplier||1):1,
     burnedKR:Math.trunc(Number(profile?.burned_kr||0)),
+    comboCount:Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0,
+    comboMultiplier:Math.min(5,1+Math.floor((Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0)/10)),
     activeSkin:SKINS.some(x=>x.id===profile?.active_skin)?profile.active_skin:'classic',
     skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
@@ -187,8 +195,12 @@ export async function onRequestPost({request,env}) {
     if(action==='tap') {
       const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
       if(count>Number(state.energy||0))return json({...await snapshot(env,user.id),ok:false,error:'Энергия закончилась. Она автоматически восстанавливается.'},409);
-      const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
+      const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier,combo_count,last_tap_at FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
       const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(3,Number(profile.boost_multiplier)||1)):1;
+      const comboBefore=Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0;
+      const comboAfter=comboBefore+count;
+      const comboMultiplier=Math.min(5,1+Math.floor(comboAfter/10));
+      const pointsEarned=count*Number(state.tap_power)*multiplier*comboMultiplier;
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
       if(!requestId)return json({ok:false,error:'Нет идентификатора нажатия.'},400);
       const claimId='tap:'+user.id+':'+requestId;
@@ -199,7 +211,7 @@ export async function onRequestPost({request,env}) {
           points_total=points_total+CAST(? AS INTEGER),day_points=day_points+CAST(? AS INTEGER),day_taps=day_taps+?,total_taps=total_taps+?,energy=energy-?,energy_updated=?
           WHERE user_id=? AND day_key=? AND energy>=? AND EXISTS(
             SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)`)
-          .bind(count*Number(state.tap_power)*multiplier,count*Number(state.tap_power)*multiplier,count,count,count,t,user.id,day,count,claimId),
+          .bind(pointsEarned,pointsEarned,count,count,count,t,user.id,day,count,claimId),
         env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
           SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER) - daily_kr_paid,'reward',
           'Награда KR TAP за майнинг','kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
@@ -208,6 +220,7 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare(`UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER)
           WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)`)
           .bind(POINTS_PER_KR,user.id,POINTS_PER_KR),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET combo_count=?,last_tap_at=?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(comboAfter,t,t,user.id,claimId),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
       if(!results?.[1]?.meta?.changes) {
