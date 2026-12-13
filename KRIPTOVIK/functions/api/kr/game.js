@@ -107,7 +107,7 @@ async function ensureTablesOnce(env) {
   if(!profileCols?.has('hero_last_collect')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_last_collect INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('combo_bonus')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN combo_bonus INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('hero_storage_hours')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_storage_hours INTEGER NOT NULL DEFAULT 8').run();
-  await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
+  // User profile rows are created lazily for the authenticated user below.
   // Older deployments may already have this table with a legacy schema.
   // CREATE TABLE IF NOT EXISTS does not update an existing table's columns.
   const existingHeroCols=await tableColumns(db,'kv_kr_game_heroes');
@@ -131,6 +131,11 @@ async function ensureTablesOnce(env) {
   if(!heroCols.has('speed_level')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN speed_level INTEGER NOT NULL DEFAULT 1').run();
   if(!heroCols.has('last_attack_at')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN last_attack_at INTEGER NOT NULL DEFAULT 0').run();
   if(!heroCols.has('updated_at')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0').run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_migrations(
+    migration_id TEXT PRIMARY KEY, applied_at INTEGER NOT NULL
+  )`).run();
+  const gameMigration=await db.prepare('SELECT migration_id FROM kv_kr_game_migrations WHERE migration_id=?').bind('kr-tap-legacy-v1').first();
+  if(!gameMigration){
   // Avoid D1/SQLite compound-SELECT limits: seed each legacy hero with
   // a small parameterized INSERT rather than one UNION ALL chain.
   const heroMigrationTime=now();
@@ -182,8 +187,9 @@ async function ensureTablesOnce(env) {
       SELECT 'legacy:'||id,user_id,'legacy:'||task_id,${reward},1,${created}
       FROM kv_kr_game_claims WHERE id IS NOT NULL AND user_id IS NOT NULL`).run();
   }
-  await db.prepare(`INSERT OR IGNORE INTO kv_kr_game_state_v2(user_id,day_key,energy_updated)
-    SELECT id,?,? FROM kv_users`).bind(dayKey(),now()).run();
+  // State and profile rows are initialized lazily for each active user.
+  await db.prepare('INSERT OR IGNORE INTO kv_kr_game_migrations(migration_id,applied_at) VALUES(?,?)').bind('kr-tap-legacy-v1',now()).run();
+  }
 }
 let tablesReadyPromise=null;
 async function ensureTables(env){
@@ -207,7 +213,8 @@ async function loadState(env, userId) {
 async function snapshot(env,userId) {
   const s=await loadState(env,userId);
   const bal=await env.DB.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM kv_kr_transactions WHERE user_id=?').bind(userId).first();
-  const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%' OR claim_type LIKE 'skin:%')").bind(userId).all();
+  const currentDay=dayKey();
+  const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type='daily:'||? OR claim_type LIKE 'dailyquest:'||?||':%' OR claim_type LIKE 'mission:%' OR claim_type LIKE 'skin:%')").bind(userId,currentDay,currentDay).all();
   const claimed=new Set((claims.results||[]).map(x=>x.claim_type));
   const profile=await env.DB.prepare('SELECT * FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(userId).first();
   const heroRows=await env.DB.prepare('SELECT hero_level,damage,speed_ms,power_level,speed_level,last_attack_at FROM kv_kr_game_heroes WHERE user_id=? ORDER BY hero_level').bind(userId).all();
@@ -254,6 +261,7 @@ export async function onRequestGet({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) VALUES(?,?)').bind(user.id,now()).run();
     return json(await snapshot(env,user.id));
   } catch(e) { return json({ok:false,error:String(e?.message||'Не удалось загрузить KR TAP.')},500); }
 }
@@ -262,10 +270,11 @@ export async function onRequestPost({request,env}) {
     if(!env.DB)return json({ok:false,error:'База данных не подключена.'},503);
     const user=await currentUser(request,env); if(!user)return json({ok:false,error:'Необходима авторизация.'},401);
     await ensureTables(env);
+    await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) VALUES(?,?)').bind(user.id,now()).run();
     const body=await request.json().catch(()=>({}));
     const action=String(body.action||'');
     const t=now(),day=dayKey();
-    let state=await loadState(env,user.id);
+    let state=action==='heroHit'?null:await loadState(env,user.id);
     if(action==='tap') {
       const count=Math.max(1,Math.min(50,Math.trunc(Number(body.count)||1)));
       const requestId=String(body.requestId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
@@ -428,7 +437,7 @@ export async function onRequestPost({request,env}) {
       if(!hero)return json({ok:false,error:'Герой ещё не нанят.'},404);
       const interval=Math.max(700,Math.min(10000,Number(hero.speed_ms)||3350));
       const hit=await env.DB.prepare('UPDATE kv_kr_game_heroes SET last_attack_at=?,updated_at=? WHERE user_id=? AND hero_level=? AND last_attack_at<=?').bind(t,t,user.id,heroId,t-interval).run();
-      if(!hit?.meta?.changes)return json({ok:true,hit:false,...await snapshot(env,user.id)});
+      if(!hit?.meta?.changes)return json({ok:true,hit:false});
       const damage=Math.max(1,Math.trunc(Number(hero.damage)||1));
       const results=await env.DB.batch([
         env.DB.prepare('UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+? WHERE user_id=?').bind(damage,damage,user.id),
@@ -439,7 +448,8 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare('UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER) WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)').bind(POINTS_PER_KR,user.id,POINTS_PER_KR)
       ]);
       if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Не удалось начислить удар героя.'},500);
-      return json({ok:true,heroHit:heroId,heroPoints:damage,...await snapshot(env,user.id)});
+      const totals=await env.DB.prepare('SELECT points_total,day_points FROM kv_kr_game_state_v2 WHERE user_id=?').bind(user.id).first();
+      return json({ok:true,hit:true,heroHit:heroId,heroPoints:damage,points:Number(totals?.points_total||0),today:Number(totals?.day_points||0)});
     }
     if(action==='heroStatUpgrade') {
       const heroId=Math.max(1,Math.min(8,Math.trunc(Number(body.heroId)||0))),stat=String(body.stat||'');
