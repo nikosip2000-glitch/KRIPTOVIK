@@ -234,11 +234,11 @@ export async function onRequestPost({request,env}) {
       const previousClaim=await env.DB.prepare('SELECT processed FROM kv_kr_game_claims_v2 WHERE claim_id=?').bind(claimId).first();
       if(Number(previousClaim?.processed||0)===1)return json({ok:true,duplicate:true,...await snapshot(env,user.id)});
       if(count>Number(state.energy||0))return json({...await snapshot(env,user.id),ok:false,error:'Энергия закончилась. Она автоматически восстанавливается.'},409);
-      const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier,combo_count,last_tap_at FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
+      const profile=await env.DB.prepare('SELECT boost_until,boost_multiplier,combo_count,last_tap_at,combo_bonus FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
       const multiplier=Number(profile?.boost_until||0)>t?Math.max(1,Math.min(5,Number(profile.boost_multiplier)||1)):1;
       const comboBefore=Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0;
       const comboAfter=comboBefore+count;
-      const comboBonus=Math.max(0,Math.min(3,Number((await env.DB.prepare('SELECT combo_bonus FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first())?.combo_bonus||0)));
+      const comboBonus=Math.max(0,Math.min(3,Number(profile?.combo_bonus||0)));
       const comboMultiplier=Math.min(5,1+Math.floor(comboAfter/10)+comboBonus);
       const pointsEarned=count*Number(state.tap_power)*multiplier*comboMultiplier;
       const results=await env.DB.batch([
