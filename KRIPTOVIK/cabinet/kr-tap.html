@@ -224,10 +224,13 @@ html,body{background-color:#172344;background-image:radial-gradient(ellipse at 1
 .hero-battle-hud b{font-size:9px;color:#fff0c8}
 .hero-battle-hud small{font-size:8px;color:#a8d7a8}
 .hero-fighter::before{content:"⚔️";position:absolute;right:-11px;top:0;font-size:15px;opacity:0;transform:rotate(-60deg) scale(.5);transform-origin:left center;animation:heroSword 3.35s ease-in-out infinite;animation-delay:var(--hero-delay);filter:drop-shadow(0 0 5px #ffe08a)}
-.hero-hit-flash::after{content:"БАЦ!";position:absolute;left:50%;top:50%;font-size:16px;line-height:1;font-weight:1000;color:#fff0a8;text-shadow:0 0 8px #ff9e22,0 2px 4px #000;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.4)}
+.hero-hit-flash::after{content:"ЁУ!";position:absolute;left:50%;top:50%;font-size:16px;line-height:1;font-weight:1000;color:#fff0a8;text-shadow:0 0 8px #ff9e22,0 2px 4px #000;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.4)}
 .hero-hit-flash.hit::after{animation:hitWord .42s ease-out}
 @keyframes heroSword{0%,38%,60%,100%{opacity:0;transform:rotate(-60deg) scale(.5)}44%,52%{opacity:1;transform:rotate(25deg) scale(1.15)}}
 @keyframes hitWord{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-12deg)}35%{opacity:1;transform:translate(-50%,-95%) scale(1.25) rotate(7deg)}100%{opacity:0;transform:translate(-50%,-155%) scale(.85) rotate(0)}}
+@keyframes heroPointsPop{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-58px) scale(.9)}}
+.hero-points-pop{position:absolute;z-index:8;pointer-events:none;font-size:clamp(16px,4vw,23px);font-weight:1000;color:#fff0a6;text-shadow:0 0 12px #f4b52a,0 2px 5px #000;animation:heroPointsPop .82s ease-out forwards}
+.hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0;color:#e8d8b8;font-size:10px}.hero-stats span{padding:7px;border-radius:9px;background:#120f0b55;border:1px solid #e8b44a30}.hero-stats b{color:#ffe08a}.hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hero-actions .btn{width:100%;white-space:normal}.hero-team-summary{padding:10px;margin-bottom:9px;border-radius:12px;background:#20180f;border:1px solid #d6a34455;color:#d9c69e;font-size:11px}.hero-team-summary b{color:#ffe08a}
 @keyframes hudEnter{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:390px){.hero-fighter{width:42px;height:42px;border-radius:13px}.hero-fighter .hero-name{font-size:6px}.hero-battle-empty{bottom:25px;font-size:7px;padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){.stage::before,.stage::after,.stage-aura,.hero-fighter,.hero-fighter::after,.hero-battle-empty{animation:none!important}.hero-hit-flash.hit,.coin-button.hero-struck{animation:none!important}}
@@ -385,7 +388,7 @@ html,body{background-color:#090909!important;background-image:radial-gradient(el
 const $=id=>document.getElementById(id),fmt=n=>Math.max(0,Math.trunc(Number(n)||0)).toLocaleString('ru-RU');
 const dailyStreakWidget=document.querySelector('.streak');
 if(dailyStreakWidget&&$('dailyStreakSlot'))$('dailyStreakSlot').append(dailyStreakWidget);
-let game=null,queue=0,sending=false,loading=false,pendingBatch=null,soundOn=false,audioContext=null,battleLevel=-1;
+let game=null,queue=0,sending=false,loading=false,pendingBatch=null,soundOn=false,audioContext=null,battleLevel=-1,battleSignature='';
 try{const saved=JSON.parse(localStorage.getItem('krTapPendingV1')||'null');if(saved&&typeof saved==='object'){queue=Math.max(0,Math.min(5000,Math.trunc(Number(saved.queue)||0)));if(saved.pendingBatch&&/^[a-zA-Z0-9_-]{1,80}$/.test(String(saved.pendingBatch.requestId||'')))pendingBatch={count:Math.max(1,Math.min(50,Math.trunc(Number(saved.pendingBatch.count)||1))),requestId:String(saved.pendingBatch.requestId)};}}catch{}
 function savePending(){try{localStorage.setItem('krTapPendingV1',JSON.stringify({queue,pendingBatch}));}catch{}}
 const button=$('coinButton'),stage=$('stage'),layer=$('floatLayer');
@@ -459,60 +462,48 @@ function renderSkins(){
 }
 function renderHeroBattle(){
  const state=game?.state;if(!state)return;
- const level=Math.max(0,Math.min(8,Number(state.heroLevel||0)));
+ const heroes=(state.heroes||[]).filter(hero=>hero.unlocked);
  const root=$('heroBattle'),empty=$('heroBattleEmpty'),fighters=$('heroBattleFighters');
  if(!root||!fighters)return;
- empty.hidden=level>0;
- $('heroBattleHud').hidden=level<1;
- root.classList.toggle('has-heroes',level>0);
- if(level===battleLevel)return;
- battleLevel=level;
- fighters.innerHTML='';
- if(level<1)return;
- const hired=(state.heroes||[]).filter(hero=>hero.unlocked).slice(0,8);
- $('heroBattleCount').textContent=hired.length+' ГЕРОЕВ';
- $('heroBattleRate').textContent='+'+fmt(state.heroRate||0)+' очков / час';
- const rect=stage.getBoundingClientRect(),coinRect=$('coinButton').getBoundingClientRect();
- const centerX=rect.width/2,centerY=rect.height/2;
- const coinRadius=Math.min(coinRect.width,coinRect.height)*.48;
- const radiusX=Math.min(rect.width*.43,coinRect.width*.88+18);
- const radiusY=Math.min(rect.height*.39,coinRect.height*.83+16);
- hired.forEach((hero,index)=>{
-  const angle=(-Math.PI/2)+(Math.PI*2*index/Math.max(1,hired.length));
-  const x=centerX+Math.cos(angle)*radiusX,y=centerY+Math.sin(angle)*radiusY;
-  const targetDistance=coinRadius+7,dx=centerX-x,dy=centerY-y,distance=Math.max(1,Math.hypot(dx,dy));
-  const targetX=dx/distance*targetDistance,targetY=dy/distance*targetDistance;
+ empty.hidden=heroes.length>0;$('heroBattleHud').hidden=heroes.length<1;root.classList.toggle('has-heroes',heroes.length>0);
+ const signature=JSON.stringify(heroes.map(h=>[h.level,h.damage,h.speedMs,h.powerLevel,h.speedLevel]));
+ if(signature===battleSignature)return;battleSignature=signature;
+ if(window.__krHeroTimers)window.__krHeroTimers.forEach(id=>{clearTimeout(id);clearInterval(id)});
+ window.__krHeroTimers=[];fighters.innerHTML='';if(!heroes.length)return;
+ $('heroBattleCount').textContent=heroes.length+' ГЕРОЕВ';$('heroBattleRate').textContent='+'+fmt(state.heroRate||0)+' очков / час';
+ const rect=stage.getBoundingClientRect(),coinRect=$('coinButton').getBoundingClientRect(),centerX=rect.width/2,centerY=rect.height/2,coinRadius=Math.min(coinRect.width,coinRect.height)*.48;
+ const radiusX=Math.min(rect.width*.43,coinRect.width*.88+18),radiusY=Math.min(rect.height*.39,coinRect.height*.83+16);
+ heroes.forEach((hero,index)=>{
+  const angle=(-Math.PI/2)+(Math.PI*2*index/Math.max(1,heroes.length)),x=centerX+Math.cos(angle)*radiusX,y=centerY+Math.sin(angle)*radiusY,dx=centerX-x,dy=centerY-y,distance=Math.max(1,Math.hypot(dx,dy)),targetDistance=coinRadius+7;
   const fighter=document.createElement('div');fighter.className='hero-fighter';
-  fighter.style.setProperty('--hero-x',(x/rect.width*100)+'%');
-  fighter.style.setProperty('--hero-y',(y/rect.height*100)+'%');
-  fighter.style.setProperty('--hero-dx',(targetX)+'px');fighter.style.setProperty('--hero-dy',(targetY)+'px');
-  fighter.style.setProperty('--hero-tilt',(index%2===0?'12deg':'-12deg'));
-  fighter.style.setProperty('--hero-delay',(-index*.42)+'s');
-  fighter.innerHTML='<span class="hero-avatar">'+hero.icon+'</span><span class="hero-name">'+hero.title.replace('KR-','')+'</span><span class="hero-level">'+hero.level+'</span>';
-  fighters.append(fighter);
+  fighter.style.setProperty('--hero-x',(x/rect.width*100)+'%');fighter.style.setProperty('--hero-y',(y/rect.height*100)+'%');
+  fighter.style.setProperty('--hero-dx',(dx/distance*targetDistance)+'px');fighter.style.setProperty('--hero-dy',(dy/distance*targetDistance)+'px');
+  fighter.style.setProperty('--hero-tilt',(index%2===0?'12deg':'-12deg'));fighter.style.setProperty('--hero-delay',(-index*.42)+'s');
+  const cycle=Math.max(700,Number(hero.speedMs)||3350);fighter.style.animationDuration=cycle+'ms';
+  fighter.innerHTML='<span class="hero-avatar">'+hero.icon+'</span><span class="hero-name">'+hero.title.replace('KR-','')+'</span><span class="hero-level">'+hero.level+'</span>';fighters.append(fighter);
   const impact=()=>{
-   const flash=$('heroHitFlash'),coin=$('coinButton');
-   if(flash){flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit');}
-   if(coin){coin.classList.remove('hero-struck');void coin.offsetWidth;coin.classList.add('hero-struck');}
+   const flash=$('heroHitFlash'),coin=$('coinButton');if(flash){flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit')}
+   if(coin){coin.classList.remove('hero-struck');void coin.offsetWidth;coin.classList.add('hero-struck')}
+   const pop=document.createElement('span');pop.className='hero-points-pop';pop.textContent='+'+fmt(hero.damage);pop.style.left='50%';pop.style.top='43%';stage.append(pop);setTimeout(()=>pop.remove(),850);
+   api('heroHit',{heroId:hero.level}).catch(()=>{});
   };
-  const cycle=3350,hitAt=cycle*.43,elapsed=(index*.42*1000)%cycle;
-  const firstHit=(hitAt-elapsed+cycle)%cycle;
-  setTimeout(impact,firstHit);
-  fighter.addEventListener('animationiteration',()=>setTimeout(impact,hitAt));
+  const hitAt=cycle*.43,elapsed=(index*.42*1000)%cycle,firstHit=(hitAt-elapsed+cycle)%cycle;
+  window.__krHeroTimers.push(setTimeout(impact,firstHit));
+  fighter.addEventListener('animationiteration',()=>window.__krHeroTimers.push(setTimeout(impact,hitAt)));
  });
 }
 function renderHero(){
- const s=game.state,level=Number(s.heroLevel||0),next=s.heroNext,rate=Number(s.heroRate||0),pending=Number(s.heroPending||0),heroes=s.heroes||[];
- const current=heroes.find(x=>x.level===level),nextIcon=next?.icon||'🌟';
- const roster=heroes.map(h=>'<div class="hero-tier '+(h.current?'current':h.unlocked?'unlocked':'')+'"><b>'+h.icon+' '+h.title+'</b><small>'+fmt(h.rate)+' очков / час · цена '+fmt(h.cost)+' KR</small><div class="tier-status">'+(h.current?'ТЕКУЩИЙ ГЕРОЙ':h.unlocked?'НАНЯТ':'ЗАКРЫТ · УРОВЕНЬ '+h.level)+'</div></div>').join('');
- $('heroPanel').innerHTML='<div class="hero-top"><b>'+(current?current.icon+' '+current.title:'🧑‍🚀 ТВОЙ ПЕРВЫЙ ГЕРОЙ')+'</b><span class="hero-rate">'+fmt(rate)+' очков / час</span></div>'+
- '<div class="hero-pending">+'+fmt(pending)+' очков</div><small>Команда добывает очки, пока ты не в игре. Можно накопить до '+fmt(s.heroStorageHours||8)+' часов дохода. Собирай его регулярно, чтобы не терять новые начисления.</small>'+
- '<div class="hero-actions">'+(level>0?'<button class="btn" id="heroCollect" '+(pending<1?'disabled':'')+'>СОБРАТЬ '+fmt(pending)+' ОЧКОВ</button>':'')+
- (next?'<button class="btn" data-hero-upgrade>'+fmt(next.cost)+' KR · '+(level===0?'НАНЯТЬ ГЕРОЯ':'НАНЯТЬ СЛЕДУЮЩЕГО')+'</button>':'<div class="hero-max">👑 ВСЯ КОМАНДА СОБРАНА</div>')+'</div>'+
- '<div class="hero-roster">'+roster+'</div>';
- const upgrade=document.querySelector('[data-hero-upgrade]'),collect=$('heroCollect');
- if(upgrade)upgrade.addEventListener('click',async()=>{upgrade.disabled=true;try{await api('heroUpgrade');status('Новый герой нанят!')}catch(e){status(e.message,true)}finally{upgrade.disabled=false}});
- if(collect)collect.addEventListener('click',async()=>{collect.disabled=true;try{await api('heroCollect');status('Команда принесла '+fmt(pending)+' очков!')}catch(e){status(e.message,true)}finally{collect.disabled=false}});
+ const s=game.state,heroes=s.heroes||[],hired=heroes.filter(h=>h.unlocked),next=heroes.find(h=>!h.unlocked);
+ const cards=hired.map(h=>{
+  const powerCost=Math.max(1,Math.trunc(3*Math.pow(Math.max(1,h.powerLevel||1),1.55))),speedCost=Math.max(1,Math.trunc(4*Math.pow(Math.max(1,h.speedLevel||1),1.6)));
+  return '<div class="hero-panel"><div class="hero-top"><b>'+h.icon+' '+h.title+'</b><span class="hero-rate">ГЕРОЙ '+h.level+'</span></div>'+
+   '<div class="hero-stats"><span>💥 Удар: <b>'+fmt(h.damage)+'</b> очков</span><span>⚡ Интервал: <b>'+(h.speedMs/1000).toFixed(2)+'</b> сек</span><span>🎯 Сила: <b>'+h.powerLevel+'</b></span><span>🚀 Скорость: <b>'+h.speedLevel+'</b></span></div>'+
+   '<div class="hero-actions"><button class="btn" data-hero-stat="power" data-hero-id="'+h.level+'">'+fmt(powerCost)+' KR · СИЛА УДАРА</button><button class="btn" data-hero-stat="speed" data-hero-id="'+h.level+'" '+(h.speedMs<=700?'disabled':'')+'>'+(h.speedMs<=700?'МАКС. СКОРОСТЬ':fmt(speedCost)+' KR · СКОРОСТЬ')+'</button></div></div>';
+ }).join('');
+ const hire=next?'<div class="hero-panel"><div class="hero-top"><b>'+next.icon+' '+next.title+'</b><span class="hero-rate">НОВЫЙ БОЕЦ</span></div><small>'+next.description+'</small><button class="btn" data-hero-hire>'+fmt(next.cost)+' KR · НАНЯТЬ ГЕРОЯ</button></div>':'<div class="hero-max">👑 ВСЯ КОМАНДА СОБРАНА</div>';
+ $('heroPanel').innerHTML='<div class="panel-head"><div><h2>⚔️ МОЯ КОМАНДА</h2><p>Каждый герой бьёт монету и приносит очки автоматически.</p></div></div><div class="hero-team-summary">Нанято героев: <b>'+hired.length+'/8</b> · Доход: <b>+'+fmt(s.heroRate||0)+' очков/час</b></div>'+cards+hire;
+ $('heroPanel').querySelectorAll('[data-hero-stat]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await api('heroStatUpgrade',{heroId:Number(button.dataset.heroId),stat:button.dataset.heroStat});status('Герой улучшен!')}catch(e){status(e.message,true)}finally{button.disabled=false}}));
+ const hireButton=$('heroPanel').querySelector('[data-hero-hire]');if(hireButton)hireButton.addEventListener('click',async()=>{hireButton.disabled=true;try{await api('heroUpgrade');status('Новый герой нанят!')}catch(e){status(e.message,true)}finally{hireButton.disabled=false}});
 }
 function renderUpgrades(){
  const s=game.state,power=Math.max(0,Number(s.tapPower)-1),powerCost=Math.max(1,Math.trunc(25*Math.pow(power+1,1.35)));

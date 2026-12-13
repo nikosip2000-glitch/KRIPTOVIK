@@ -108,6 +108,18 @@ async function ensureTablesOnce(env) {
   if(!profileCols?.has('combo_bonus')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN combo_bonus INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('hero_storage_hours')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_storage_hours INTEGER NOT NULL DEFAULT 8').run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_heroes(
+    user_id TEXT NOT NULL, hero_level INTEGER NOT NULL, damage INTEGER NOT NULL DEFAULT 1,
+    speed_ms INTEGER NOT NULL DEFAULT 3350, power_level INTEGER NOT NULL DEFAULT 1,
+    speed_level INTEGER NOT NULL DEFAULT 1, last_attack_at INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id,hero_level),
+    FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
+  )`).run();
+  await db.prepare(`INSERT OR IGNORE INTO kv_kr_game_heroes(user_id,hero_level,updated_at)
+    SELECT p.user_id,h.level,? FROM kv_kr_game_profile_v3 p
+    JOIN (SELECT 1 AS level UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+      UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8) h
+    ON h.level<=p.hero_level`).bind(now()).run();
 
   // Migrate old game progress without changing or deleting any legacy rows.
   const legacyState = await tableColumns(db, 'kv_kr_game_state');
@@ -179,6 +191,15 @@ async function snapshot(env,userId) {
   const claims=await env.DB.prepare("SELECT claim_type FROM kv_kr_game_claims_v2 WHERE user_id=? AND processed=1 AND (claim_type LIKE 'daily:%' OR claim_type LIKE 'dailyquest:%' OR claim_type LIKE 'mission:%' OR claim_type LIKE 'skin:%')").bind(userId).all();
   const claimed=new Set((claims.results||[]).map(x=>x.claim_type));
   const profile=await env.DB.prepare('SELECT * FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(userId).first();
+  const heroRows=await env.DB.prepare('SELECT hero_level,damage,speed_ms,power_level,speed_level,last_attack_at FROM kv_kr_game_heroes WHERE user_id=? ORDER BY hero_level').bind(userId).all();
+  const heroByLevel=new Map((heroRows.results||[]).map(h=>[Number(h.hero_level),h]));
+  const hiredHeroes=HERO_LEVELS.map(h=>{
+    const row=heroByLevel.get(h.level);
+    return {...h,unlocked:!!row,current:Number(profile?.hero_level||0)===h.level,
+      damage:Number(row?.damage||1),speedMs:Number(row?.speed_ms||3350),
+      powerLevel:Number(row?.power_level||1),speedLevel:Number(row?.speed_level||1),
+      attackRate:row?Math.round(3600000/Math.max(700,Number(row.speed_ms||3350))):0};
+  });
   const t=now();
   const boostActive=Number(profile?.boost_until||0)>t;
   const points=Number(s.points_total);
@@ -194,13 +215,13 @@ async function snapshot(env,userId) {
     comboBonus:Math.max(0,Math.min(3,Number(profile?.combo_bonus||0))),
     comboMultiplier:Math.min(5,1+Math.floor((Number(profile?.last_tap_at||0)>=t-4?Number(profile?.combo_count||0):0)/10)+Math.max(0,Math.min(3,Number(profile?.combo_bonus||0)))),
     heroStorageHours:Math.max(8,Math.min(24,Number(profile?.hero_storage_hours||8))),
-    heroes:HERO_LEVELS.map(h=>({...h,unlocked:Math.max(0,Math.min(8,Number(profile?.hero_level||0)))>=h.level,current:Math.max(0,Math.min(8,Number(profile?.hero_level||0)))===h.level})),
+    heroes:hiredHeroes,
     activeSkin:SKINS.some(x=>x.id===profile?.active_skin)?profile.active_skin:'classic',
     heroLevel:Math.max(0,Math.min(8,Number(profile?.hero_level||0))),
-    heroRate:HERO_LEVELS[Math.max(0,Math.min(8,Number(profile?.hero_level||0)))-1]?.rate||0,
+    heroRate:hiredHeroes.filter(h=>h.unlocked).reduce((sum,h)=>sum+Math.floor(h.damage*3600000/Math.max(700,h.speedMs)),0),
     heroNext:HERO_LEVELS[Math.max(0,Math.min(8,Number(profile?.hero_level||0))) ]||null,
     heroReadyAt:Number(profile?.hero_last_collect||t),
-    heroPending:Math.floor(Math.min(Math.max(8,Math.min(24,Number(profile?.hero_storage_hours||8)))*3600,Math.max(0,t-Number(profile?.hero_last_collect||t)))*(HERO_LEVELS[Math.max(0,Math.min(8,Number(profile?.hero_level||0)))-1]?.rate||0)/3600),
+    heroPending:0,
     skins:SKINS.map(x=>({...x,owned:x.id==='classic'||claimed.has('skin:'+x.id)})),
     dailyQuests:DAILY_QUESTS.map(q=>({...q,done:claimed.has('dailyquest:'+s.day_key+':'+q.id),ready:Number(s.day_taps||0)>=q.target})),
     boosts:Object.entries(BOOSTS).map(([id,b])=>({id,...b,active:boostActive})),
@@ -379,9 +400,58 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET hero_level=?,hero_last_collect=CASE WHEN hero_level=0 THEN ? ELSE hero_last_collect END,burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND hero_level=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(next.level,t,next.cost,t,user.id,level,ref)
       ]);
       if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или герой уже нанят.'},409);
+      await env.DB.prepare('INSERT OR IGNORE INTO kv_kr_game_heroes(user_id,hero_level,updated_at) VALUES(?,?,?)').bind(user.id,next.level,t).run();
       return json({ok:true,heroHired:next.title,...await snapshot(env,user.id)});
     }
+    if(action==='heroHit') {
+      const heroId=Math.max(1,Math.min(8,Math.trunc(Number(body.heroId)||0)));
+      const hero=await env.DB.prepare('SELECT damage,speed_ms,last_attack_at FROM kv_kr_game_heroes WHERE user_id=? AND hero_level=?').bind(user.id,heroId).first();
+      if(!hero)return json({ok:false,error:'Герой ещё не нанят.'},404);
+      const interval=Math.max(700,Math.min(10000,Number(hero.speed_ms)||3350));
+      const hit=await env.DB.prepare('UPDATE kv_kr_game_heroes SET last_attack_at=?,updated_at=? WHERE user_id=? AND hero_level=? AND last_attack_at<=?').bind(t,t,user.id,heroId,t-interval).run();
+      if(!hit?.meta?.changes)return json({ok:true,hit:false,...await snapshot(env,user.id)});
+      const damage=Math.max(1,Math.trunc(Number(hero.damage)||1));
+      const results=await env.DB.batch([
+        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET points_total=points_total+?,day_points=day_points+? WHERE user_id=?').bind(damage,damage,user.id),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),user_id,CAST(day_points/? AS INTEGER)-daily_kr_paid,'reward',
+          'Награда KR TAP за удар героя','kr-game-mining:'||user_id||':'||day_key||':'||CAST(day_points/? AS INTEGER),?
+          FROM kv_kr_game_state_v2 WHERE user_id=? AND day_points>=? AND CAST(day_points/? AS INTEGER)>daily_kr_paid`).bind(POINTS_PER_KR,POINTS_PER_KR,t,user.id,POINTS_PER_KR,POINTS_PER_KR),
+        env.DB.prepare('UPDATE kv_kr_game_state_v2 SET daily_kr_paid=CAST(day_points/? AS INTEGER) WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)').bind(POINTS_PER_KR,user.id,POINTS_PER_KR)
+      ]);
+      if(!results?.[0]?.meta?.changes)return json({ok:false,error:'Не удалось начислить удар героя.'},500);
+      return json({ok:true,heroHit:heroId,heroPoints:damage,...await snapshot(env,user.id)});
+    }
+    if(action==='heroStatUpgrade') {
+      const heroId=Math.max(1,Math.min(8,Math.trunc(Number(body.heroId)||0))),stat=String(body.stat||'');
+      const hero=await env.DB.prepare('SELECT damage,speed_ms,power_level,speed_level FROM kv_kr_game_heroes WHERE user_id=? AND hero_level=?').bind(user.id,heroId).first();
+      if(!hero)return json({ok:false,error:'Герой ещё не нанят.'},404);
+      let price=0,description='',updateSql='',args=[];
+      if(stat==='power'){
+        const level=Math.max(1,Number(hero.power_level)||1);price=Math.max(1,Math.trunc(3*Math.pow(level,1.55)));
+        description='сила удара героя '+heroId+' · уровень '+(level+1);
+        updateSql='UPDATE kv_kr_game_heroes SET damage=damage+1,power_level=power_level+1,updated_at=? WHERE user_id=? AND hero_level=? AND power_level=?';args=[t,user.id,heroId,level];
+      } else if(stat==='speed'){
+        const level=Math.max(1,Number(hero.speed_level)||1);
+        if(Number(hero.speed_ms)<=700)return json({...await snapshot(env,user.id),ok:false,error:'Скорость атак этого героя уже максимальная.'},409);
+        price=Math.max(1,Math.trunc(4*Math.pow(level,1.6)));description='скорость атак героя '+heroId+' · уровень '+(level+1);
+        updateSql='UPDATE kv_kr_game_heroes SET speed_ms=MAX(700,speed_ms-250),speed_level=speed_level+1,updated_at=? WHERE user_id=? AND hero_level=? AND speed_level=? AND speed_ms>700';args=[t,user.id,heroId,level];
+      } else return json({ok:false,error:'Тип улучшения героя не найден.'},400);
+      const nextLevel=stat==='power'?Number(hero.power_level)+1:Number(hero.speed_level)+1;
+      const ref='kr-game-hero-upgrade:'+user.id+':'+heroId+':'+stat+':'+nextLevel;
+      const results=await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_transactions(id,user_id,amount,operation,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),?,-?,'burn',?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM kv_kr_transactions WHERE user_id=?)>=?`).bind(user.id,price,'СЖИГАНИЕ KR • Прокачка героя: '+description,ref,t,user.id,price),
+        env.DB.prepare(`INSERT OR IGNORE INTO kv_kr_burn_events(id,user_id,amount,source,description,reference_id,created_at)
+          SELECT lower(hex(randomblob(16))),?,?,'KR TAP',?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_transactions WHERE reference_id=?)`).bind(user.id,price,description,ref,t,ref),
+        env.DB.prepare(updateSql+' AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(...args,ref),
+        env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET burned_kr=burned_kr+?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_burn_events WHERE reference_id=?)').bind(price,t,user.id,ref)
+      ]);
+      if(!results?.[0]?.meta?.changes||!results?.[2]?.meta?.changes)return json({...await snapshot(env,user.id),ok:false,error:'Недостаточно KR или улучшение уже куплено.'},409);
+      return json({ok:true,heroUpgrade:stat,spentKR:price,...await snapshot(env,user.id)});
+    }
     if(action==='heroCollect') {
+      return json({ok:false,error:'Сбор больше не нужен: герои начисляют очки автоматически.'},410);
       const profile=await env.DB.prepare('SELECT hero_level,hero_last_collect FROM kv_kr_game_profile_v3 WHERE user_id=?').bind(user.id).first();
       const level=Math.max(0,Math.min(8,Number(profile?.hero_level||0)));
       const rate=HERO_LEVELS[level-1]?.rate||0;
