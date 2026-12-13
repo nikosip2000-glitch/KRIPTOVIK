@@ -108,6 +108,14 @@ async function ensureTablesOnce(env) {
   if(!profileCols?.has('combo_bonus')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN combo_bonus INTEGER NOT NULL DEFAULT 0').run();
   if(!profileCols?.has('hero_storage_hours')) await db.prepare('ALTER TABLE kv_kr_game_profile_v3 ADD COLUMN hero_storage_hours INTEGER NOT NULL DEFAULT 8').run();
   await db.prepare('INSERT OR IGNORE INTO kv_kr_game_profile_v3(user_id,updated_at) SELECT id,? FROM kv_users').bind(now()).run();
+  // Older deployments may already have this table with a legacy schema.
+  // CREATE TABLE IF NOT EXISTS does not update an existing table's columns.
+  const existingHeroCols=await tableColumns(db,'kv_kr_game_heroes');
+  if(existingHeroCols?.size && !existingHeroCols.has('hero_level')){
+    // Keep the old table intact for recovery; hired-hero progress is rebuilt
+    // from kv_kr_game_profile_v3 below.
+    await db.prepare('ALTER TABLE kv_kr_game_heroes RENAME TO kv_kr_game_heroes_legacy_v1').run();
+  }
   await db.prepare(`CREATE TABLE IF NOT EXISTS kv_kr_game_heroes(
     user_id TEXT NOT NULL, hero_level INTEGER NOT NULL, damage INTEGER NOT NULL DEFAULT 1,
     speed_ms INTEGER NOT NULL DEFAULT 3350, power_level INTEGER NOT NULL DEFAULT 1,
@@ -115,6 +123,14 @@ async function ensureTablesOnce(env) {
     updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id,hero_level),
     FOREIGN KEY(user_id) REFERENCES kv_users(id) ON DELETE CASCADE
   )`).run();
+  // Bring partially-created/newer variants up to the exact schema as well.
+  const heroCols=await tableColumns(db,'kv_kr_game_heroes');
+  if(!heroCols.has('damage')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN damage INTEGER NOT NULL DEFAULT 1').run();
+  if(!heroCols.has('speed_ms')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN speed_ms INTEGER NOT NULL DEFAULT 3350').run();
+  if(!heroCols.has('power_level')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN power_level INTEGER NOT NULL DEFAULT 1').run();
+  if(!heroCols.has('speed_level')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN speed_level INTEGER NOT NULL DEFAULT 1').run();
+  if(!heroCols.has('last_attack_at')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN last_attack_at INTEGER NOT NULL DEFAULT 0').run();
+  if(!heroCols.has('updated_at')) await db.prepare('ALTER TABLE kv_kr_game_heroes ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0').run();
   // Avoid D1/SQLite compound-SELECT limits: seed each legacy hero with
   // a small parameterized INSERT rather than one UNION ALL chain.
   const heroMigrationTime=now();
