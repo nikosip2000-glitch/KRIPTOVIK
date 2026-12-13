@@ -259,8 +259,8 @@ export async function onRequestPost({request,env}) {
           WHERE user_id=? AND daily_kr_paid<CAST(day_points/? AS INTEGER)`)
           .bind(POINTS_PER_KR,user.id,POINTS_PER_KR),
         env.DB.prepare('UPDATE kv_kr_game_profile_v3 SET combo_count=?,last_tap_at=?,updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(comboAfter,t,t,user.id,claimId),
-        env.DB.prepare('UPDATE kv_kr_game_boss_v1 SET hp=MAX(0,hp-?) WHERE boss_id=?').bind(pointsEarned,'weekly-'+weekKey()),
-        env.DB.prepare('INSERT INTO kv_kr_game_boss_damage_v1(boss_id,user_id,damage) VALUES(?,?,?) ON CONFLICT(boss_id,user_id) DO UPDATE SET damage=damage+excluded.damage').bind('weekly-'+weekKey(),user.id,pointsEarned),
+        env.DB.prepare('UPDATE kv_kr_game_boss_v1 SET hp=MAX(0,hp-?) WHERE boss_id=? AND EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0)').bind(pointsEarned,'weekly-'+weekKey(),claimId),
+        env.DB.prepare('INSERT INTO kv_kr_game_boss_damage_v1(boss_id,user_id,damage) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM kv_kr_game_claims_v2 WHERE claim_id=? AND processed=0) ON CONFLICT(boss_id,user_id) DO UPDATE SET damage=damage+excluded.damage').bind('weekly-'+weekKey(),user.id,pointsEarned,claimId),
         env.DB.prepare('UPDATE kv_kr_game_claims_v2 SET processed=1 WHERE claim_id=? AND processed=0').bind(claimId)
       ]);
       if(!results?.[1]?.meta?.changes) {
