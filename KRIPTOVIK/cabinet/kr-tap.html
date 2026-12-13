@@ -106,6 +106,55 @@ body{background-image:radial-gradient(ellipse at 18% 18%,#8d71ff40 0,transparent
 @media(max-width:370px){.wallet-mini{padding:7px 10px}.wallet-mini strong{font-size:20px}.nav-btn .nav-icon{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* ULTIMATE UX: color, clarity, touch comfort and motion */
+:root{--surface-glass:rgba(38,52,91,.84);--surface-glass2:rgba(69,49,105,.78);--mint:#75f0d0;--pink:#ff9bcf;--ice:#83eaff}
+html,body{background-color:#172344;background-image:radial-gradient(ellipse at 10% 12%,#9c73ff48 0,transparent 32%),radial-gradient(ellipse at 90% 22%,#39d8e747 0,transparent 30%),radial-gradient(ellipse at 48% 95%,#ff91c933 0,transparent 42%),linear-gradient(145deg,#172344 0%,#1d3760 48%,#38264f 100%)}
+.game{isolation:isolate}
+.game:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 1.5px),radial-gradient(#8cecff55 1px,transparent 1.5px);background-size:39px 39px,67px 67px;background-position:0 0,19px 31px;opacity:.22;animation:krStars 38s linear infinite}
+.game:after{content:"";position:fixed;z-index:-1;pointer-events:none;width:min(78vw,440px);aspect-ratio:1;right:-18%;bottom:8%;border-radius:50%;background:radial-gradient(circle,#8a72ff2c,transparent 68%);filter:blur(16px);animation:krAmbient 12s ease-in-out infinite alternate}
+.wallet-mini{padding:10px 14px;border:1px solid #ffe7a66b;border-radius:16px;background:linear-gradient(125deg,#4c4079d9,#24556bd9);box-shadow:0 9px 24px #08132d55,inset 0 1px #ffffff38;backdrop-filter:blur(16px)}
+.wallet-mini span{color:#dbe8ff}.wallet-mini strong{font-size:clamp(22px,5.5vw,29px);text-shadow:0 0 22px #ffc85766}
+.energy-card{border:1px solid #78e9e9a1;border-radius:16px;background:linear-gradient(110deg,#145b65e8,#315080e8 52%,#62417de8);box-shadow:0 10px 26px #07152f66,inset 0 1px #ffffff42;position:relative;overflow:hidden}
+.energy-card:after{content:"";position:absolute;inset:0 auto 0 -45%;width:32%;background:linear-gradient(90deg,transparent,#ffffff32,transparent);transform:skewX(-18deg);animation:krShine 6s ease-in-out infinite;pointer-events:none}
+.energy-info{position:relative;z-index:1}.energy-top span:first-child{color:#e8ffff}.energy-top span:last-child{color:#c4ffe9}.energy-track{background:#ffffff2b}.energy-track i{background:linear-gradient(90deg,#35d6b2,#7ff6cf,#a4f5ff);box-shadow:0 0 14px #75f0d099}
+.combo-panel{border:1px solid #c0a3ff88;border-radius:15px;background:linear-gradient(110deg,#59428dcc,#245d80cc 55%,#5a367dcc);box-shadow:0 8px 24px #08132e66,inset 0 1px #ffffff30}
+.combo-panel b{color:#fff0b0}.combo-track{background:#ffffff2b}.combo-track i{background:linear-gradient(90deg,#9c80ff,#73eaff,#ffe18b);box-shadow:0 0 12px #a88bff}
+.points-progress{border:1px solid #ffd47c66;border-radius:14px;background:linear-gradient(100deg,#74521c88,#53437e88,#235c6888);box-shadow:0 7px 20px #07132d55}
+.stage{overscroll-behavior:contain}.stage:before{width:min(84vw,390px);background:radial-gradient(circle,#ffc85766 0%,#a88bff38 37%,#6ce7f52b 60%,transparent 73%);filter:blur(15px);animation:aura 3s ease-in-out infinite alternate,krHue 16s linear infinite}
+.stage:after{content:"";position:absolute;z-index:-1;width:min(92vw,420px);aspect-ratio:1;border:1px solid #ffffff1c;border-radius:50%;box-shadow:0 0 0 17px #ffffff07,0 0 0 36px #ffffff04;animation:krOrbit 6s ease-in-out infinite}
+.coin-button{width:min(70vw,340px);filter:drop-shadow(0 22px 30px #080d2c99) drop-shadow(0 0 25px #ffc85788);transition:filter .2s;touch-action:manipulation}
+.coin-button:active{transform:scale(.94);filter:drop-shadow(0 12px 20px #080d2c99) drop-shadow(0 0 36px #ffc857dd)}
+.tap-hint{padding:8px 15px;border:1px solid #ffffff32;border-radius:30px;background:linear-gradient(100deg,#59428dcc,#1c6685cc,#9b4e83cc);box-shadow:0 7px 20px #07132d66;backdrop-filter:blur(12px);color:#fff3d4;text-shadow:0 2px 8px #11152b;animation:hint 1.8s ease-in-out infinite,krHintFloat 3s ease-in-out infinite}
+.panel-view{overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#b8a0ff99 transparent;touch-action:pan-y;animation:krPanelIn .32s cubic-bezier(.18,.8,.25,1) both}
+.panel-head{border:1px solid #ffffff45;background:linear-gradient(115deg,#51418edd,#1d6680dd 55%,#a04d84dd);box-shadow:0 12px 28px #080d2b66,inset 0 1px #ffffff35}
+.panel,.upgrade-card,.hero-panel,.skin-card,.quest-card,.boost-card,.upgrade,.mission{border-color:#ffffff32;background:linear-gradient(140deg,#3b4b76ee,#27365fee 58%,#503665ee);box-shadow:0 8px 22px #07132d55,inset 0 1px #ffffff20}
+.upgrade-card,.quest-card,.boost-card,.upgrade,.mission,.skin-card,.hero-panel{transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s}
+.upgrade-card:active,.quest-card:active,.boost-card:active,.upgrade:active,.mission:active,.skin-card:active,.hero-panel:active{transform:scale(.985)}
+.section-title{color:#fff0a6;text-shadow:0 2px 12px #ffc85755}
+.btn{min-height:40px;border-radius:12px;background:linear-gradient(110deg,#fff1ad,#ffc857 48%,#ff9b80);box-shadow:0 5px 16px #f4a83b44,inset 0 1px #ffffffb8;transition:transform .18s,filter .18s,box-shadow .18s}
+.btn:not(:disabled):active{transform:translateY(1px) scale(.96);filter:brightness(.96)}
+.btn:focus-visible,.nav-btn:focus-visible,.coin-button:focus-visible,.sound-toggle:focus-visible,.back:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}
+.bottom-nav{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:calc(env(safe-area-inset-bottom) + 9px);background:linear-gradient(100deg,#293963f7,#50386ff7 52%,#205c70f7);border-top:1px solid #ffffff55;box-shadow:0 -12px 34px #07132d99;backdrop-filter:blur(24px)}
+.nav-btn{min-height:58px;border-radius:15px;position:relative;overflow:hidden;transition:background .22s,color .22s,transform .2s,box-shadow .22s}
+.nav-btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#ffc85720,#a88bff30,#6ce7f520);opacity:0;transition:opacity .2s}
+.nav-btn>*{position:relative;z-index:1}.nav-btn .nav-icon{font-size:22px;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s}
+.nav-btn.active{color:#fff0a6;background:linear-gradient(135deg,#ffc8573d,#a88bff42,#6ce7f52b);border-color:#fff0a688;box-shadow:inset 0 0 20px #ffffff12,0 4px 16px #080d2c66}
+.nav-btn.active:after{opacity:1}.nav-btn.active .nav-icon{transform:translateY(-2px) scale(1.13);filter:drop-shadow(0 0 8px #ffe18b)}
+.status{background:linear-gradient(110deg,#493875f5,#185a70f5);border-color:#ffffff45;color:#fff4d0!important;box-shadow:0 8px 24px #050d25aa}
+.connection-notice{background:linear-gradient(110deg,#523d70,#1d596c);border-color:#ffe18b88;color:#fff1b5}
+@keyframes krStars{to{background-position:390px 390px,-650px 500px}}
+@keyframes krAmbient{from{transform:translate3d(0,0,0) scale(.9)}to{transform:translate3d(-9vw,-5vh,0) scale(1.13)}}
+@keyframes krShine{0%,62%{left:-45%}88%,100%{left:130%}}
+@keyframes krHue{to{filter:hue-rotate(360deg) blur(15px)}}
+@keyframes krOrbit{0%,100%{transform:scale(.94);opacity:.35}50%{transform:scale(1.04);opacity:.8}}
+@keyframes krHintFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes krPanelIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-height:740px){.game{padding-top:calc(env(safe-area-inset-top) + 7px)}.top{margin-bottom:5px}.energy-card{padding:7px 10px}.combo-panel{margin:4px 0 6px;padding:6px 9px}.points-progress{padding:6px 9px}.coin-button{width:min(58vw,245px)}.tap-hint{bottom:3px;font-size:8px;padding:6px 10px}.nav-btn{min-height:51px}}
+@media(max-width:390px){.game{padding-left:11px;padding-right:11px}.wallet-mini{padding:8px 11px}.back{font-size:10px;padding:8px 10px}.sound-toggle{width:34px;height:34px}.nav-btn{font-size:8px}.nav-btn .nav-icon{font-size:20px}}
+@media(hover:hover){.upgrade-card:hover,.quest-card:hover,.boost-card:hover,.upgrade:hover,.mission:hover,.skin-card:hover,.hero-panel:hover{transform:translateY(-3px);border-color:#fff0a6aa;box-shadow:0 13px 28px #07132d77,0 0 0 1px #ffffff12}.nav-btn:hover{background:#ffffff18}}
+@media(prefers-reduced-motion:reduce){.game:before,.game:after,.stage:before,.stage:after,.tap-hint{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style></head><body>
 <main class="game">
 <header class="top"><div class="wallet-mini"><span>МОЙ БАЛАНС</span><strong id="topBalance">0 KR</strong></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Звук">🔇</button><a class="back" href="/cabinet/#games">← Назад</a></div></header>
@@ -301,6 +350,49 @@ async function start(){
  catch(e){button.disabled=true;$('connectionNotice').hidden=false;$('connectionText').textContent=e.message+' Автоповтор через 5 секунд.';status(e.message,true,true)}
  finally{loading=false}
 }
+
+/* Touch navigation: horizontal swipe between the four game screens. */
+const viewOrder=['home','upgrades','quests','boosts'];
+let gestureStart=null,gestureLock=false;
+function switchByStep(step){
+ const current=document.querySelector('.nav-btn.active')?.dataset.view||'home';
+ const index=viewOrder.indexOf(current),next=Math.max(0,Math.min(viewOrder.length-1,index+step));
+ if(next!==index){showView(viewOrder[next]);const panel=$('view-'+viewOrder[next]);if(panel)panel.scrollTo({top:0,behavior:'smooth'});playTone(step>0?570:440,.035);}
+}
+function gestureStartAt(e){
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ const target=e.target;
+ if(target.closest('button,a,input,textarea,select,[contenteditable="true"]'))return;
+ gestureStart={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId};
+ gestureLock=false;
+}
+function gestureMove(e){
+ if(!gestureStart||gestureStart.id!==e.pointerId)return;
+ const dx=e.clientX-gestureStart.x,dy=e.clientY-gestureStart.y;
+ if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.25)gestureLock=true;
+}
+function gestureEnd(e){
+ if(!gestureStart||gestureStart.id!==e.pointerId)return;
+ const dx=e.clientX-gestureStart.x,dy=e.clientY-gestureStart.y,elapsed=Date.now()-gestureStart.t;
+ if(gestureLock&&Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.35&&elapsed<650)switchByStep(dx<0?1:-1);
+ gestureStart=null;gestureLock=false;
+}
+const gestureArea=document.querySelector('.game');
+if(gestureArea&&window.PointerEvent){
+ gestureArea.addEventListener('pointerdown',gestureStartAt,{passive:true});
+ gestureArea.addEventListener('pointermove',gestureMove,{passive:true});
+ gestureArea.addEventListener('pointerup',gestureEnd,{passive:true});
+ gestureArea.addEventListener('pointercancel',()=>{gestureStart=null;gestureLock=false},{passive:true});
+}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+ if(e.key==='Escape'){showView('home');return;}
+ if(['1','2','3','4'].includes(e.key))showView(viewOrder[Number(e.key)-1]);
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  if(document.activeElement===document.body){e.preventDefault();switchByStep(e.key==='ArrowRight'?1:-1);}
+ }
+});
+
 showView('home');
 button.disabled=true;
 $('retryConnection').addEventListener('click',()=>start());
