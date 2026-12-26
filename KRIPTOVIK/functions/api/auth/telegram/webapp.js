@@ -21,8 +21,9 @@ async function verifyInitData(initData, botToken) {
   const calculatedHash = hex(await hmac(secretKey, checkString));
   const a = new TextEncoder().encode(calculatedHash.toLowerCase());
   const b = new TextEncoder().encode(receivedHash.toLowerCase());
-  if (a.length !== b.length || !crypto.subtle.timingSafeEqual && a.some((v, i) => v !== b[i])) throw new Error('Подпись Telegram не прошла проверку.');
-  if (crypto.subtle.timingSafeEqual && !crypto.subtle.timingSafeEqual(a, b)) throw new Error('Подпись Telegram не прошла проверку.');
+  let mismatch = a.length ^ b.length;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) mismatch |= a[i] ^ b[i];
+  if (mismatch !== 0) throw new Error('Подпись Telegram не прошла проверку.');
 
   const authDate = Number(params.get('auth_date') || 0);
   const now = Math.floor(Date.now() / 1000);
