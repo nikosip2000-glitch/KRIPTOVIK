@@ -341,10 +341,10 @@ async function finishAuthNavigation(){
     const response=await fetch('/api/courses',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({courseId:pendingCourse})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось оформить доступ к курсу.');
-    location.href=pendingCourse==='crypto-everyday'?'/cabinet/?course=crypto-everyday':'/cabinet/#courses';
+    window.top.location.href=pendingCourse==='crypto-everyday'?'/cabinet/?course=crypto-everyday':'/cabinet/#courses';
     return;
   }
-  location.href='/cabinet/';
+  window.top.location.href='/cabinet/';
 }
 (async()=>{try{const r=await fetch('/api/auth/me',{headers:{'Accept':'application/json'},credentials:'same-origin'});if((r.headers.get('content-type')||'').includes('application/json')){const d=await r.json();if(d.ok&&d.user)await finishAuthNavigation();}}catch(e){showMsg(e.message||'Не удалось открыть личный кабинет.');}})();
 document.addEventListener('mousemove',e=>{
@@ -407,6 +407,18 @@ window.koreshVisitorName='Незнакомец';
     menu.querySelectorAll(':scope > li.kv-mobile-open').forEach(li=>li.classList.remove('kv-mobile-open'));
     menu.querySelectorAll(':scope > li > a[aria-expanded]').forEach(a=>a.setAttribute('aria-expanded','false'));
   },{passive:true});
+})();
+</script>
+<script id="kr-login-modal-bridge">
+(()=>{
+ const button=document.querySelector('.tg-btn');
+ if(button&&window.parent!==window){
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   const popup=window.parent.open(button.href,'krTelegramLogin','popup=yes,width=520,height=720,resizable=yes,scrollbars=yes');
+   if(!popup)window.parent.location.href=button.href;
+  });
+ }
 })();
 </script>
 </body>
