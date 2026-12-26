@@ -17,7 +17,7 @@ async function verifyInitData(initData, botToken) {
   params.delete('hash');
   const pairs = [...params.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   const checkString = pairs.map(([key, value]) => key + '=' + value).join('\n');
-  const secretKey = await hmac(new TextEncoder().encode(botToken), 'WebAppData');
+  const secretKey = await hmac(new TextEncoder().encode('WebAppData'), botToken);
   const calculatedHash = hex(await hmac(secretKey, checkString));
   const a = new TextEncoder().encode(calculatedHash.toLowerCase());
   const b = new TextEncoder().encode(receivedHash.toLowerCase());
