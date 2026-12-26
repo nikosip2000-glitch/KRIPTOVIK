@@ -49,16 +49,23 @@ export async function onRequestGet({request,env}){
   }
   let user=await env.DB.prepare('SELECT id, login, display_name, role FROM kv_users WHERE telegram_id=? LIMIT 1').bind(telegramId).first();
   if(!user){
-   const suffix=telegramId.replace(/[^0-9]/g,'');
-   const login=('tg'+suffix).slice(0,24);
-   const existing=await env.DB.prepare('SELECT id FROM kv_users WHERE login=? LIMIT 1').bind(login).first();
-   if(existing)throw new Error('Не удалось автоматически создать логин Telegram. Обратитесь в поддержку.');
-   const id=crypto.randomUUID(),password=randomToken();
-   const hashed=await passwordHash(password);
-   const name=String(claims.name||claims.preferred_username||('Telegram '+telegramId)).trim().slice(0,40)||('Telegram '+telegramId);
-   await env.DB.prepare('INSERT INTO kv_users (id,login,display_name,password_hash,password_salt,password_iterations,role,created_at,telegram_id,telegram_username) VALUES (?,?,?,?,?,?,?,?,?,?)')
-    .bind(id,login,name,hashed.hash,hashed.salt,100000,'user',now,telegramId,String(claims.preferred_username||'').slice(0,64)).run();
-   user={id,login,display_name:name,role:'user'};
+   const login=('tg'+telegramId.replace(/[^0-9]/g,'')).slice(0,24);
+   const byLogin=await env.DB.prepare('SELECT id, login, display_name, role, telegram_id FROM kv_users WHERE login=? LIMIT 1').bind(login).first();
+   if(byLogin){
+    if(byLogin.telegram_id&&byLogin.telegram_id!==telegramId)throw new Error('Логин Telegram уже связан с другим Telegram ID. Обратитесь в поддержку.');
+    if(!byLogin.telegram_id){
+     const linked=await env.DB.prepare('UPDATE kv_users SET telegram_id=?,telegram_username=? WHERE id=? AND telegram_id IS NULL').bind(telegramId,String(claims.preferred_username||'').slice(0,64),byLogin.id).run();
+     if(linked.meta?.changes===0)throw new Error('Не удалось привязать Telegram к существующему аккаунту. Повторите вход.');
+    }
+    user=byLogin;
+   }else{
+    const id=crypto.randomUUID(),password=randomToken();
+    const hashed=await passwordHash(password);
+    const name=String(claims.name||claims.preferred_username||('Telegram '+telegramId)).trim().slice(0,40)||('Telegram '+telegramId);
+    await env.DB.prepare('INSERT INTO kv_users (id,login,display_name,password_hash,password_salt,password_iterations,role,created_at,telegram_id,telegram_username) VALUES (?,?,?,?,?,?,?,?,?,?)')
+     .bind(id,login,name,hashed.hash,hashed.salt,100000,'user',now,telegramId,String(claims.preferred_username||'').slice(0,64)).run();
+    user={id,login,display_name:name,role:'user'};
+   }
   }
   const token=randomToken();
   await env.DB.prepare('INSERT INTO kv_sessions (token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)').bind(await sha256(token),user.id,now+SESSION_SECONDS,now).run();
