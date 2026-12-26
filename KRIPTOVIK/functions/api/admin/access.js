@@ -1,6 +1,5 @@
 import { json, readJson, currentUser } from '../auth/_utils.js';
 
-const OWNER = 'nikosip2000';
 const CATALOG = {
   robot: [
     ['robot-multibot','MULTIBOT'],['robot-dxy','DXY'],['robot-gold-breakout','GOLD BREAKOUT'],
@@ -51,7 +50,7 @@ async function ownerAuth(request, env) {
   if (!env.DB) return { response: json({ok:false,error:'База данных не подключена.'},503) };
   const user = await currentUser(request, env);
   if (!user) return { response: json({ok:false,error:'Необходима авторизация.'},401) };
-  if (user.role !== 'admin' || String(user.login||'').toLowerCase() !== OWNER) return { response: json({ok:false,error:'Выдавать доступ может только владелец KRIPTOVIK.'},403) };
+  if (user.role !== 'admin') return { response: json({ok:false,error:'Выдавать доступ может только владелец KRIPTOVIK.'},403) };
   return { user };
 }
 function catalog() {
