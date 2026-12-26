@@ -936,6 +936,16 @@ async function loadHomeKRBalance(){const el=document.getElementById('homeAccount
     const data=await response.json();
     if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось войти через Telegram.');
     try{sessionStorage.setItem(marker,'done');}catch(e){}
+    // Do not interrupt the first-visit cinematic intro in Telegram Mini App.
+    const introSeen=()=>{try{return sessionStorage.getItem('kv_home_intro_seen')==='1';}catch(e){return true;}};
+    if(!introSeen()){
+      await new Promise(resolve=>{
+        const started=Date.now();
+        const timer=setInterval(()=>{
+          if(introSeen()||Date.now()-started>=7000){clearInterval(timer);resolve();}
+        },100);
+      });
+    }
     location.reload();
   }catch(error){
     try{sessionStorage.removeItem(marker);}catch(e){}
