@@ -3,7 +3,8 @@ const CALLBACK='https://kriptovik-site.pages.dev/api/auth/telegram/callback';
 function getCookie(request,name){const all=request.headers.get('Cookie')||'';for(const p of all.split(';')){const i=p.indexOf('=');if(i>=0&&p.slice(0,i).trim()===name)return p.slice(i+1).trim();}return '';}
 function b64decode(value){const s=value.replace(/-/g,'+').replace(/_/g,'/');const raw=atob(s.padEnd(Math.ceil(s.length/4)*4,'='));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 function decodePart(value){return JSON.parse(new TextDecoder().decode(b64decode(value)));}
-function clearCookies(){return ['tg_state=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0','tg_verifier=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0','tg_nonce=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0'];}
+function clearCookies(){return ['tg_state=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0','tg_verifier=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0','tg_nonce=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0','tg_link=; Path=/api/auth/telegram; HttpOnly; Secure; SameSite=Lax; Max-Age=0'];}
+async function verifyLink(value,secret,state){const p=String(value||'').split('.');if(p.length!==2)return null;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(secret)),{name:'HMAC',hash:'SHA-256'},false,['verify']);if(!await crypto.subtle.verify('HMAC',key,b64decode(p[1]),new TextEncoder().encode(p[0])))return null;const d=decodePart(p[0]);return d.uid&&d.state===state&&d.exp>=Math.floor(Date.now()/1000)?d:null;}
 async function verifyIdToken(token,clientId,nonce){
  const parts=String(token||'').split('.');if(parts.length!==3)throw new Error('Telegram вернул некорректный токен.');
  const header=decodePart(parts[0]),claims=decodePart(parts[1]);
@@ -20,8 +21,9 @@ async function verifyIdToken(token,clientId,nonce){
 }
 export async function onRequestGet({request,env}){
  const url=new URL(request.url),code=url.searchParams.get('code'),state=url.searchParams.get('state');
- const expected=getCookie(request,'tg_state'),verifier=getCookie(request,'tg_verifier'),nonce=getCookie(request,'tg_nonce');
- const headers=new Headers({'Cache-Control':'no-store','Location':'/login/?telegram=error'});
+ const expected=getCookie(request,'tg_state'),verifier=getCookie(request,'tg_verifier'),nonce=getCookie(request,'tg_nonce'),linkCookie=getCookie(request,'tg_link');
+ const linkMode=!!linkCookie;
+ const headers=new Headers({'Cache-Control':'no-store','Location':linkMode?'/cabinet/?telegram=error':'/login/?telegram=error'});
  for(const c of clearCookies())headers.append('Set-Cookie',c);
  try{
   if(url.searchParams.get('error'))throw new Error('Вход через Telegram отменён.');
@@ -34,6 +36,17 @@ export async function onRequestGet({request,env}){
   if(!tokenResponse.ok||!tokenData.id_token)throw new Error('Telegram не подтвердил авторизацию.');
   const claims=await verifyIdToken(tokenData.id_token,String(env.TELEGRAM_CLIENT_ID),nonce);
   const telegramId=String(claims.sub),now=Math.floor(Date.now()/1000);
+  if(linkMode){
+   const link=await verifyLink(linkCookie,env.TELEGRAM_CLIENT_SECRET,state);
+   if(!link)throw new Error('Ссылка привязки устарела. Начните заново из личного кабинета.');
+   const target=await env.DB.prepare('SELECT id,telegram_id FROM kv_users WHERE id=? LIMIT 1').bind(link.uid).first();
+   if(!target)throw new Error('Аккаунт для привязки не найден.');
+   const owner=await env.DB.prepare('SELECT id FROM kv_users WHERE telegram_id=? LIMIT 1').bind(telegramId).first();
+   if(owner&&owner.id!==link.uid)throw new Error('Этот Telegram уже привязан к другому аккаунту.');
+   if(target.telegram_id&&target.telegram_id!==telegramId)throw new Error('К аккаунту уже привязан другой Telegram.');
+   if(!target.telegram_id){const updated=await env.DB.prepare('UPDATE kv_users SET telegram_id=?,telegram_username=? WHERE id=? AND telegram_id IS NULL').bind(telegramId,String(claims.preferred_username||'').slice(0,64),link.uid).run();if(updated.meta?.changes===0)throw new Error('Не удалось завершить привязку. Попробуйте ещё раз.');}
+   headers.set('Location','/cabinet/?telegram=linked');return new Response(null,{status:302,headers});
+  }
   let user=await env.DB.prepare('SELECT id, login, display_name, role FROM kv_users WHERE telegram_id=? LIMIT 1').bind(telegramId).first();
   if(!user){
    const suffix=telegramId.replace(/[^0-9]/g,'');
@@ -54,7 +67,7 @@ export async function onRequestGet({request,env}){
   return new Response(null,{status:302,headers});
  }catch(error){
   const msg=String(error?.message||'Ошибка входа через Telegram.');
-  headers.set('Location','/login/?telegram=error&reason='+encodeURIComponent(msg.slice(0,180)));
+  headers.set('Location',(linkMode?'/cabinet/?telegram=error&reason=':'/login/?telegram=error&reason=')+encodeURIComponent(msg.slice(0,180)));
   return new Response(null,{status:302,headers});
  }
 }
