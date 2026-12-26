@@ -941,7 +941,7 @@ async function loadHomeKRBalance(){const el=document.getElementById('homeAccount
     try{sessionStorage.removeItem(marker);}catch(e){}
     console.error('[KRIPTOVIK Telegram Mini App]',error);
     const note=document.createElement('div');
-    note.textContent='Не удалось выполнить вход через Telegram. Закрой и заново открой Mini App.';
+    note.textContent='Ошибка входа Telegram: '+String(error&&error.message||error||'неизвестная ошибка')+'. Закрой и заново открой Mini App.';
     note.style.cssText='position:fixed;z-index:20000;left:14px;right:14px;top:14px;padding:13px 16px;border:1px solid #f5b027;border-radius:12px;background:#111;color:#ffe08a;font:600 14px/1.4 Arial,sans-serif;text-align:center;box-shadow:0 8px 28px #000';
     document.body.appendChild(note);
   }
