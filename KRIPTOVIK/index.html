@@ -486,7 +486,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 <li><a href="shop/index.html">Магазин <span>▾</span></a><div class="drop"><a href="shop/index.html#bots">Торговые боты</a><a href="shop/index.html#ind">Индикаторы</a><a href="shop/index.html#tariffs">Тарифы</a></div></li>
 <li><a href="mentors/index.html">Наставники <span>▾</span></a><div class="drop"><a href="mentors/index.html?mentor=kr">KRIPTOVIK</a><a href="mentors/index.html?mentor=baz">Александр Базылев</a><a href="mentors/index.html?mentor=gaz">Марат Газизов</a></div></li>
 <li><a href="#onfin">OnFin <span>▾</span></a><div class="drop"><a href="https://secure.onfin.group/auth/signin" target="_blank" rel="noopener noreferrer">Вход</a><a href="https://secure.onfin.group/trading?referral=KRIPTOVIK&amp;lang=ru" target="_blank" rel="noopener noreferrer">Регистрация</a></div></li></ul>
-<a href="login/index.html" class="btn-g" id="homeLogin">Вход</a>
+<a href="login/index.html" class="btn-g" id="homeLogin" aria-haspopup="dialog" aria-controls="krLoginModal">Вход</a>
 <div class="home-account" id="homeAccount" style="display:none"><a class="home-account-link" href="cabinet/" aria-label="Открыть личный кабинет"><span class="home-account-meta"><b id="homeAccountName"></b><small id="homeAccountStatus">Новичок</small></span><span class="home-account-stack"><span class="home-account-avatar" id="homeAccountAvatar">K</span><small class="home-account-kr" id="homeAccountKRBalance">— KR</small></span></a></div></div></header>
 <style>
 .welcome{position:relative;padding:clamp(56px,6.5vw,90px) 0 16px;overflow:hidden;text-align:center;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,#000 84%,transparent 100%)}
@@ -891,6 +891,38 @@ async function loadHomeKRBalance(){const el=document.getElementById('homeAccount
   },{passive:true});
 })();
 </script>
+<style id="kr-login-modal-style">
+#krLoginModal{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:18px;background:#000c;backdrop-filter:blur(8px)}
+#krLoginModal.open{display:flex}
+#krLoginModal .kr-login-panel{position:relative;width:min(520px,100%);height:min(760px,92dvh);background:#09090d;border:1px solid #b98522;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px #000d,0 0 28px #f5b02722}
+#krLoginModal iframe{display:block;width:100%;height:100%;border:0;background:#09090d}
+#krLoginModal .kr-login-close{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border:1px solid #5b451e;border-radius:50%;background:#111;color:#ffe08a;font-size:23px;cursor:pointer}
+@media(max-width:600px){#krLoginModal{padding:8px}#krLoginModal .kr-login-panel{height:min(760px,94dvh);border-radius:16px}}
+</style>
+<div id="krLoginModal" aria-hidden="true">
+ <div class="kr-login-panel" role="dialog" aria-modal="true" aria-label="Вход в KRIPTOVIK">
+  <button class="kr-login-close" type="button" aria-label="Закрыть">×</button>
+  <iframe title="Вход в KRIPTOVIK" src="about:blank"></iframe>
+ </div>
+</div>
+<script id="kr-login-modal-controller">
+(()=>{
+ const trigger=document.getElementById('homeLogin'),modal=document.getElementById('krLoginModal');
+ if(!trigger||!modal)return;
+ const frame=modal.querySelector('iframe');
+ function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';frame.src='about:blank';}
+ function open(event){event.preventDefault();frame.src='/login/?modal=1';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+ trigger.addEventListener('click',open);
+ modal.querySelector('.kr-login-close').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close();});
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||!e.data||e.data.type!=='kr-auth-success')return;
+  close();location.reload();
+ });
+})();
+</script>
+
 <style id="kr-mobile-avatar-image-fix">
 @media(max-width:900px){
  .home-account-avatar{display:grid!important;place-items:center!important;overflow:hidden!important;flex:0 0 38px!important}
