@@ -10,5 +10,5 @@ export async function onRequestGet({env}) {
   const challenge=b64url(new Uint8Array(digest));
   const url=new URL('https://oauth.telegram.org/auth');
   url.search=new URLSearchParams({client_id:clientId,redirect_uri:CALLBACK,response_type:'code',scope:'openid profile',state,nonce,code_challenge:challenge,code_challenge_method:'S256'}).toString();
-  return new Response(null,{status:302,headers:{Location:url.toString(),'Cache-Control':'no-store','Set-Cookie':[cookie('tg_state',state,600),cookie('tg_verifier',verifier,600),cookie('tg_nonce',nonce,600)].join(', ')}});
+  const headers=new Headers({Location:url.toString(),'Cache-Control':'no-store'});\n  headers.append('Set-Cookie',cookie('tg_state',state,600));\n  headers.append('Set-Cookie',cookie('tg_verifier',verifier,600));\n  headers.append('Set-Cookie',cookie('tg_nonce',nonce,600));\n  return new Response(null,{status:302,headers});
 }
