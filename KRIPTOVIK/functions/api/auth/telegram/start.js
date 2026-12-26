@@ -1,3 +1,4 @@
+import { currentUser } from '../_utils.js';
 const CALLBACK = 'https://kriptovik-site.pages.dev/api/auth/telegram/callback';
 function b64url(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');}
 function random(){return b64url(crypto.getRandomValues(new Uint8Array(32)));}
