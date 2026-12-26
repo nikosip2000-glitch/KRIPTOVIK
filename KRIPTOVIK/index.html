@@ -379,6 +379,7 @@ html.kv-home-intro-seen #kv-home-intro{display:none}
 @media(prefers-reduced-motion:reduce){#kv-home-intro{animation:kvIntroExit .25s ease .8s forwards!important}}
 </style>
 <link rel="stylesheet" href="/mobile-polish.css?v=2">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
@@ -910,5 +911,37 @@ async function loadHomeKRBalance(){const el=document.getElementById('homeAccount
   }
 }
 </style>
+<script id="kr-telegram-miniapp-auto-login">
+(async function(){
+  const webApp=window.Telegram&&window.Telegram.WebApp;
+  if(!webApp||!webApp.initData)return;
+  try{webApp.ready();}catch(e){}
+  let telegramUserId='';
+  try{telegramUserId=String(JSON.parse(new URLSearchParams(webApp.initData).get('user')||'{}').id||'');}catch(e){}
+  if(!telegramUserId)return;
+  const marker='kr_tg_miniapp_auth_'+telegramUserId;
+  try{if(sessionStorage.getItem(marker)==='done')return;sessionStorage.setItem(marker,'pending');}catch(e){}
+  try{
+    const response=await fetch('/api/auth/telegram/webapp',{
+      method:'POST',
+      credentials:'same-origin',
+      cache:'no-store',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({initData:webApp.initData})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось войти через Telegram.');
+    try{sessionStorage.setItem(marker,'done');}catch(e){}
+    location.reload();
+  }catch(error){
+    try{sessionStorage.removeItem(marker);}catch(e){}
+    console.error('[KRIPTOVIK Telegram Mini App]',error);
+    const note=document.createElement('div');
+    note.textContent='Не удалось выполнить вход через Telegram. Закрой и заново открой Mini App.';
+    note.style.cssText='position:fixed;z-index:20000;left:14px;right:14px;top:14px;padding:13px 16px;border:1px solid #f5b027;border-radius:12px;background:#111;color:#ffe08a;font:600 14px/1.4 Arial,sans-serif;text-align:center;box-shadow:0 8px 28px #000';
+    document.body.appendChild(note);
+  }
+})();
+</script>
 </body>
 </html>
