@@ -35,7 +35,8 @@ export async function onRequestGet({request,env}){
   const tokenData=await tokenResponse.json();
   if(!tokenResponse.ok||!tokenData.id_token)throw new Error('Telegram не подтвердил авторизацию.');
   const claims=await verifyIdToken(tokenData.id_token,String(env.TELEGRAM_CLIENT_ID),nonce);
-  const telegramId=String(claims.sub),now=Math.floor(Date.now()/1000);
+  if(claims.id===undefined||claims.id===null||!/^\d+$/.test(String(claims.id)))throw new Error('Telegram не передал числовой ID профиля. Проверьте scope profile.');
+  const telegramId=String(claims.id),now=Math.floor(Date.now()/1000);
   if(linkMode){
    const link=await verifyLink(linkCookie,env.TELEGRAM_CLIENT_SECRET,state);
    if(!link)throw new Error('Ссылка привязки устарела. Начните заново из личного кабинета.');
