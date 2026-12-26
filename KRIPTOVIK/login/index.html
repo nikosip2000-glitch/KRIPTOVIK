@@ -409,16 +409,48 @@ window.koreshVisitorName='Незнакомец';
   },{passive:true});
 })();
 </script>
-<script id="kr-login-modal-bridge">
+<style id="kr-telegram-login-modal-style">
+#krTelegramLoginModal{position:fixed;inset:0;z-index:50000;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;backdrop-filter:blur(8px)}
+#krTelegramLoginModal.open{display:flex}
+#krTelegramLoginModal .tg-modal-card{position:relative;width:min(430px,100%);padding:30px 24px 24px;background:linear-gradient(180deg,#17171e,#09090d);border:1px solid #b98522;border-radius:20px;text-align:center;box-shadow:0 24px 80px #000d,0 0 28px #f5b02722}
+#krTelegramLoginModal h2{color:#ffe08a;font-size:22px;margin:0 34px 12px}
+#krTelegramLoginModal p{color:#c6c6ce;font-size:14px;line-height:1.55;margin:0 0 20px}
+#krTelegramLoginModal .tg-modal-go{display:block;width:100%;padding:14px 18px;border:0;border-radius:11px;background:linear-gradient(180deg,#ffe066,#f5b027);color:#1a1100;font-weight:900;font-size:15px;cursor:pointer}
+#krTelegramLoginModal .tg-modal-go:disabled{opacity:.7;cursor:wait}
+#krTelegramLoginModal .tg-modal-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border:1px solid #5b451e;border-radius:50%;background:#111;color:#ffe08a;font-size:22px;cursor:pointer}
+#krTelegramLoginModal .tg-modal-status{display:none;margin-top:14px;color:#ffe08a;font-size:13px}
+@media(max-width:600px){#krTelegramLoginModal{padding:10px}#krTelegramLoginModal .tg-modal-card{padding:28px 18px 20px}}
+</style>
+<div id="krTelegramLoginModal" aria-hidden="true">
+ <div class="tg-modal-card" role="dialog" aria-modal="true" aria-labelledby="krTgModalTitle">
+  <button class="tg-modal-close" type="button" aria-label="Закрыть">×</button>
+  <h2 id="krTgModalTitle">ВХОД ЧЕРЕЗ TELEGRAM</h2>
+  <p>Подтверди вход через свой аккаунт Telegram. После успешной авторизации ты автоматически попадёшь в личный кабинет.</p>
+  <button class="tg-modal-go" type="button">Продолжить через Telegram</button>
+  <div class="tg-modal-status" role="status">Ожидаем подтверждение Telegram…</div>
+ </div>
+</div>
+<script id="kr-telegram-login-modal-controller">
 (()=>{
- const button=document.querySelector('.tg-btn');
- if(button&&window.parent!==window){
-  button.addEventListener('click',event=>{
-   event.preventDefault();
-   const popup=window.parent.open(button.href,'krTelegramLogin','popup=yes,width=520,height=720,resizable=yes,scrollbars=yes');
-   if(!popup)window.parent.location.href=button.href;
+ const trigger=document.querySelector('.tg-btn'),modal=document.getElementById('krTelegramLoginModal');
+ if(!trigger||!modal)return;
+ const go=modal.querySelector('.tg-modal-go'),status=modal.querySelector('.tg-modal-status');
+ function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');status.style.display='none';go.disabled=false;go.textContent='Продолжить через Telegram';}
+ function open(e){e.preventDefault();modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+ trigger.addEventListener('click',open);
+ modal.querySelector('.tg-modal-close').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close();});
+ go.addEventListener('click',()=>{
+  const popup=window.open(trigger.href,'krTelegramLogin','popup=yes,width=520,height=720,resizable=yes,scrollbars=yes');
+  if(!popup){window.location.href=trigger.href;return;}
+  status.style.display='block';go.disabled=true;go.textContent='Открываем Telegram…';
+  window.addEventListener('message',function handler(e){
+   if(e.origin!==location.origin||!e.data||e.data.type!=='kr-auth-success')return;
+   window.removeEventListener('message',handler);close();window.location.href='/cabinet/';
   });
- }
+  const timer=setInterval(()=>{if(popup.closed){clearInterval(timer);go.disabled=false;go.textContent='Продолжить через Telegram';}},700);
+ });
 })();
 </script>
 </body>
