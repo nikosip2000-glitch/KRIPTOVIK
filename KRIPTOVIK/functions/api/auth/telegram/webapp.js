@@ -15,7 +15,7 @@ async function verifyInitData(initData, botToken) {
   const receivedHash = params.get('hash') || '';
   if (!/^[a-f0-9]{64}$/i.test(receivedHash)) throw new Error('Некорректная подпись Telegram.');
   params.delete('hash');
-  const pairs = [...params.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const pairs = [...params.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   const checkString = pairs.map(([key, value]) => key + '=' + value).join('\n');
   const secretKey = await hmac(new TextEncoder().encode('WebAppData'), botToken);
   const calculatedHash = hex(await hmac(secretKey, checkString));
