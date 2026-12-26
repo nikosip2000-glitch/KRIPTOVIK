@@ -1,14 +1,13 @@
 import { json, currentUser, readJson } from '../auth/_utils.js';
 import { ensureKREconomy } from '../kr/_supply.js';
 
-const OWNER='nikosip2000';
 const MAX_SUPPLY=100000000000000;
 
 async function requireOwner(request,env){
   if(!env.DB)return {error:json({ok:false,error:'База данных не подключена.'},503)};
   const user=await currentUser(request,env);
   if(!user)return {error:json({ok:false,error:'Необходима авторизация.'},401)};
-  if(user.role!=='admin'||String(user.login||'').toLowerCase()!==OWNER)
+  if(user.role!=='admin')
     return {error:json({ok:false,error:'Недостаточно прав.'},403)};
   return {user};
 }

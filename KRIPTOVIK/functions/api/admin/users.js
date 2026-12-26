@@ -9,7 +9,7 @@ async function requireOwner(request, env) {
   if (!env.DB) return { error: json({ ok:false,error:'База данных не подключена.' },503) };
   const user = await currentUser(request, env);
   if (!user) return { error: json({ ok:false,error:'Необходима авторизация.' },401) };
-  if (user.role !== 'admin' || String(user.login).toLowerCase() !== OWNER) return { error: json({ ok:false,error:'Недостаточно прав.' },403) };
+  if (user.role !== 'admin') return { error: json({ ok:false,error:'Недостаточно прав.' },403) };
   return { user };
 }
 function parseAchievements(value) {
@@ -65,7 +65,7 @@ export async function onRequestPost({request,env}) {
     if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
     const target=await env.DB.prepare('SELECT id,login,account_type,role,referral_code FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
     if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
-    if(String(target.login).toLowerCase()===OWNER)return json({ok:false,error:'Настройки владельца защищены.'},403);
+    if(target.role==='admin')return json({ok:false,error:'Настройки администратора защищены.'},403);
     const accountType=body.accountType==='manager'?'manager':body.accountType==='client'?'client':'';
     if(!accountType)return json({ok:false,error:'Выберите тип аккаунта.'},400);
     const status=accountType==='manager'?'Новичок':String(body.status||'Новичок');
@@ -97,7 +97,7 @@ export async function onRequestDelete({request,env}) {
     if(!id)return json({ok:false,error:'Не указан пользователь.'},400);
     const target=await env.DB.prepare('SELECT id,login,account_type,role FROM kv_users WHERE id=? LIMIT 1').bind(id).first();
     if(!target)return json({ok:false,error:'Пользователь не найден.'},404);
-    if(String(target.login).toLowerCase()===OWNER||target.role==='admin')return json({ok:false,error:'Удаление владельца и администраторов запрещено.'},403);
+    if(target.role==='admin')return json({ok:false,error:'Удаление администратора запрещено.'},403);
     if(target.account_type==='manager'){
       await env.DB.prepare('UPDATE kv_users SET manager_id=NULL WHERE manager_id=?').bind(id).run();
     }
