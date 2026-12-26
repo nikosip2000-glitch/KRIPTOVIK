@@ -1,15 +1,12 @@
 import { json, currentUser } from '../../auth/_utils.js';
 
-const OWNER_LOGIN = 'nikosip2000';
-
 export async function requireOwner(request, env) {
   if (!env.DB) return { response: json({ ok: false, error: 'База данных не подключена.' }, 503) };
 
   const user = await currentUser(request, env);
   if (!user) return { response: json({ ok: false, error: 'Необходима авторизация.' }, 401) };
 
-  const login = String(user.login || '').trim().toLowerCase();
-  if (user.role !== 'admin' || login !== OWNER_LOGIN) {
+  if (user.role !== 'admin') {
     return { response: json({ ok: false, error: 'Эта функция доступна только владельцу KRIPTOVIK.' }, 403) };
   }
 
