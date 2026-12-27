@@ -411,7 +411,7 @@ body.modal-open{overflow:hidden}
 }
 @media screen and (max-width:380px){.c-tabs{gap:6px!important;padding-left:12px!important;padding-right:12px!important}.c-tab{padding:11px 13px!important;font-size:13px!important}}
 </style>
-<link rel="stylesheet" href="/mobile-polish.css?v=2">
+<link rel="stylesheet" href="/mobile-polish.css?v=3">
 </head>
 <body>
 <div class="course-transition" id="courseTransition" aria-hidden="true">
@@ -597,14 +597,12 @@ function setCat(cat){
     const left=4+k*8,delay=(k*0.75)%7,dur=8+(k%4);
     return `<div class="fl-it" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${icons[k%icons.length]||''}</div>`;
   }).join('');
-  wink();
 }
 let currentIntroCourse=INTRO;
 function openC(cat,i){
   currentIntroCourse=DB[cat][Number(i)||0];
   renderLearningChoice();
   document.getElementById('mod').classList.add('open');
-  wink();
 }
 function renderLearningChoice(){
   const x=currentIntroCourse;

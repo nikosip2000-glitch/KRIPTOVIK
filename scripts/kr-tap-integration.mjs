@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { mock } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet, onRequestPost } from '../KRIPTOVIK/functions/api/kr/game.js';
 import { sha256 } from '../KRIPTOVIK/functions/api/auth/_utils.js';
@@ -19,6 +20,10 @@ class D1Compat {
     catch(e) { this.db.exec('ROLLBACK'); throw e; }
   }
 }
+
+// Keep the clock still: crossing a regeneration tick between GET and tap
+// used to make the exact energy debit assertion depend on runner speed.
+mock.timers.enable({apis:['Date'], now: new Date('2026-01-01T12:00:00Z')});
 
 const raw=new DatabaseSync(':memory:');
 raw.exec('PRAGMA foreign_keys=ON');
@@ -67,3 +72,5 @@ assert.equal(result.data.state.totalTaps,3,'tap counter');
 assert.equal(result.data.state.energy,state.state.energy-3,'energy debit');
 
 raw.close();
+mock.timers.reset();
+console.log('KR TAP D1 integration passed.');
