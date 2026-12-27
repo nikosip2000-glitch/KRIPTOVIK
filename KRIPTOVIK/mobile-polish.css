@@ -367,3 +367,68 @@
   header .nav > .brand-box > .bot-slot > .bot { flex-basis: 32px !important; width: 32px !important; height: 30px !important; }
   header .nav > .menu > li > a { font-size: 9.5px !important; }
 }
+
+/* Compact touch layout. Keep the desktop header and sidebar unchanged. */
+@media screen and (max-width: 760px) {
+  header .nav > .menu > li > a { min-height: 44px !important; }
+  header .nav > .menu > li:nth-last-child(-n+2) > .drop {
+    left: auto !important;
+    right: 0 !important;
+  }
+  header .nav > .menu > li > .drop a { min-height: 44px !important; }
+  .wrap .btn-g, .wrap .btn-o, .mod .btn-g, .mod .btn-o {
+    min-height: 44px; max-width: 100%; white-space: normal; text-align: center;
+  }
+  .mod .m-card :has(> .m-x) { min-width: 0; }
+  .mod .m-x { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+  .mod .m-card :is(div,section):has(> .btn-o + .btn-g) { flex-wrap: wrap; }
+  .auth-card .tabs > button { min-height: 44px; }
+
+  /* No off-screen sections: expose all available client/manager links. */
+  .shell .side > #nav {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+    gap: 5px !important;
+    overflow: visible !important;
+    padding-bottom: 4px !important;
+  }
+  .shell .side > #nav button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 5px 3px !important;
+    gap: 3px !important;
+    flex-direction: column;
+    white-space: normal !important;
+    line-height: 1.15;
+  }
+  .shell .side > #nav button span:not(.ico) { font-size: 11px !important; }
+  .shell .crm-head .goldbtn, .shell .manager-ref-link .goldbtn,
+  .shell .crm-open-card, .shell .crm-detail-head .ghost { min-height: 44px; }
+  .shell .crm-user-top > *, .shell .crm-user-meta > *, .shell .crm-detail-head > * { min-width: 0; }
+  .shell .crm-user-card :is(small,span,b), .shell .crm-detail-view :is(b,h2,span) { overflow-wrap: anywhere; }
+  .shell .manager-ref-link input { min-width: 0; min-height: 44px; }
+  .shell :is(.purchase-tabs,.my-course-tabs) {
+    flex-wrap: wrap; overflow: visible;
+  }
+  .shell :is(.purchase-tab,.my-course-tab) { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+
+  #krWithdrawModal, #krDepositModal {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  }
+  #krWithdrawModal .kr-withdraw-panel, #krDepositModal .kr-withdraw-panel {
+    max-height: min(760px, calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom))));
+    margin-block: 0;
+    overscroll-behavior: contain;
+  }
+  #krWithdrawModal .kr-withdraw-close, #krDepositModal .kr-withdraw-close {
+    min-width: 44px; min-height: 44px;
+  }
+  #krExchangeForm :is(input, select, button) { width: 100%; min-width: 0; min-height: 44px; }
+}
+@media screen and (max-width: 850px) {
+  .shell .side > #nav button.hidden { display: none !important; }
+}
+@media screen and (max-width: 345px) {
+  .shell .side > #nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -349,7 +349,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 }
 @media (prefers-reduced-motion:reduce){.menu>li>.drop{transition:none!important}}
 </style>
-<link rel="stylesheet" href="/mobile-polish.css?v=2">
+<link rel="stylesheet" href="/mobile-polish.css?v=3">
 </head>
 <body>
 
@@ -544,7 +544,6 @@ function setM(id){
     const left=4+k*8,delay=(k*0.75)%7,dur=8+(k%4);
     return `<div class="fl-it" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${items[k%items.length]}</div>`;
   }).join('');
-  wink();
 }
 function openMC(id,i){
   const m=MENTORS[id],x=m.courses[i];
@@ -558,7 +557,6 @@ function openMC(id,i){
       <div style="display:flex;gap:10px"><button class="btn-o" onclick="mod.classList.remove('open')">Закрыть</button><a href="../login/index.html" class="btn-g">Записаться за ${x.p} →</a></div>
     </div>`;
   document.getElementById('mod').classList.add('open');
-  wink();
 }
 
 const bot=document.getElementById('bot'),slot=document.querySelector('.bot-slot'),pupils=document.querySelectorAll('.pupil'),re=document.getElementById('re'),chat=document.getElementById('chat');
